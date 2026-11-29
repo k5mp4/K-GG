@@ -8,11 +8,12 @@ import {
 } from '../lib/effectStackDrag';
 import { Toggle } from './Toggle';
 import { Icon } from './Icon';
+import { EffectStackIcon } from './EffectStackIcon';
 import { EffectStackRailFlyout, type RailFlyoutAnchor } from './EffectStackRailFlyout';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { EFFECT_STACK_TRANSITION_DURATION_MS } from '../lib/effectStackTransition';
 import type { EffectStackActions, EffectStackView } from '../features/effectStack/effectStackView';
-import { EFFECT_STACK_LABELS, EFFECT_STACK_RAIL_ABBREVIATIONS, effectDescriptionKey } from '../features/effectStack/effectStackLabels';
+import { EFFECT_STACK_LABELS, effectDescriptionKey } from '../features/effectStack/effectStackLabels';
 
 const ROW_HEIGHT = 38;
 const DRAG_SETTLE_MS = 150;
@@ -471,7 +472,7 @@ export function EffectStackPanelView({
                 }}
                 onBlur={() => setFlyout(current => (current?.kind === layer.kind ? null : current))}
               >
-                {EFFECT_STACK_RAIL_ABBREVIATIONS[layer.kind]}
+                <EffectStackIcon kind={layer.kind} />
                 <span aria-hidden="true" className="effect-stack-rail-row__dot" />
               </button>
             );
@@ -511,7 +512,10 @@ export function EffectStackPanelView({
                 onPointerDown={(e) => startDrag(e, layer.kind, index)}
                 onClick={onDragSelect ? event => event.stopPropagation() : undefined}
               >
-                <Icon name="gripVertical" className="text-[15px]" />
+                <EffectStackIcon kind={layer.kind} />
+                <span aria-hidden="true" className="effect-stack-row__grip">
+                  <Icon name="gripVertical" className="text-[14px]" />
+                </span>
               </button>
               <button
                 type="button"

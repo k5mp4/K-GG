@@ -30,7 +30,20 @@
 }
 
 .effect-stack-row__drag-handle {
-  @apply flex h-7 w-6 shrink-0 cursor-grab touch-none items-center justify-center text-cream/50 transition-colors hover:text-fire active:cursor-grabbing;
+  @apply relative flex h-7 w-6 shrink-0 cursor-grab touch-none items-start justify-start border-0 bg-transparent p-0 text-inherit transition-colors hover:text-fire active:cursor-grabbing;
+}
+
+.effect-stack-row__drag-handle > svg {
+  @apply pointer-events-none shrink-0;
+}
+
+.effect-stack-row__grip {
+  @apply pointer-events-none absolute bottom-0 right-0 flex h-3.5 w-2.5 items-center justify-center rounded-sm bg-k-bg text-cream/75;
+}
+
+.effect-stack-row__drag-handle:hover .effect-stack-row__grip,
+.effect-stack-row[data-dragging='true'] .effect-stack-row__grip {
+  @apply text-fire;
 }
 
 .effect-stack-row__select {
@@ -57,7 +70,7 @@
 }
 
 .effect-stack-rail-row {
-  @apply absolute left-0 right-0 flex h-[38px] cursor-grab touch-none items-center justify-center border-b border-cream/10 p-0 font-display text-[11px] font-bold tracking-wider transition-[top,transform,background-color,color] ease-in-out duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fire active:cursor-grabbing;
+  @apply absolute left-0 right-0 flex h-[38px] cursor-grab touch-none items-center justify-center border-b border-cream/10 p-0 transition-[top,transform,background-color,color] ease-in-out duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fire active:cursor-grabbing;
 }
 
 .effect-stack-rail-row[data-selected='true'] {
@@ -103,7 +116,7 @@
 }
 
 .effect-stack-rail-flyout__icon {
-  @apply flex shrink-0 items-center justify-center self-start font-display text-[11px] font-bold tracking-wider;
+  @apply flex shrink-0 items-center justify-center self-start;
   width: var(--rail-icon-width);
   height: var(--rail-icon-height);
 }
