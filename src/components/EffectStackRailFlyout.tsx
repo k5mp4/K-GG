@@ -3,7 +3,8 @@ import type { CSSProperties } from 'react';
 import type { EffectStackKind } from '../types/distortion';
 import { useLanguage } from '../i18n/LanguageProvider';
 import type { MessageKey } from '../i18n/messages';
-import { EFFECT_STACK_LABELS, EFFECT_STACK_RAIL_ABBREVIATIONS, effectDescriptionKey } from '../features/effectStack/effectStackLabels';
+import { EFFECT_STACK_LABELS, effectDescriptionKey } from '../features/effectStack/effectStackLabels';
+import { EffectStackIcon } from './EffectStackIcon';
 
 /** Width the hovered rail icon stretches to. */
 const FLYOUT_WIDTH = 340;
@@ -48,7 +49,7 @@ export function EffectStackRailFlyout({ anchor }: { anchor: RailFlyoutAnchor }) 
       style={style}
     >
       <span className="effect-stack-rail-flyout__icon">
-        {EFFECT_STACK_RAIL_ABBREVIATIONS[anchor.kind]}
+        <EffectStackIcon kind={anchor.kind} />
       </span>
       <span className="effect-stack-rail-flyout__body">
         <span className="effect-stack-rail-flyout__head">
