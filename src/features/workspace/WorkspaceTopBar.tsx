@@ -344,12 +344,14 @@ export function WorkspaceTopBar({
           )}
         </div>
 
-        <LayoutModeSwitch
-          layoutMode={layoutMode}
-          onChange={onLayoutModeChange}
-          translate={translate}
-          className={panelsPresentation === 'docked' ? 'inline-flex' : 'hidden'}
-        />
+        {/* LayoutModeSwitch always sets inline-flex, which would override a passed `hidden`. */}
+        <div className={panelsPresentation === 'docked' ? 'flex' : 'hidden'}>
+          <LayoutModeSwitch
+            layoutMode={layoutMode}
+            onChange={onLayoutModeChange}
+            translate={translate}
+          />
+        </div>
 
         <div
           className={`${panelsPresentation === 'docked' ? 'hidden 2xl:flex' : 'hidden'} min-w-0 max-w-[140px] items-center gap-2 px-2 text-tab-inactive`}
