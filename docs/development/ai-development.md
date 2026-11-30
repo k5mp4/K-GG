@@ -6,6 +6,24 @@ title: AI駆動開発
 
 K-GGではCodex、Claude Code、その他のAIエージェントを、特定サービスに依存しない開発者として扱います。AIはIssueの有無だけでworkflowを決めず、Requestの規模・追跡必要性・仕様影響を判断します。
 
+## エージェント設定ファイル
+
+共通ルールは`AGENTS.md`だけに書き、ツール固有のファイルは重複させずに参照します。
+
+| ファイル | 読むツール | 共有 | 役割 |
+| --- | --- | --- | --- |
+| `AGENTS.md` | Codex、Claude Code（`CLAUDE.md`経由）、その他 | commit | 全エージェント共通の常時ルール、コマンド、境界、Code Review Rules |
+| `CLAUDE.md` | Claude Code | commit | `@AGENTS.md`のimportとClaude Code固有の短い補足 |
+| `.claude/settings.json` | Claude Code | commit | 検証コマンドの許可、秘密情報の読取拒否などのpermissions/hooks |
+| `.claude/launch.json` | Claude Code | commit | Preview用dev server定義 |
+| `.claude/settings.local.json`、`CLAUDE.local.md`、`AGENTS.override.md` | 各ツール | gitignore | 個人設定・一時的な上書き |
+
+運用方針:
+
+- `AGENTS.md`は短く保ち（目安200行未満、Codexの既定読込上限32KiBより十分小さく）、コードを読めば分かることは書かない。詳細は`docs/development/`へリンクする。
+- 同じ指摘をAIへ繰り返したら、その指摘を`AGENTS.md`へ1行のルールとして追加する。効かないルールは強調ではなく、テスト・lint・CI・hooksで機械的に検出する。
+- 必ず守らせたい制約（秘密情報の読取禁止など）は文書ではなく`.claude/settings.json`のpermissionsやCIで強制する。
+
 ## 標準コンテキスト
 
 通常の変更では、次の順に必要な範囲だけを読みます。
