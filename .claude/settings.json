@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(npm run typecheck)",
+      "Bash(npm run lint)",
+      "Bash(npm test)",
+      "Bash(npm run test)",
+      "Bash(npm run docs:check)",
+      "Bash(npm run docs:build)",
+      "Bash(npm run change:check)",
+      "Bash(npm run check:fast)",
+      "Bash(npm run check:merge)",
+      "Bash(npm run check:render)",
+      "Bash(npm run check:e2e)",
+      "Bash(npm run check:native)",
+      "Bash(npm run release:check)",
+      "Bash(npx vitest run *)",
+      "Bash(npx tsc -b)",
+      "Bash(npx eslint *)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./.dev.vars*)",
+      "Read(./**/*.key)"
+    ]
+  }
+}
