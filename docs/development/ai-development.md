@@ -16,6 +16,7 @@ K-GGではCodex、Claude Code、その他のAIエージェントを、特定サ�
 | `CLAUDE.md` | Claude Code | commit | `@AGENTS.md`のimportとClaude Code固有の短い補足 |
 | `.claude/settings.json` | Claude Code | commit | 検証コマンドの許可、秘密情報の読取拒否などのpermissions/hooks |
 | `.claude/launch.json` | Claude Code | commit | Preview用dev server定義 |
+| `.claude/skills/` | Claude Code | commit | 任意で呼び出すプロジェクト用skill（例: `/second-opinion`） |
 | `.claude/settings.local.json`、`CLAUDE.local.md`、`AGENTS.override.md` | 各ツール | gitignore | 個人設定・一時的な上書き |
 
 運用方針:
@@ -69,6 +70,15 @@ npm run change:finalize <CHANGE-ID>
 ```
 
 ChangeがないQuick Changeでは`change:finalize`は実行せず、PRに分類、対象外、検証、未確認事項を記載します。Changeがある場合は、Archiveへ移動した後に`npm run change:check -- --require-empty`を実行します。
+
+## 他モデルによるセカンドオピニオン（任意）
+
+Codex CLI（ChatGPT）やAntigravity CLI（`agy`、Gemini）を使える開発者は、Claude Codeで`/second-opinion [base] [codex|gemini|both]`を実行すると、現在の変更を他モデルに読み取り専用でレビューさせ、Claudeが各指摘をコードで検証した比較結果を得られます。
+
+- 必須ではありません。外部CLIの導入・ログイン・契約は各開発者の任意で、使えない場合は実行しません。
+- Merge Gateの代わりにしません。PRに書く場合は「Second opinion（任意）」として実行したモデルを明記します。
+- 差分とリポジトリ内容が外部サービスへ送られます。秘密情報を含む差分では使いません。
+- Claude Code上でCodexを直接使う場合は、OpenAI公式のCodexプラグイン（`/codex:review`）も利用できます。
 
 ## AIへのRequestの書き方
 
