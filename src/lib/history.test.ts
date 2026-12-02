@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HISTORY_DEBOUNCE_MS } from './constants';
 import {
+  captureHistoryCheckpoint,
   canRedo,
   canUndo,
   getHistoryStatus,
@@ -124,5 +125,104 @@ describe('history commands', () => {
     } finally {
       unsubscribe();
     }
+  });
+  it('stays dirty when a new edit replaces the redo branch that held the saved state', async () => {
+    const base = useGradientStore.getState().animation.duration;
+    const setDuration = (value: number) => useGradientStore.getState().setAnimation({ ...useGradientStore.getState().animation, duration: value });
+
+    setDuration(base + 1);
+    await vi.advanceTimersByTimeAsync(HISTORY_DEBOUNCE_MS);
+    markDocumentClean();
+    expect(isDocumentDirty()).toBe(false);
+
+    undo();
+    setDuration(base + 5);
+    await vi.advanceTimersByTimeAsync(HISTORY_DEBOUNCE_MS);
+
+    expect(isDocumentDirty()).toBe(true);
+    expect(getHistoryStatus().isDirty).toBe(true);
+  });
+
+  it('drops the redo branch as soon as a new edit starts, before the debounce settles', async () => {
+    const base = useGradientStore.getState().animation.duration;
+    const setDuration = (value: number) => useGradientStore.getState().setAnimation({ ...useGradientStore.getState().animation, duration: value });
+
+    setDuration(base + 1);
+    await vi.advanceTimersByTimeAsync(HISTORY_DEBOUNCE_MS);
+    undo();
+    expect(canRedo()).toBe(true);
+
+    setDuration(base + 2);
+    expect(canRedo()).toBe(false);
+    redo();
+    expect(useGradientStore.getState().animation.duration).toBe(base + 2);
+
+    undo();
+    expect(useGradientStore.getState().animation.duration).toBe(base);
+    redo();
+    expect(useGradientStore.getState().animation.duration).toBe(base + 2);
+    expect(canRedo()).toBe(false);
+
+    await vi.advanceTimersByTimeAsync(HISTORY_DEBOUNCE_MS);
+    undo();
+    expect(useGradientStore.getState().animation.duration).toBe(base);
+  });
+
+  it('keeps edits made while saving as unsaved changes', async () => {
+    const base = useGradientStore.getState().animation.duration;
+    const setDuration = (value: number) => useGradientStore.getState().setAnimation({ ...useGradientStore.getState().animation, duration: value });
+
+    setDuration(base + 1);
+    const checkpoint = captureHistoryCheckpoint();
+    setDuration(base + 2);
+    markDocumentClean(checkpoint);
+    expect(isDocumentDirty()).toBe(true);
+
+    undo();
+    expect(useGradientStore.getState().animation.duration).toBe(base + 1);
+    expect(isDocumentDirty()).toBe(false);
+  });
+
+  it('does not mark the document dirty for preset library commands', async () => {
+    recordHistoryCommand({ undo: () => undefined, redo: () => undefined });
+    expect(isDocumentDirty()).toBe(false);
+    undo();
+    await settle();
+    expect(isDocumentDirty()).toBe(false);
+  });
+
+  it('undoes Effect Stack order and SANDBOX module edits and marks them unsaved', () => {
+    const initial = useGradientStore.getState();
+    useGradientStore.setState({
+      stretch: { ...initial.stretch },
+      datamosh: { ...initial.datamosh },
+      flowGradient: { ...initial.flowGradient },
+      clothGradient: { ...initial.clothGradient },
+      coneView: { ...initial.coneView },
+      effectPipeline: { ...initial.effectPipeline },
+    });
+    expect(isDocumentDirty()).toBe(true);
+    expect(canUndo()).toBe(true);
+
+    undo();
+    const restored = useGradientStore.getState();
+    expect(restored.stretch).toBe(initial.stretch);
+    expect(restored.datamosh).toBe(initial.datamosh);
+    expect(restored.flowGradient).toBe(initial.flowGradient);
+    expect(restored.clothGradient).toBe(initial.clothGradient);
+    expect(restored.coneView).toBe(initial.coneView);
+    expect(restored.effectPipeline).toBe(initial.effectPipeline);
+    expect(isDocumentDirty()).toBe(false);
+  });
+
+  it('treats returning to the saved values as clean', async () => {
+    const base = useGradientStore.getState().animation.duration;
+    const setDuration = (value: number) => useGradientStore.getState().setAnimation({ ...useGradientStore.getState().animation, duration: value });
+
+    setDuration(base + 1);
+    await vi.advanceTimersByTimeAsync(HISTORY_DEBOUNCE_MS);
+    setDuration(base);
+    await vi.advanceTimersByTimeAsync(HISTORY_DEBOUNCE_MS);
+    expect(isDocumentDirty()).toBe(false);
   });
 });

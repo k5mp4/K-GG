@@ -2,7 +2,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExterna
 import { useGradientStore } from '../store/gradientStore';
 import { createPresetSaveState } from '../lib/presetModel';
 import { applyPresetToDocument } from '../lib/applyPreset';
-import { markDocumentClean } from '../lib/history';
+import { captureHistoryCheckpoint, markDocumentClean } from '../lib/history';
 import {
   createFolder,
   deleteFolder,
@@ -369,6 +369,8 @@ export function PresetPanel({ canvasW, canvasH, setCanvasW, setCanvasH, aspectRa
     const trimmed = name.trim();
     if (!trimmed) return;
     const { gradient, noiseDistortion, diffuse, imageGradient, slitScan, stretch, animation, normalMap, clothGradient, coneView, seamless, materialField, texture, distortChroma, ice, shapes, flowGradient, datamosh, manualDistort, postprocess, effectPipeline, keyframeTracks } = useGradientStore.getState();
+    // 保存する文書を記録しておき、保存中に加えた編集は未保存のまま残す。
+    const checkpoint = captureHistoryCheckpoint();
     const state = createPresetSaveState({
       gradient, noiseDistortion, diffuse, imageGradient, slitScan, stretch,
       animation, normalMap, clothGradient, coneView, seamless, materialField, texture, distortChroma, ice, shapes, flowGradient, datamosh,
@@ -380,7 +382,7 @@ export function PresetPanel({ canvasW, canvasH, setCanvasW, setCanvasH, aspectRa
       const thumbnail = await capturePresetThumbnail(state);
       const saved = await savePreset(trimmed, state, selectedFolderId, thumbnail);
       applicationCommands.setPresetName(trimmed);
-      markDocumentClean();
+      markDocumentClean(checkpoint);
       setSelectedPresetId(saved.id);
       setName('');
       await refresh();
