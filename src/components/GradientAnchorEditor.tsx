@@ -6,6 +6,7 @@ import { getKeyframeEditTime } from '../lib/loopKeyframes';
 import { getTrackMode } from '../types/keyframe';
 import { Icon } from './Icon';
 import { getColorAtPosition } from '../lib/gradientRampUtils';
+import { FreeformEditor } from './FreeformEditor';
 import { MeshGradientEditor } from './MeshGradientEditor';
 
 // デバッグ用：ブラウザコンソールから調整可能
@@ -362,6 +363,7 @@ export function GradientAnchorEditor({ width, height, visible = true }: Props) {
   const showKfButton = animation.enabled;
 
   if (!visible) return null;
+  if (gradientType === 'freeform') return <FreeformEditor width={width} height={height}/>;
   if (gradientType === 'mesh') return <MeshGradientEditor width={width} height={height} visible={visible} />;
 
   // アニメーション再生中はキーフレームを補間した位置を使用

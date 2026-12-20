@@ -56,7 +56,7 @@ export type OpacityStop = {
   opacity: number;   // 0.0–1.0
 };
 
-export type GradientType = 'linear' | 'radial' | 'fourcolor' | 'diamond' | 'angle' | 'bezier' | 'mesh';
+export type GradientType = 'linear' | 'radial' | 'fourcolor' | 'diamond' | 'angle' | 'bezier' | 'mesh' | 'freeform';
 
 export type Vec2Tuple = [number, number];
 export type MeshEdge = 'bottom' | 'right' | 'top' | 'left';
@@ -516,6 +516,7 @@ export type GradientConfig = {
   /** Bezier Gradient用の制御点（UV空間）。0=A側ハンドル、1=B側ハンドル */
   bezierControls?: [[number, number], [number, number]];
   /** Mesh Gradation's structured single Coons Patch data. */
+  freeform?: import('../lib/freeform').FreePoint[];
   mesh?: MeshGradientConfig;
   rampMirror?: boolean;  // mirrorモード：ストップ範囲を0–0.5に制限し左右対称にレンダリング
 };

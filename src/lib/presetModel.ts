@@ -13,6 +13,7 @@ import type {
 import { createDefaultEffectPipeline, normalizeEffectPipelineConfig } from './effectPipeline';
 import { resolveDiffuseBezier } from './diffuseCurve';
 import type { ImageGradientConfig } from '../types/imageGradient';
+import { normalizeFreeform } from './freeform';
 import { normalizeMeshGradientConfig, type GradientConfig } from '../types/gradient';
 import type { PropertyTrack } from '../types/keyframe';
 import type { UserColorPalette } from './colorPalettes';
@@ -242,7 +243,9 @@ export function makePreset(
       !isRemovedAnimationProperty(id) && !isRemovedAnimationProperty(track.propertyId)
     )))
     : state.keyframeTracks;
-  const gradient = state.gradient?.gradientType === 'mesh'
+  const gradient = state.gradient?.gradientType === 'freeform'
+    ? { ...state.gradient, freeform: normalizeFreeform(state.gradient.freeform) }
+    : state.gradient?.gradientType === 'mesh'
     ? { ...state.gradient, mesh: normalizeMeshGradientConfig(state.gradient.mesh) }
     : state.gradient;
   return {

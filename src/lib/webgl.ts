@@ -62,6 +62,7 @@ import {
   type NoiseProgramVariants,
 } from './sceneRenderPlan';
 import { buildDiffuseBezierLut, normalizeDiffuseBezier } from './diffuseCurve';
+import { packPoints } from './freeform';
 import { buildMeshCoordinateField, buildMeshGradientField, meshCoordinateFieldSignature, MESH_FIELD_SIZE, MESH_FIELD_SUBDIVISIONS } from './meshGradientField';
 import { DEFAULT_MATERIAL_FIELD, normalizeMaterialFieldConfig, type MaterialFieldConfig } from '../types/materialField';
 import { getMaterialFieldUniforms, isMaterialFieldInputActive, MATERIAL_FIELD_INPUT_SOURCE_INDEX, type MaterialFieldUniforms } from './materialField';
@@ -2108,7 +2109,7 @@ export function hexToRgb(hex: string): [number, number, number] {
 }
 
 export { NOISE_TYPE_MAP } from './webglShaderSources';
-export const GRADIENT_TYPE_MAP = { linear: 0, radial: 1, fourcolor: 2, diamond: 3, angle: 4, bezier: 5, mesh: 6 } as const;
+export const GRADIENT_TYPE_MAP = { linear: 0, radial: 1, fourcolor: 2, diamond: 3, angle: 4, bezier: 5, mesh: 6, freeform: 7 } as const;
 const DIFFUSE_MODE_MAP = { block: 0, smooth: 1, dither: 2, halftone: 3, ascii: 4, legacy: 5 } as const;
 const PARTICLE_EMITTER_TYPE_MAP = { field: 0, line: 1, burst: 2, point: 3 } as const;
 const ASCII_ATLAS_COLUMNS = 16;
@@ -4128,6 +4129,11 @@ function presentClothGradTextureToScreen(
     setUniform1i(gl, ctx.uniforms.u_gradientRamp, 2);
     gl.uniform2f(ctx.uniforms.u_resolution, width, height);
     setUniform1i(gl, ctx.uniforms.u_gradientType, GRADIENT_TYPE_MAP[gradient.gradientType ?? 'linear']);
+  if (gradient.gradientType === 'freeform') {
+    const data = packPoints(gradient.freeform);
+    gl.uniform4fv(ctx.uniforms.u_freePoints, data);
+    setUniform1i(gl, ctx.uniforms.u_freeCount, data.length / 20);
+  }
   }
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   drawArrays(ctx, 'Base', gl.TRIANGLES, 0, 6);
@@ -4392,6 +4398,11 @@ export function render(
   gl.uniform2f(uniforms.u_tileOffset, tileOx, tileOy);
   gl.uniform2f(uniforms.u_tileSize, vpW, vpH);
   setUniform1i(gl, uniforms.u_gradientType, GRADIENT_TYPE_MAP[gradient.gradientType ?? 'linear']);
+  if (gradient.gradientType === 'freeform') {
+    const data = packPoints(gradient.freeform);
+    gl.uniform4fv(uniforms.u_freePoints, data);
+    setUniform1i(gl, uniforms.u_freeCount, data.length / 20);
+  }
 
   // アンカーポイントをシェーダーに渡す（フォールバックはデフォルト値）
   const anchors = gradient.anchors ?? GRADIENT_ANCHOR_DEFAULTS[gradient.gradientType ?? 'linear'];

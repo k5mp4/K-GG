@@ -1,0 +1,112 @@
+export const MAX_POINTS = 12;
+export type FreePoint = {
+  x: number;
+  y: number;
+  color: string;
+  radius: number;
+  rotation: number;
+  strength: number;
+  softness: number;
+  opacity: number;
+  arms: { angle: number; length: number }[];
+};
+
+export function point(x: number, y: number, color: string): FreePoint {
+  return {
+    x,
+    y,
+    color,
+    radius: 0.28,
+    rotation: 0,
+    strength: 1,
+    softness: 0.5,
+    opacity: 1,
+    arms: [0, 90, 180, 270].map((angle) => ({ angle, length: 0.45 })),
+  };
+}
+
+const defaults = [
+  point(0.2, 0.36, '#193e38'),
+  point(0.49, 0.55, '#98b867'),
+  point(0.72, 0.8, '#f1e8d7'),
+  point(0.65, 0.18, '#c4ac89'),
+];
+
+export function normalizeFreeform(value: unknown): FreePoint[] {
+  if (!Array.isArray(value) || !value.length) return defaults.map((p) => point(p.x, p.y, p.color));
+  const limit = (n: number, fallback: number, min = 0, max = 1) =>
+    Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
+  return Array.from(value.slice(0, MAX_POINTS), (p, i) => {
+    const d = defaults[i % defaults.length];
+    return {
+      x: limit(p?.x, d.x),
+      y: limit(p?.y, d.y),
+      color: typeof p?.color === 'string' && /^#[a-f0-9]{6}$/i.test(p.color) ? p.color : d.color,
+      radius: limit(p?.radius, d.radius, 0.04, 2),
+      rotation: limit(p?.rotation, 0, -360, 360),
+      strength: limit(p?.strength, 1, 0.01, 4),
+      softness: limit(p?.softness, 0.5),
+      opacity: limit(p?.opacity, 1),
+      arms: d.arms.map((a, j) => ({
+        angle: limit(p?.arms?.[j]?.angle, a.angle, -360, 360),
+        length: limit(p?.arms?.[j]?.length, a.length, 0.08, 3),
+      })),
+    };
+  });
+}
+
+// Five vec4s per point. Directions use clockwise screen angles.
+export function packPoints(value: unknown) {
+  return new Float32Array(
+    normalizeFreeform(value).flatMap((p) => [
+      p.x,
+      p.y,
+      p.radius,
+      p.strength,
+      ...[1, 3, 5].map((k) => parseInt(p.color.slice(k, k + 2), 16) / 255),
+      p.opacity,
+      ...p.arms.flatMap((a) => {
+        const angle = ((a.angle + p.rotation) * Math.PI) / 180;
+        const scale = a.length / 0.45;
+        return [Math.cos(angle) * scale, Math.sin(angle) * scale];
+      }),
+      p.softness,
+      0,
+      0,
+      0,
+    ]),
+  );
+}
+
+// Match sampleFreeform in gradient.frag.glsl for the 2D fallback.
+export function freeformField(value: unknown, w: number, h: number) {
+  const data = packPoints(value);
+  const pixels = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      let r = 0,
+        g = 0,
+        b = 0,
+        a = 0,
+        total = 0;
+      for (let i = 0; i < data.length; i += 20) {
+        const dx = x + 0.5 - data[i] * w,
+          dy = data[i + 1] * h - y - 0.5;
+        const dist = dx * dx + dy * dy;
+        let spread = 0;
+        for (let j = i + 8; j < i + 16; j += 2) spread += Math.max(0, dx * data[j] + dy * data[j + 1]) ** 2;
+        const radius = data[i + 2] * Math.min(w, h);
+        const q = dist / (radius * radius * (0.08 + (0.92 * spread) / Math.max(dist, 1e-8)));
+        const weight = data[i + 3] / (0.04 + data[i + 16] * 0.6 + q) ** 2;
+        total += weight;
+        const alpha = weight * data[i + 7];
+        r += alpha * data[i + 4];
+        g += alpha * data[i + 5];
+        b += alpha * data[i + 6];
+        a += alpha;
+      }
+      const scale = 255 / Math.max(a, 1e-20);
+      pixels.set([r * scale, g * scale, b * scale, (255 * a) / total], (y * w + x) * 4);
+    }
+  return pixels;
+}
