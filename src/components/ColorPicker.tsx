@@ -1,3 +1,5 @@
+import { useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { InputColor } from 'tweeq';
 import { useLanguage } from '../i18n/LanguageProvider';
 
@@ -5,6 +7,77 @@ interface Props {
   color: string;
   onChange: (newColor: string) => void;
   onClose?: () => void;
+}
+
+export function ColorSwatch({ color, onChange }: Props) {
+  const { t } = useLanguage();
+  const native = useRef<HTMLInputElement>(null);
+  const pressed = useRef<number | null>(null);
+  const [revision, setRevision] = useState(0);
+  const [draft, setDraft] = useState<string | null>(null);
+  const hex = /^#[a-f0-9]{6}$/i.test(color) ? color : '#ffffff';
+  return (
+    <div className="flex items-center gap-2">
+      <div className="k-color-anchor">
+        <div
+          className="k-color-swatch shrink-0"
+          style={{ width: 'var(--tq-input-height, 26px)' }}
+          onPointerDownCapture={e => {
+            if (e.isPrimary && e.button === 0) pressed.current = e.pointerId;
+          }}
+          onPointerUpCapture={e => {
+            if (pressed.current !== e.pointerId || e.button !== 0) return;
+            pressed.current = null;
+            // Tweeq owns drag and long press. Dispose its short-click listener
+            // before pointerup bubbles to document so only one palette opens.
+            if (e.currentTarget.querySelector('[data-tq-tweaking]')) return;
+            flushSync(() => setRevision(n => n + 1));
+            native.current?.click();
+          }}
+          onPointerCancelCapture={e => {
+            if (pressed.current !== e.pointerId) return;
+            pressed.current = null;
+            if (!e.currentTarget.querySelector('[data-tq-tweaking]')) {
+              flushSync(() => setRevision(n => n + 1));
+            }
+          }}
+          onClick={e => {
+            if (e.detail === 0) native.current?.click();
+          }}
+        >
+          <InputColor key={revision} value={hex} onChange={onChange} alpha={false}
+            aria-label={t('common.colorPicker')} />
+        </div>
+        <input
+          ref={native}
+          type="color"
+          tabIndex={-1}
+          className="k-color-native"
+          value={hex}
+          aria-label={t('common.colorPicker')}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      </div>
+      <input
+        type="text"
+        aria-label="HEX"
+        maxLength={7}
+        spellCheck={false}
+        className="w-20 bg-k-bg px-2 py-1 font-mono text-xs text-k-text"
+        value={draft ?? hex.toUpperCase()}
+        onChange={(e) => setDraft(e.target.value)}
+        onKeyDown={(e) => {
+          e.stopPropagation();
+          if (e.key === 'Escape') setDraft(null);
+          if (e.key === 'Enter') e.currentTarget.blur();
+        }}
+        onBlur={() => {
+          if (draft && /^#?[a-f0-9]{6}$/i.test(draft)) onChange('#' + draft.replace('#', ''));
+          setDraft(null);
+        }}
+      />
+    </div>
+  );
 }
 
 export function ColorPicker({ color, onChange, onClose }: Props) {
@@ -41,14 +114,7 @@ export function ColorPicker({ color, onChange, onClose }: Props) {
         )}
       </div>
 
-      <div className="tq-color-input min-w-[240px]">
-        <InputColor
-          value={color || '#FFFFFF'}
-          onChange={onChange}
-          alpha={false}
-          aria-label={t('common.colorPicker')}
-        />
-      </div>
+      <ColorSwatch color={color} onChange={onChange} />
     </div>
   );
 }

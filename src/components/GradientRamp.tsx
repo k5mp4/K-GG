@@ -24,6 +24,7 @@ import { ColorPaletteGenerator } from './ColorPaletteGenerator';
 import { SidebarSection } from './SidebarSection';
 import { SliderField } from './SliderField';
 import { MaterialFieldControls } from './MaterialFieldControls';
+import { GradientPointInspector } from './GradientPointInspector';
 import { GradientTypeSelector } from './GradientTypeSelector';
 import { IconButton } from './IconButton';
 import { useLanguage } from '../i18n/LanguageProvider';
@@ -1938,7 +1939,10 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
             <div className="flex-1">
               <GradientTypeSelector
                 value={gradient.gradientType ?? 'linear'}
-                onChange={(gradientType) => setGradient({ gradientType })}
+                onChange={(gradientType) => {
+                  if (gradientType !== gradient.gradientType) applicationCommands.setSelectedGradientAnchors([]);
+                  setGradient({ gradientType });
+                }}
               />
             </div>
             <IconButton
@@ -2229,6 +2233,7 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
             </button>
           </div>
 
+          <GradientPointInspector />
           <MaterialFieldControls />
 
           <SidebarSection

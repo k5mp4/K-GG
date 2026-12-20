@@ -226,6 +226,7 @@ export function GradientAnchorEditor({ width, height, visible = true }: Props) {
   const handleBezierControlPointerDown = (index: 0 | 1) => (e: React.PointerEvent<HTMLDivElement>) => {
     e.preventDefault();
     e.stopPropagation();
+    setSelectedGradientAnchors([index]);
     draggingBezierControlRef.current = index;
     const rect = containerRef.current?.getBoundingClientRect();
     const startPoint = effectiveBezierControls[index];

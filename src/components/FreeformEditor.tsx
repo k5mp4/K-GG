@@ -1,3 +1,6 @@
+import { armModes, dragArm } from '../lib/freeform';
+import { arrangePoints } from '../lib/gradientLayout';
+import { PointLayoutControls } from './PointLayoutControls';
 import { GradientMarquee } from './GradientMarquee';
 import { buildRampTextureData } from '../lib/gradientRampUtils';
 import { SliderField } from './SliderField';
@@ -59,7 +62,7 @@ function usePoints() {
 }
 
 export function FreeformPanel() {
-  const { points, selected, active, update, add, remove } = usePoints();
+  const { points, selected, active, update, add, remove, save } = usePoints();
   const ja = useLanguage().language === 'ja';
   const fields = [
     ['rampPosition', ja ? 'ランプ位置' : 'Ramp position', 0, 1, 0.001],
@@ -75,6 +78,35 @@ export function FreeformPanel() {
     <section className="space-y-2 text-xs text-k-text">
       {active && (
         <>
+          <div
+            className="grid grid-cols-2 gap-1"
+            role="group"
+            aria-label={ja ? 'ハンドル連動' : 'Handle mode'}
+          >
+            {armModes.map((mode, i) => (
+              <button
+                type="button"
+                key={mode}
+                aria-pressed={selected.every((n) => (points[n].armMode ?? 'free') === mode)}
+                className="bg-k-bg/60 py-1 hover:bg-k-muted aria-pressed:bg-fire/20 aria-pressed:text-fire"
+                onClick={() => update({ armMode: mode })}
+              >
+                {(ja ? ['自由', '均等', '楕円', '非対称'] : ['Free', 'Uniform', 'Ellipse', 'Asymmetric'])[i]}
+              </button>
+            ))}
+          </div>
+          <PointLayoutControls
+            count={selected.length}
+            onApply={(axis, mode) => {
+              const next = arrangePoints(
+                points.map((p) => [p.x, p.y]),
+                selected,
+                axis,
+                mode,
+              );
+              save(points.map((p, i) => ({ ...p, x: next[i][0], y: next[i][1] })));
+            }}
+          />
           {fields.map(([key, label, min, max, step]) => (
             <SliderField
               key={key}
@@ -147,9 +179,7 @@ export function FreeformEditor({ width, height }: { width: number; height: numbe
             return { ...q, rotation: (q.rotation + angle - Math.atan2(sy - cy, sx - cx) / rad) % 360 };
           return {
             ...q,
-            arms: q.arms.map((a, k) =>
-              k === arm ? { angle: (angle - q.rotation) % 360, length: length / q.radius } : a,
-            ),
+            arms: dragArm(q, arm, (angle - q.rotation) % 360, length / q.radius),
           };
         }),
       );

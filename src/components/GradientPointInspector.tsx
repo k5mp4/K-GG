@@ -1,0 +1,227 @@
+import { ColorSwatch } from './ColorPicker';
+import { arrangePoints, editMeshPoints, type Axis, type Layout } from '../lib/gradientLayout';
+import { PointLayoutControls } from './PointLayoutControls';
+import { applicationCommands } from '../application/commands';
+import { useLanguage } from '../i18n/LanguageProvider';
+import {
+  useGradientStore,
+  GRADIENT_ANCHOR_DEFAULTS,
+  defaultBezierControlsForAnchors,
+} from '../store/gradientStore';
+import {
+  MESH_COORDINATE_MIN,
+  MESH_COORDINATE_MAX,
+  normalizeMeshGradientConfig,
+  type GradientConfig,
+} from '../types/gradient';
+import { getTrackMode } from '../types/keyframe';
+import { SliderField } from './SliderField';
+
+function changeCoordinate(point: [number, number], axis: Axis, value: number): [number, number] {
+  return axis === 0 ? [value, point[1]] : [point[0], value];
+}
+
+function updateAnchor(g: GradientConfig, index: number, axis: Axis, value: number) {
+  const anchors = [...(g.anchors ?? GRADIENT_ANCHOR_DEFAULTS[g.gradientType])] as NonNullable<
+    GradientConfig['anchors']
+  >;
+  const controls =
+    g.gradientType === 'bezier'
+      ? ([...(g.bezierControls ?? defaultBezierControlsForAnchors(anchors))] as NonNullable<
+          GradientConfig['bezierControls']
+        >)
+      : undefined;
+  if (controls) {
+    const delta = value - anchors[index][axis];
+    controls[index] = changeCoordinate(controls[index], axis, controls[index][axis] + delta);
+  }
+  anchors[index] = changeCoordinate(anchors[index], axis, value);
+  applicationCommands.setGradient(controls ? { anchors, bezierControls: controls } : { anchors });
+}
+
+export function GradientPointInspector() {
+  const gradient = useGradientStore((s) => s.gradient);
+  const selection = useGradientStore((s) => s.selectedGradientAnchors);
+  const ja = useLanguage().language === 'ja';
+  const type = gradient.gradientType ?? 'linear';
+  const tracks = useGradientStore((s) => s.keyframeTracks);
+  if (type === 'freeform') return null;
+
+  const mesh = type === 'mesh' ? normalizeMeshGradientConfig(gradient.mesh) : null;
+  const anchors = gradient.anchors ?? GRADIENT_ANCHOR_DEFAULTS[type];
+  const count = mesh ? mesh.points.length : type === 'fourcolor' ? 4 : 2;
+  const selected = selection.filter((i) => i >= 0 && i < count);
+  const index = selected.length === 1 ? selected[0] : undefined;
+  const label = mesh ? (ja ? 'メッシュ頂点' : 'Mesh points') : ja ? 'アンカー' : 'Anchors';
+  const controls =
+    type === 'bezier' ? (gradient.bezierControls ?? defaultBezierControlsForAnchors(anchors)) : null;
+
+  const keyed = selected.some((i) =>
+    [mesh ? 'mesh.point' : 'gradientAnchor', ...(controls ? ['bezierControl'] : [])].some((prefix) =>
+      ['x', 'y'].some((axis) => getTrackMode(tracks[[prefix, i, axis].join('.')]) === 'keys'),
+    ),
+  );
+  function arrange(axis: Axis, mode: Layout) {
+    const next = arrangePoints(mesh?.points ?? anchors, selected, axis, mode);
+    if (mesh) {
+      applicationCommands.setGradient({ mesh: editMeshPoints(mesh, next) });
+      return;
+    }
+    const moved = controls?.map((p, i) =>
+      changeCoordinate(p, axis, p[axis] + next[i][axis] - anchors[i][axis]),
+    ) as typeof controls;
+    applicationCommands.setGradient({
+      anchors: next as typeof anchors,
+      ...(moved ? { bezierControls: moved } : {}),
+    });
+  }
+
+  function fields(i: number, control: boolean) {
+    const prefix = control ? 'bezierControl' : mesh ? 'mesh.point' : 'gradientAnchor';
+    const position = control && controls ? controls[i] : mesh ? mesh.points[i] : anchors[i];
+    return ([0, 1] as const).map((axis) => {
+      const name = axis === 0 ? 'x' : 'y';
+      const trackId = [prefix, i, name].join('.');
+      return (
+        <SliderField
+          key={trackId}
+          compact
+          label={name.toUpperCase()}
+          trackId={trackId}
+          value={position[axis]}
+          min={mesh ? MESH_COORDINATE_MIN : -2}
+          max={mesh ? MESH_COORDINATE_MAX : 3}
+          step={0.001}
+          format={(v) => (v * 100).toFixed(1) + '%'}
+          onChange={(value) => {
+            const state = useGradientStore.getState();
+            if (getTrackMode(state.keyframeTracks[trackId]) === 'keys') return;
+            const g = state.gradient;
+            if (mesh) {
+              const current = normalizeMeshGradientConfig(g.mesh).points[i];
+              applicationCommands.setMeshGridPoint(i, changeCoordinate(current, axis, value));
+            } else if (control) {
+              const current =
+                g.bezierControls ??
+                defaultBezierControlsForAnchors(g.anchors ?? GRADIENT_ANCHOR_DEFAULTS.bezier);
+              applicationCommands.setBezierControl(i as 0 | 1, changeCoordinate(current[i], axis, value));
+            } else {
+              updateAnchor(g, i, axis, value);
+            }
+          }}
+        />
+      );
+    });
+  }
+
+  return (
+    <details className="text-xs text-k-text">
+      <summary className="cursor-pointer select-none py-1 text-tab-inactive">
+        {label} {mesh && ' · ' + mesh.columns + ' × ' + mesh.rows}
+      </summary>
+      <div className="mt-2 space-y-2">
+        <div
+          className="grid gap-1"
+          style={{ gridTemplateColumns: 'repeat(' + (mesh?.columns ?? count) + ', minmax(0, 1fr))' }}
+        >
+          {Array.from({ length: count }, (_, slot) => {
+            const i = mesh
+              ? (mesh.rows - 1 - Math.floor(slot / mesh.columns)) * mesh.columns + (slot % mesh.columns)
+              : slot;
+            const name = mesh ? String(i + 1) : 'ABCD'[i];
+            return (
+              <button
+                key={i}
+                type="button"
+                aria-pressed={selected.includes(i)}
+                aria-label={label + ' ' + name}
+                className="h-6 bg-k-bg/60 text-[10px] hover:bg-k-muted aria-pressed:bg-fire/20 aria-pressed:text-fire"
+                onClick={(e) =>
+                  applicationCommands.setSelectedGradientAnchors(
+                    !e.shiftKey
+                      ? [i]
+                      : selected.includes(i)
+                        ? selected.filter((n) => n !== i)
+                        : [...selected, i],
+                  )
+                }
+              >
+                {name}
+              </button>
+            );
+          })}
+        </div>
+        {mesh && (
+          <div className="flex gap-2 text-[11px]">
+            {(['row', 'column'] as const).map((kind, k) => (
+              <button
+                type="button"
+                key={kind}
+                disabled={!selected.length}
+                className="hover:text-fire disabled:opacity-30"
+                onClick={() => {
+                  const group = (n: number) => (k === 0 ? Math.floor(n / mesh.columns) : n % mesh.columns);
+                  const groups = new Set(selected.map(group));
+                  applicationCommands.setSelectedGradientAnchors(
+                    mesh.points.flatMap((_, i) => (groups.has(group(i)) ? [i] : [])),
+                  );
+                }}
+              >
+                {(ja ? ['行を選択', '列を選択'] : ['Select row', 'Select column'])[k]}
+              </button>
+            ))}
+            <button
+              type="button"
+              disabled={!selected.length || keyed}
+              className="hover:text-fire disabled:opacity-30"
+              onClick={() =>
+                applicationCommands.setGradient({ mesh: editMeshPoints(mesh, mesh.points, selected) })
+              }
+            >
+              {ja ? '直線化' : 'Straighten'}
+            </button>
+          </div>
+        )}
+        {mesh?.colorMode === 'direct' && mesh.pointColors && selected.length > 0 && (
+          <div className="space-y-1">
+            <span>{ja ? '選択点の色' : 'Selected point color'}</span>
+            <ColorSwatch
+              key={selected.join(',')}
+              color={mesh.pointColors[selected[0]]}
+              onChange={(color) =>
+                applicationCommands.setGradient({
+                  mesh: {
+                    ...mesh,
+                    pointColors: mesh.pointColors?.map((old, i) => (selected.includes(i) ? color : old)),
+                  },
+                })
+              }
+            />
+          </div>
+        )}
+        <PointLayoutControls count={selected.length} disabled={keyed} onApply={arrange} />
+        {index === undefined ? (
+          <p className="text-tab-inactive">
+            {selected.length
+              ? ja
+                ? selected.length + '点を選択中'
+                : selected.length + ' selected'
+              : ja
+                ? '点を選択 · Shiftで複数選択'
+                : 'Select points · Shift for multiple'}
+          </p>
+        ) : (
+          <>
+            {fields(index, false)}
+            {controls && (
+              <>
+                <div className="text-tab-inactive">{ja ? '制御点' : 'Control point'}</div>
+                {fields(index, true)}
+              </>
+            )}
+          </>
+        )}
+      </div>
+    </details>
+  );
+}

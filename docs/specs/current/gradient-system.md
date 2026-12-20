@@ -45,6 +45,8 @@ Image Gradient Sourceを有効にすると、画像の `luminance`、`red`、`gr
 
 Freeformの点を選択したときだけ、キャンバス左下に折りたたみ可能な選択点パネルを表示する。ランプの共通設定は右サイドバーで編集する。
 
+Freeformの各点はハンドル連動モード（armMode）を保存する。未指定時は自由。モード変更だけでは形状を変えず、次の端点ドラッグで適用する。自由は1本だけ変更する。他の3方式は直交する4方向を保ち、均等は全長を統一、楕円は対向する長さを統一、非対称は各方向の長さを個別に保つ。
+
 ### GRAD-004 Mesh Gradation
 
 Mesh GradationはN×Mセル（縦横 (rows-1)×(columns-1)）のCoons Patchグリッドです。`gradient.mesh` に頂点格子 `points`（rows×columns、row-major）、セル間で共有される辺ごとの2つの三次Bezier制御点 `edgeHandles`、色モード `colorMode` を保持します。既存の単一2×2パッチ（`corners`/`handles`）データは後方互換として同一形状へ導出され、保存時も旧フィールドへ同期されます。

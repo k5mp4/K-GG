@@ -1,5 +1,7 @@
 export const MAX_POINTS = 12;
+export const armModes = ['free', 'uniform', 'ellipse', 'asymmetric'] as const;
 export type FreePoint = {
+  armMode?: (typeof armModes)[number];
   rampPosition: number;
   x: number;
   y: number;
@@ -42,6 +44,7 @@ export function normalizeFreeform(value: unknown): FreePoint[] {
   return Array.from(value.slice(0, MAX_POINTS), (p, i) => {
     const d = defaults[i % defaults.length];
     return {
+      ...(armModes.includes(p?.armMode) ? { armMode: p.armMode } : {}),
       rampPosition: limit(p?.rampPosition, i / Math.max(1, Math.min(value.length, MAX_POINTS) - 1)),
       x: limit(p?.x, d.x),
       y: limit(p?.y, d.y),
@@ -121,4 +124,18 @@ export function freeformField(value: unknown, w: number, h: number) {
       pixels.set([r * scale, g * scale, b * scale, (255 * a) / total], (y * w + x) * 4);
     }
   return pixels;
+}
+
+export function dragArm(p: FreePoint, index: number, angle: number, length: number) {
+  const mode = p.armMode ?? 'free';
+  return p.arms.map((arm, i) => {
+    if (mode === 'free') return i === index ? { angle, length } : arm;
+    const paired = (i - index) % 2 === 0;
+    const oppositeLength = p.arms[i % 2].length;
+    const linkedLength = mode === 'uniform' || (mode === 'ellipse' && paired);
+    return {
+      angle: (angle + (i - index) * 90) % 360,
+      length: i === index || linkedLength ? length : mode === 'ellipse' ? oppositeLength : arm.length,
+    };
+  });
 }

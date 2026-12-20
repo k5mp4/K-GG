@@ -247,25 +247,30 @@
   background-color: color-mix(in srgb, var(--color-fire) 18%, transparent) !important;
 }
 
-.k-color-picker .tq-color-input > button {
-  border-radius: var(--tq-radius-input);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-cream) 16%, transparent);
-  transition: box-shadow 150ms ease, transform 150ms ease;
+/* The native popup uses the input's screen bounds as its anchor. */
+.k-color-anchor {
+  width: var(--tq-input-height, 26px);
+  position: relative;
+  flex: none;
 }
 
-.k-color-picker .tq-color-input > button:hover,
-.k-color-picker .tq-color-input > button:focus-visible {
-  box-shadow: 0 0 0 1px var(--color-cream), 0 5px 16px rgba(209, 20, 2, 0.2);
-  transform: translateY(-1px);
+.k-color-anchor > .k-color-native {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
 }
 
-.k-color-picker .tq-color-input > button:focus-visible {
-  outline: 1px solid var(--color-fire);
-  outline-offset: 3px;
-}
-
-.k-color-picker .tq-color-input > button > div {
-  border-radius: var(--tq-radius-input);
+.k-color-swatch [data-tq-component='input-color-pad'],
+.k-color-swatch [data-tq-part='swatch'] {
+  box-sizing: border-box;
+  width: var(--tq-input-height, 26px);
+  height: var(--tq-input-height, 26px);
+  padding: 0;
+  border: 0;
 }
 
 /* カスタムスライダー */
