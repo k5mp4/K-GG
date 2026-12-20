@@ -1,3 +1,4 @@
+import { useGradientTransform } from './useGradientTransform';
 import { armModes, dragArm } from '../lib/freeform';
 import { arrangePoints } from '../lib/gradientLayout';
 import { PointLayoutControls } from './PointLayoutControls';
@@ -62,6 +63,7 @@ function usePoints() {
 }
 
 export function FreeformPanel() {
+  const { transformSelection } = useGradientTransform();
   const { points, selected, active, update, add, remove, save } = usePoints();
   const ja = useLanguage().language === 'ja';
   const fields = [
@@ -96,6 +98,8 @@ export function FreeformPanel() {
             ))}
           </div>
           <PointLayoutControls
+            key={selected.join(',')}
+            onTransform={transformSelection}
             count={selected.length}
             onApply={(axis, mode) => {
               const next = arrangePoints(

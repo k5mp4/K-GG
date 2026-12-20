@@ -10,6 +10,7 @@
 }
 
 @media (hover: hover) {
+  .gradient-rotation-grip:hover > .gradient-control-point,
   .gradient-control-point:hover {
     transform: scale(1.25);
   }

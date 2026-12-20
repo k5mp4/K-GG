@@ -1,5 +1,7 @@
+import { useGradientTransform } from './useGradientTransform';
+import { canSubdivide, subdivideMesh } from '../lib/subdivideMesh';
 import { ColorSwatch } from './ColorPicker';
-import { arrangePoints, editMeshPoints, type Axis, type Layout } from '../lib/gradientLayout';
+import { arrangePoints, editMeshPoints, smoothMesh, type Axis, type Layout } from '../lib/gradientLayout';
 import { PointLayoutControls } from './PointLayoutControls';
 import { applicationCommands } from '../application/commands';
 import { useLanguage } from '../i18n/LanguageProvider';
@@ -45,6 +47,7 @@ export function GradientPointInspector() {
   const ja = useLanguage().language === 'ja';
   const type = gradient.gradientType ?? 'linear';
   const tracks = useGradientStore((s) => s.keyframeTracks);
+  const { transformSelection, keyed } = useGradientTransform();
   if (type === 'freeform') return null;
 
   const mesh = type === 'mesh' ? normalizeMeshGradientConfig(gradient.mesh) : null;
@@ -56,11 +59,7 @@ export function GradientPointInspector() {
   const controls =
     type === 'bezier' ? (gradient.bezierControls ?? defaultBezierControlsForAnchors(anchors)) : null;
 
-  const keyed = selected.some((i) =>
-    [mesh ? 'mesh.point' : 'gradientAnchor', ...(controls ? ['bezierControl'] : [])].some((prefix) =>
-      ['x', 'y'].some((axis) => getTrackMode(tracks[[prefix, i, axis].join('.')]) === 'keys'),
-    ),
-  );
+  const hasMeshTracks = mesh && Object.keys(tracks).some((id) => id.startsWith('mesh.'));
   function arrange(axis: Axis, mode: Layout) {
     const next = arrangePoints(mesh?.points ?? anchors, selected, axis, mode);
     if (mesh) {
@@ -152,7 +151,34 @@ export function GradientPointInspector() {
           })}
         </div>
         {mesh && (
-          <div className="flex gap-2 text-[11px]">
+          <div className="flex flex-wrap gap-2 text-[11px]">
+            <button
+              type="button"
+              disabled={!!hasMeshTracks || !canSubdivide(mesh)}
+              title={
+                hasMeshTracks
+                  ? ja
+                    ? 'メッシュのトラックがあるため分割できません'
+                    : 'Mesh tracks prevent subdivision'
+                  : !canSubdivide(mesh)
+                    ? ja
+                      ? 'グリッドの上限を超えます'
+                      : 'Grid limit exceeded'
+                    : undefined
+              }
+              className="hover:text-fire disabled:opacity-30"
+              onClick={() => {
+                const next = subdivideMesh(mesh);
+                applicationCommands.setGradient({ mesh: next });
+                applicationCommands.setSelectedGradientAnchors(
+                  selected.map(
+                    (i) => 2 * Math.floor(i / mesh.columns) * next.columns + 2 * (i % mesh.columns),
+                  ),
+                );
+              }}
+            >
+              {ja ? '全セルを4分割' : 'Subdivide all'}
+            </button>
             {(['row', 'column'] as const).map((kind, k) => (
               <button
                 type="button"
@@ -180,6 +206,14 @@ export function GradientPointInspector() {
             >
               {ja ? '直線化' : 'Straighten'}
             </button>
+            <button
+              type="button"
+              disabled={!selected.length || keyed}
+              className="hover:text-fire disabled:opacity-30"
+              onClick={() => applicationCommands.setGradient({ mesh: smoothMesh(mesh, selected) })}
+            >
+              {ja ? '平滑化' : 'Smooth'}
+            </button>
           </div>
         )}
         {mesh?.colorMode === 'direct' && mesh.pointColors && selected.length > 0 && (
@@ -199,7 +233,13 @@ export function GradientPointInspector() {
             />
           </div>
         )}
-        <PointLayoutControls count={selected.length} disabled={keyed} onApply={arrange} />
+        <PointLayoutControls
+          key={type + selected.join(',')}
+          onTransform={transformSelection}
+          count={selected.length}
+          disabled={keyed}
+          onApply={arrange}
+        />
         {index === undefined ? (
           <p className="text-tab-inactive">
             {selected.length
