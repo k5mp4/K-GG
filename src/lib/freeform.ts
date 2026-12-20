@@ -1,5 +1,6 @@
 export const MAX_POINTS = 12;
 export type FreePoint = {
+  rampPosition: number;
   x: number;
   y: number;
   color: string;
@@ -11,8 +12,9 @@ export type FreePoint = {
   arms: { angle: number; length: number }[];
 };
 
-export function point(x: number, y: number, color: string): FreePoint {
+export function point(x: number, y: number, color: string, rampPosition = x): FreePoint {
   return {
+    rampPosition,
     x,
     y,
     color,
@@ -26,19 +28,21 @@ export function point(x: number, y: number, color: string): FreePoint {
 }
 
 const defaults = [
-  point(0.2, 0.36, '#193e38'),
-  point(0.49, 0.55, '#98b867'),
-  point(0.72, 0.8, '#f1e8d7'),
-  point(0.65, 0.18, '#c4ac89'),
+  point(0.2, 0.36, '#193e38', 0),
+  point(0.49, 0.55, '#98b867', 1 / 3),
+  point(0.72, 0.8, '#f1e8d7', 1),
+  point(0.65, 0.18, '#c4ac89', 2 / 3),
 ];
 
 export function normalizeFreeform(value: unknown): FreePoint[] {
-  if (!Array.isArray(value) || !value.length) return defaults.map((p) => point(p.x, p.y, p.color));
+  if (!Array.isArray(value) || !value.length)
+    return defaults.map((p) => point(p.x, p.y, p.color, p.rampPosition));
   const limit = (n: number, fallback: number, min = 0, max = 1) =>
     Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
   return Array.from(value.slice(0, MAX_POINTS), (p, i) => {
     const d = defaults[i % defaults.length];
     return {
+      rampPosition: limit(p?.rampPosition, i / Math.max(1, Math.min(value.length, MAX_POINTS) - 1)),
       x: limit(p?.x, d.x),
       y: limit(p?.y, d.y),
       color: typeof p?.color === 'string' && /^#[a-f0-9]{6}$/i.test(p.color) ? p.color : d.color,
@@ -52,6 +56,14 @@ export function normalizeFreeform(value: unknown): FreePoint[] {
         length: limit(p?.arms?.[j]?.length, a.length, 0.08, 3),
       })),
     };
+  });
+}
+
+export function sampleFreePoints(value: unknown, ramp: Uint8Array) {
+  return normalizeFreeform(value).map((p) => {
+    const offset = 4 * Math.round(p.rampPosition * (ramp.length / 4 - 1));
+    const color = '#' + [0, 1, 2].map((i) => ramp[offset + i].toString(16).padStart(2, '0')).join('');
+    return { ...p, color, opacity: (p.opacity * ramp[offset + 3]) / 255 };
   });
 }
 

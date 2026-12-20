@@ -1,3 +1,5 @@
+import { GradientMarquee } from './GradientMarquee';
+import { pointStyle } from './gradientHandles';
 import { useEffect, useRef, useState } from 'react';
 import { getKeyframeEditTime, interpolateKeyframesWithLoop } from '../lib/loopKeyframes';
 import { getTrackMode } from '../types/keyframe';
@@ -420,6 +422,7 @@ export function MeshGradientEditor({ width, height, visible = true }: Props) {
   return (
     <div ref={containerRef} style={{ position: 'absolute', inset: 0, width, height, pointerEvents: 'none', overflow: 'visible' }}>
       <svg style={{ position: 'absolute', inset: 0, overflow: 'visible', pointerEvents: 'none' }} width={width} height={height} aria-hidden="true">
+        <GradientMarquee width={width} height={height} targets={pointCss.map((p,index)=>({...p,index}))}/>
         {rampGuideEntries.map(entry => {
           const selected = selectedStops.includes(entry.stopIndex);
           return (
@@ -537,22 +540,16 @@ export function MeshGradientEditor({ width, height, visible = true }: Props) {
         const boundary = isBoundaryPoint(index);
         const label = cornerLabelFor(index);
         const color = pointColorAt(gradient, mesh, index);
-        const size = boundary ? 16 : 12;
         const singleSelected = selected && selectedGradientAnchors.length === 1;
         return (
           <div key={`p-${index}`} style={{ position: 'absolute', left: position.x, top: position.y, transform: 'translate(-50%, -50%)', zIndex: selected ? 21 : 20 }}>
             <div
+              className="gradient-control-point"
+              data-selected={selected}
               title={label ?? (boundary ? `Edge point ${index + 1}` : `Point ${index + 1}`)}
               onPointerDown={handlePointPointerDown(index)}
               style={{
-                width: size,
-                height: size,
-                borderRadius: '50%',
-                background: color,
-                border: `2px solid ${selected ? '#D11402' : '#f0ead9'}`,
-                boxShadow: selected
-                  ? '0 0 0 1px rgba(0,0,0,.7), 0 0 0 3px rgba(209,20,2,.35), 0 2px 6px rgba(0,0,0,.6)'
-                  : '0 0 0 1px rgba(0,0,0,.7), 0 1px 5px rgba(0,0,0,.6)',
+                ...pointStyle(selected, color),
                 cursor: 'move',
                 pointerEvents: 'auto',
                 userSelect: 'none',

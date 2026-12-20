@@ -199,3 +199,8 @@ Effect Stackの`Ice`レイヤーを選択すると、Postprocessのプロパテ�
 ### UI-030 Effect Stack Texture
 
 Effect Stackの`Texture`レイヤーを選択すると、Postprocessのプロパティモジュールに設定を表示し、`Edit Layer`にも`Texture`を表示します。ON／OFFはEffect Stackで操作します。設定は`Material`（Source、Preset、画像の読み込み・削除、Fit）、`Surface`（Amount、Scale／Repeat、Grain Angle、Center X／Y、Relief）、`Reflection`（Roughness、Anisotropy、Metallic、Specular）、`Light`（Light Angle、Light Height、Light Sweep）、`Diffraction`（Diffraction、Spread）に分けます。Presetを選ぶと見た目の値を初期値へ置き換え、`spunMetal`と`cdGroove`ではGrain Angleの代わりにCenter X／Yを表示します。Sourceが`image`で画像が未読込のときは、選択中のプリセットで描画中であることを警告色で示します。レイヤーがOFFのときはスライダーを無効にし、Source・Preset・画像の選択は操作できます。SANDBOXのEdit Layerにはありません。
+
+
+### グラデーションのキャンバス操作
+
+色空間、補間、繰り返し、ミラーは右側のGradient Rampで編集する。Freeformの点を選択したときだけ左下に半透明の選択点パネルを表示し、見出しから開閉できる。選択点の数値は共通のTweeq入力を使用する。全方式の点はホバー時と選択時に少し拡大し、動きを減らす設定ではアニメーションを省略する。左ドラッグで矩形選択、Shift併用で追加選択できる。

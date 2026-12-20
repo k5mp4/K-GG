@@ -24,7 +24,6 @@ import { ColorPaletteGenerator } from './ColorPaletteGenerator';
 import { SidebarSection } from './SidebarSection';
 import { SliderField } from './SliderField';
 import { MaterialFieldControls } from './MaterialFieldControls';
-import { FreeformPanel } from './FreeformEditor';
 import { GradientTypeSelector } from './GradientTypeSelector';
 import { IconButton } from './IconButton';
 import { useLanguage } from '../i18n/LanguageProvider';
@@ -2067,7 +2066,6 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
             );
           })()}
 
-          {gradient.gradientType === 'freeform' && <FreeformPanel />}
           {/* ストップ編集: 頻繁に操作するためグラデーションタイプの直下に固定。操作説明はランプのツールチップで示す */}
 
           <div className="relative space-y-1">

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { freeformField, normalizeFreeform, packPoints, point } from './freeform';
+import { sampleFreePoints, freeformField, normalizeFreeform, packPoints, point } from './freeform';
 
 it('bounds imported points and repairs invalid arms', () => {
   const data = normalizeFreeform(Array(15).fill({ x: Infinity, arms: [null], color: 'bad' }));
@@ -25,4 +25,16 @@ it('rotates asymmetric influence with the point', () => {
   const pixels = freeformField([p, other], 5, 5);
   expect(pixels[56]).toBeGreaterThan(pixels[40]);
   expect(freeformField([{ ...p, rotation: 90 }, other], 5, 5)[8]).toEqual(pixels[56]);
+});
+
+it('keeps ramp samples independent of geometry and combines point and ramp alpha', () => {
+  const ramp = new Uint8Array([255, 0, 0, 255, 0, 255, 0, 128]);
+  const p = { ...point(0.1, 0.2, '#ffffff', 1), opacity: 0.5 };
+  expect(sampleFreePoints([p], ramp)[0]).toMatchObject({ color: '#00ff00', opacity: 64 / 255 });
+  expect(sampleFreePoints([{ ...p, x: 0.9 }], ramp)[0].color).toBe('#00ff00');
+  expect(sampleFreePoints([{ ...p, rampPosition: 0 }], ramp)[0].color).toBe('#ff0000');
+});
+
+it('distributes legacy points along the ramp', () => {
+  expect(normalizeFreeform([{}, {}, {}]).map((p) => p.rampPosition)).toEqual([0, 0.5, 1]);
 });

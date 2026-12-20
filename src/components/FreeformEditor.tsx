@@ -1,13 +1,42 @@
-import { useRef, type PointerEvent } from 'react';
+import { GradientMarquee } from './GradientMarquee';
+import { buildRampTextureData } from '../lib/gradientRampUtils';
+import { SliderField } from './SliderField';
+import { handleTheme } from './gradientHandles';
+import { useRef, useMemo, type PointerEvent } from 'react';
 import { applicationCommands as commands } from '../application/commands';
 import { useGradientStore } from '../store/gradientStore';
-import { MAX_POINTS, normalizeFreeform, point, type FreePoint } from '../lib/freeform';
+import { MAX_POINTS, sampleFreePoints, normalizeFreeform, point, type FreePoint } from '../lib/freeform';
 import { useLanguage } from '../i18n/LanguageProvider';
 
 const rad = Math.PI / 180;
 
 function usePoints() {
-  const points = normalizeFreeform(useGradientStore((s) => s.gradient.freeform));
+  const g = useGradientStore((s) => s.gradient);
+  const ramp = useMemo(
+    () =>
+      buildRampTextureData(
+        g.stops,
+        g.rampInterpolation,
+        g.rampMirror,
+        g.opacityStops,
+        g.rampColorMode,
+        g.rampVariable,
+        g.rampRepeat,
+        g.rampOffset,
+      ),
+    [
+      g.stops,
+      g.rampInterpolation,
+      g.rampMirror,
+      g.opacityStops,
+      g.rampColorMode,
+      g.rampVariable,
+      g.rampRepeat,
+      g.rampOffset,
+    ],
+  );
+  const points = normalizeFreeform(g.freeform);
+  const colors = sampleFreePoints(points, ramp);
   const selected = useGradientStore((s) => s.selectedGradientAnchors).filter((i) => !!points[i]);
   const index = selected.at(-1) ?? -1;
   const active = points[index];
@@ -26,13 +55,14 @@ function usePoints() {
       select([]);
     }
   }
-  return { points, selected, index, active, select, save, update, add, remove };
+  return { colors, points, selected, index, active, select, save, update, add, remove };
 }
 
 export function FreeformPanel() {
-  const { points, selected, index, active, select, update, add, remove } = usePoints();
+  const { points, selected, active, update, add, remove } = usePoints();
   const ja = useLanguage().language === 'ja';
   const fields = [
+    ['rampPosition', ja ? 'ランプ位置' : 'Ramp position', 0, 1, 0.001],
     ['x', 'X', 0, 1, 0.001],
     ['y', 'Y', 0, 1, 0.001],
     ['radius', ja ? '半径' : 'Radius', 0.04, 2, 0.01],
@@ -43,66 +73,19 @@ export function FreeformPanel() {
   ] as const;
   return (
     <section className="space-y-2 text-xs text-k-text">
-      <div className="flex justify-between">
-        <strong>
-          {ja ? '色点' : 'Color points'} · {points.length}/{MAX_POINTS}
-        </strong>
-        <button disabled={points.length >= MAX_POINTS} onClick={() => add(0.5, 0.5)}>
-          {ja ? '＋ 追加' : '+ Add'}
-        </button>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        {points.map((p, i) => (
-          <button
-            key={i}
-            aria-label={'Point ' + (i + 1)}
-            aria-pressed={selected.includes(i)}
-            className="size-5 rounded-full border border-white/50 aria-pressed:ring-2 ring-fire ring-offset-1"
-            style={{ background: p.color }}
-            onClick={() => select([i])}
-          />
-        ))}
-      </div>
       {active && (
         <>
-          <label className="flex items-center gap-2">
-            #{index + 1}
-            <input
-              type="color"
-              className="h-6 w-12"
-              value={active.color}
-              onChange={(e) => update({ color: e.target.value })}
-            />
-            {active.color}
-          </label>
           {fields.map(([key, label, min, max, step]) => (
-            <label key={key} className="flex items-center gap-2">
-              <span className="w-16">{label}</span>
-              <input
-                className="min-w-0 flex-1 accent-fire"
-                type="range"
-                min={min}
-                max={max}
-                step={step}
-                value={active[key]}
-                onChange={(e) => update({ [key]: e.target.valueAsNumber })}
-              />
-              <input
-                className="w-16 bg-k-bg px-1"
-                type="number"
-                min={min}
-                max={max}
-                step={step}
-                key={active[key]}
-                defaultValue={+active[key].toFixed(3)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') e.currentTarget.blur();
-                }}
-                onBlur={(e) => {
-                  if (e.target.value) update({ [key]: e.target.valueAsNumber });
-                }}
-              />
-            </label>
+            <SliderField
+              key={key}
+              compact
+              label={label}
+              min={min}
+              max={max}
+              step={step}
+              value={active[key]}
+              onChange={(v) => update({ [key]: v })}
+            />
           ))}
           <div className="flex justify-between">
             <button onClick={() => update({ arms: point(0, 0, '').arms, rotation: 0, radius: 0.28 })}>
@@ -120,19 +103,13 @@ export function FreeformPanel() {
           </div>
         </>
       )}
-      <p className="opacity-70">
-        {ja
-          ? '余白をダブルクリックして色点を追加。下のランプは色点に影響しません。'
-          : 'Double-click empty space to add a point. The ramp below does not affect point colors.'}
-      </p>
     </section>
   );
 }
 
 export function FreeformEditor({ width, height }: { width: number; height: number }) {
-  const { points, selected, select, save, update, add, remove, active } = usePoints();
+  const { colors, points, selected, select, save, add, remove } = usePoints();
   const svg = useRef<SVGSVGElement>(null);
-  const picker = useRef<HTMLInputElement>(null);
   const size = Math.min(width, height);
   function local(e: { clientX: number; clientY: number }) {
     const b = svg.current!.getBoundingClientRect();
@@ -179,18 +156,12 @@ export function FreeformEditor({ width, height }: { width: number; height: numbe
     };
     target.onlostpointercapture = () => {
       target.onpointermove = null;
+      target.onlostpointercapture = null;
     };
     if (copy) save(base);
   }
   return (
     <>
-      <input
-        hidden
-        type="color"
-        ref={picker}
-        value={active?.color ?? '#ffffff'}
-        onChange={(e) => update({ color: e.target.value })}
-      />
       <svg
         ref={svg}
         width={width}
@@ -213,15 +184,24 @@ export function FreeformEditor({ width, height }: { width: number; height: numbe
             remove();
           }
         }}
-        onPointerDown={(e) => {
-          if (e.target === e.currentTarget) select([]);
-        }}
-        onDoubleClick={(e) => {
-          if (e.target !== e.currentTarget) return;
-          const [x, y] = local(e);
-          add(x / width, 1 - y / height);
-        }}
       >
+        <GradientMarquee
+          width={width}
+          height={height}
+          onAdd={add}
+          targets={points.flatMap((p, index) => {
+            const x = p.x * width,
+              y = (1 - p.y) * height;
+            const tips = selected.includes(index)
+              ? p.arms.map((a) => {
+                  const theta = (a.angle + p.rotation) * rad;
+                  const r = size * p.radius * a.length;
+                  return { index, x: x + r * Math.cos(theta), y: y + r * Math.sin(theta) };
+                })
+              : [];
+            return [{ x, y, index }, ...tips];
+          })}
+        />
         {points.map((p, i) => {
           const r = p.radius * size;
           return (
@@ -253,17 +233,17 @@ export function FreeformEditor({ width, height }: { width: number; height: numbe
                       -r * 0.5
                     }
                     fill="none"
-                    strokeWidth="4"
+                    strokeWidth="5"
                     strokeLinecap="round"
                     cursor="grab"
                     onPointerDown={(e) => drag(e, i, 'rotate')}
                   />
                   {p.arms.map((a, k) => (
                     <g key={k} transform={'rotate(' + a.angle + ')'}>
-                      <line x2={r * a.length} strokeWidth="1.5" pointerEvents="none" />
+                      <line x2={r * a.length} strokeWidth={handleTheme.armWidth} pointerEvents="none" />
                       <circle
                         cx={r * a.length}
-                        r="5"
+                        r="6"
                         fill="white"
                         cursor="crosshair"
                         onPointerDown={(e) => drag(e, i, 'arm', k)}
@@ -273,8 +253,11 @@ export function FreeformEditor({ width, height }: { width: number; height: numbe
                 </g>
               )}
               <circle
-                r={selected.includes(i) ? 9 : 6}
-                fill={p.color}
+                className="gradient-control-point"
+                data-selected={selected.includes(i)}
+                r={handleTheme.radius}
+                vectorEffect="non-scaling-stroke"
+                fill={colors[i].color}
                 strokeWidth="2"
                 cursor="move"
                 style={{
@@ -283,10 +266,6 @@ export function FreeformEditor({ width, height }: { width: number; height: numbe
                     : 'drop-shadow(0 1px 2px #0006)',
                 }}
                 onPointerDown={(e) => drag(e, i, 'move')}
-                onDoubleClick={(e) => {
-                  e.stopPropagation();
-                  picker.current?.click();
-                }}
               />
             </g>
           );

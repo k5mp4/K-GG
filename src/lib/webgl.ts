@@ -62,7 +62,7 @@ import {
   type NoiseProgramVariants,
 } from './sceneRenderPlan';
 import { buildDiffuseBezierLut, normalizeDiffuseBezier } from './diffuseCurve';
-import { packPoints } from './freeform';
+import { packPoints, sampleFreePoints } from './freeform';
 import { buildMeshCoordinateField, buildMeshGradientField, meshCoordinateFieldSignature, MESH_FIELD_SIZE, MESH_FIELD_SUBDIVISIONS } from './meshGradientField';
 import { DEFAULT_MATERIAL_FIELD, normalizeMaterialFieldConfig, type MaterialFieldConfig } from '../types/materialField';
 import { getMaterialFieldUniforms, isMaterialFieldInputActive, MATERIAL_FIELD_INPUT_SOURCE_INDEX, type MaterialFieldUniforms } from './materialField';
@@ -4129,11 +4129,11 @@ function presentClothGradTextureToScreen(
     setUniform1i(gl, ctx.uniforms.u_gradientRamp, 2);
     gl.uniform2f(ctx.uniforms.u_resolution, width, height);
     setUniform1i(gl, ctx.uniforms.u_gradientType, GRADIENT_TYPE_MAP[gradient.gradientType ?? 'linear']);
-  if (gradient.gradientType === 'freeform') {
-    const data = packPoints(gradient.freeform);
-    gl.uniform4fv(ctx.uniforms.u_freePoints, data);
-    setUniform1i(gl, ctx.uniforms.u_freeCount, data.length / 20);
-  }
+    if (gradient.gradientType === 'freeform') {
+      const data = packPoints(sampleFreePoints(gradient.freeform, updateGradientRampTexture(ctx, gradient)));
+      gl.uniform4fv(ctx.uniforms.u_freePoints, data);
+      setUniform1i(gl, ctx.uniforms.u_freeCount, data.length / 20);
+    }
   }
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   drawArrays(ctx, 'Base', gl.TRIANGLES, 0, 6);
@@ -4398,12 +4398,6 @@ export function render(
   gl.uniform2f(uniforms.u_tileOffset, tileOx, tileOy);
   gl.uniform2f(uniforms.u_tileSize, vpW, vpH);
   setUniform1i(gl, uniforms.u_gradientType, GRADIENT_TYPE_MAP[gradient.gradientType ?? 'linear']);
-  if (gradient.gradientType === 'freeform') {
-    const data = packPoints(gradient.freeform);
-    gl.uniform4fv(uniforms.u_freePoints, data);
-    setUniform1i(gl, uniforms.u_freeCount, data.length / 20);
-  }
-
   // アンカーポイントをシェーダーに渡す（フォールバックはデフォルト値）
   const anchors = gradient.anchors ?? GRADIENT_ANCHOR_DEFAULTS[gradient.gradientType ?? 'linear'];
   gl.uniform2f(uniforms.u_gradAnchor0, anchors[0][0], anchors[0][1]);
@@ -4520,6 +4514,12 @@ export function render(
   gl.uniform1f(uniforms.u_diffuseAsciiRows, ctx.diffuseAsciiRows);
   gl.uniform1f(uniforms.u_diffuseAsciiRotation, ((diffuse.asciiRotation ?? 0) * Math.PI) / 180);
   const rampData = updateGradientRampTexture(ctx, gradient);
+  if (gradient.gradientType === 'freeform') {
+    const data = packPoints(sampleFreePoints(gradient.freeform, rampData));
+    gl.uniform4fv(uniforms.u_freePoints, data);
+    setUniform1i(gl, uniforms.u_freeCount, data.length / 20);
+  }
+
   if ((gradient.gradientType ?? 'linear') === 'mesh') uploadMeshGradientTexture(ctx, gradient, rampData);
   if (diffuse.enabled && !isV2Pipeline) publishDiffuseInputHistogram(ctx, gradient, imageGradientSource ?? sourceImageCanvas);
   gl.activeTexture(gl.TEXTURE1);

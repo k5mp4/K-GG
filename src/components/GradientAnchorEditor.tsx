@@ -1,3 +1,5 @@
+import { GradientMarquee } from './GradientMarquee';
+import { handleTheme, pointStyle } from './gradientHandles';
 import { useRef, useEffect } from 'react';
 import { useGradientStore, GRADIENT_ANCHOR_DEFAULTS, defaultBezierControlsForAnchors } from '../store/gradientStore';
 import { applicationCommands } from '../application/commands';
@@ -33,21 +35,6 @@ const ANCHOR_T_VALUES = {
   fourcolor: [0, 1 / 3, 2 / 3, 1],
 } as const;
 
-/** hexカラーから輝度 (0–1) を算出する */
-function getLuminance(hex: string): number {
-  const r = parseInt(hex.slice(1, 3), 16) / 255;
-  const g = parseInt(hex.slice(3, 5), 16) / 255;
-  const b = parseInt(hex.slice(5, 7), 16) / 255;
-  // sRGB 輝度（ITU-R BT.709）
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-/**
- * アンカーindex の実際のグラデーション色と視認性用スタイルを計算する。
- * - fill: アンカーの実際のグラデーション色
- * - innerBorder: fillの輝度に応じた自動コントラスト色 (白 or 黒)
- * - outerGlow: 外側のコントラストglow
- */
 function computeAnchorColors(
   index: number,
   gradientType: string,
@@ -55,7 +42,7 @@ function computeAnchorColors(
   interpolation: import('../types/gradient').RampInterpolation,
   colorMode: import('../types/gradient').RampColorMode | undefined,
   rampMirror?: boolean,
-): { fill: string; innerBorder: string; outerGlow: string } {
+): { fill: string } {
   const tValues = gradientType === 'fourcolor'
     ? ANCHOR_T_VALUES.fourcolor
     : ANCHOR_T_VALUES.default;
@@ -65,11 +52,7 @@ function computeAnchorColors(
     t = t <= 0.5 ? t : 1 - t;
   }
   const fill = getColorAtPosition(stops, t, interpolation, colorMode);
-  const lum = getLuminance(fill);
-  // 輝度0.45を境に白/黒を切り替えるコントラストボーダー
-  const innerBorder = lum > 0.45 ? '#000000' : '#ffffff';
-  const outerGlow   = lum > 0.45 ? '#ffffff' : '#000000';
-  return { fill, innerBorder, outerGlow };
+  return { fill };
 }
 
 export function GradientAnchorEditor({ width, height, visible = true }: Props) {
@@ -430,6 +413,10 @@ export function GradientAnchorEditor({ width, height, visible = true }: Props) {
         width={width}
         height={height}
       >
+        <GradientMarquee width={width} height={height} targets={[
+          ...positions.map((p,index)=>({...p,index})),
+          ...(showBezierControls ? bezierControlPositions.map((p,index)=>({...p,index})) : []),
+        ]}/>
         <defs>
           {/* linear/bezier用: A→Bグラデーション線 */}
           {gradientType !== 'fourcolor' && (
@@ -453,25 +440,25 @@ export function GradientAnchorEditor({ width, height, visible = true }: Props) {
               {/* ベジェ制御点へのガイド線（コントラスト付き二重線） */}
               {[0, 1].map(side => (
                 <g key={`bezier-guide-${side}`}>
-                  <line x1={positions[side].x} y1={positions[side].y} x2={bezierControlPositions[side].x} y2={bezierControlPositions[side].y} stroke="rgba(0,0,0,.55)" strokeWidth="3.5" strokeDasharray="3,3" />
-                  <line x1={positions[side].x} y1={positions[side].y} x2={bezierControlPositions[side].x} y2={bezierControlPositions[side].y} stroke="rgba(255,255,255,.8)" strokeWidth="1.2" strokeDasharray="3,3" />
+                  <line x1={positions[side].x} y1={positions[side].y} x2={bezierControlPositions[side].x} y2={bezierControlPositions[side].y} stroke="rgba(0,0,0,.55)" strokeWidth="3.5" />
+                  <line x1={positions[side].x} y1={positions[side].y} x2={bezierControlPositions[side].x} y2={bezierControlPositions[side].y} stroke="rgba(255,255,255,.8)" strokeWidth={handleTheme.armWidth} />
                 </g>
               ))}
               {/* ベジェ曲線本体: 黒アウトライン + 色付き本線 */}
-              <path d={`M ${positions[0].x} ${positions[0].y} C ${bezierControlPositions[0].x} ${bezierControlPositions[0].y}, ${bezierControlPositions[1].x} ${bezierControlPositions[1].y}, ${positions[1].x} ${positions[1].y}`} fill="none" stroke="rgba(0,0,0,.6)" strokeWidth={snapLineColor ? 5 : 4.5} strokeDasharray="5,3" strokeLinecap="round" />
-              <path d={`M ${positions[0].x} ${positions[0].y} C ${bezierControlPositions[0].x} ${bezierControlPositions[0].y}, ${bezierControlPositions[1].x} ${bezierControlPositions[1].y}, ${positions[1].x} ${positions[1].y}`} fill="none" stroke={snapLineColor ?? 'url(#anchorLineGrad)'} strokeWidth="2.4" strokeDasharray="5,3" strokeLinecap="round" />
+              <path d={`M ${positions[0].x} ${positions[0].y} C ${bezierControlPositions[0].x} ${bezierControlPositions[0].y}, ${bezierControlPositions[1].x} ${bezierControlPositions[1].y}, ${positions[1].x} ${positions[1].y}`} fill="none" stroke="rgba(0,0,0,.6)" strokeWidth={snapLineColor ? 4 : 2.5} strokeDasharray="5,3" strokeLinecap="round" />
+              <path d={`M ${positions[0].x} ${positions[0].y} C ${bezierControlPositions[0].x} ${bezierControlPositions[0].y}, ${bezierControlPositions[1].x} ${bezierControlPositions[1].y}, ${positions[1].x} ${positions[1].y}`} fill="none" stroke={snapLineColor ?? 'url(#anchorLineGrad)'} strokeWidth="1.5" strokeDasharray="5,3" strokeLinecap="round" />
             </>
           ) : (
             <>
               {/* 直線: 黒アウトライン + 色付き本線 */}
-              <line x1={positions[0].x} y1={positions[0].y} x2={positions[1].x} y2={positions[1].y} stroke="rgba(0,0,0,.6)" strokeWidth={snapLineColor ? 5 : 4.5} strokeDasharray="5,3" strokeLinecap="round" />
-              <line x1={positions[0].x} y1={positions[0].y} x2={positions[1].x} y2={positions[1].y} stroke={snapLineColor ?? 'url(#anchorLineGrad)'} strokeWidth="2.4" strokeDasharray="5,3" strokeLinecap="round" />
+              <line x1={positions[0].x} y1={positions[0].y} x2={positions[1].x} y2={positions[1].y} stroke="rgba(0,0,0,.6)" strokeWidth={snapLineColor ? 4 : 2.5} strokeDasharray="5,3" strokeLinecap="round" />
+              <line x1={positions[0].x} y1={positions[0].y} x2={positions[1].x} y2={positions[1].y} stroke={snapLineColor ?? 'url(#anchorLineGrad)'} strokeWidth="1.5" strokeDasharray="5,3" strokeLinecap="round" />
             </>
           )
         ) : (
           fourColorLines.map(([a, b]) => (
             <g key={`${a}-${b}`}>
-              <line x1={positions[a].x} y1={positions[a].y} x2={positions[b].x} y2={positions[b].y} stroke="rgba(0,0,0,.55)" strokeWidth="4" strokeDasharray="3,4" strokeLinecap="round" />
+              <line x1={positions[a].x} y1={positions[a].y} x2={positions[b].x} y2={positions[b].y} stroke="rgba(0,0,0,.55)" strokeWidth="2.5" strokeDasharray="3,4" strokeLinecap="round" />
               <line x1={positions[a].x} y1={positions[a].y} x2={positions[b].x} y2={positions[b].y} stroke={`url(#anchorLineGrad-${a}-${b})`} strokeWidth="2" strokeDasharray="3,4" strokeLinecap="round" />
             </g>
           ))
@@ -494,13 +481,7 @@ export function GradientAnchorEditor({ width, height, visible = true }: Props) {
             title={`${i === 0 ? 'A' : 'B'} Bezier Control`}
             onPointerDown={handleBezierControlPointerDown(i as 0 | 1)}
             style={{
-              width: 14,
-              height: 14,
-              background: i === 0 ? 'rgba(236,219,190,0.96)' : 'rgba(20,20,35,0.92)',
-              border: `2px solid ${i === 0 ? '#F0EAD9' : '#94a3b8'}`,
-              boxShadow: '0 0 0 1.5px rgba(0,0,0,.7), 0 0 0 3px rgba(255,255,255,.2), 0 1px 5px rgba(0,0,0,0.55)',
-              cursor: 'grab',
-              transform: 'rotate(45deg)',
+              ...handleTheme.tip,
               userSelect: 'none',
             }}
           />
@@ -538,30 +519,16 @@ export function GradientAnchorEditor({ width, height, visible = true }: Props) {
       {/* アンカーハンドル */}
       {positions.map((pos, i) => {
         const isSelected = selectedGradientAnchors.includes(i);
-        const { fill, innerBorder, outerGlow } = computeAnchorColors(
-          i,
-          gradientType,
-          gradient.stops,
-          gradient.rampInterpolation,
-          gradient.rampColorMode,
-          gradient.rampMirror,
-        );
-        // 選択時: 赤グロー二重リング / 非選択時: 黒＋輝度アウトライン
-        const boxShadow = isSelected
-          ? `0 0 0 1px rgba(0,0,0,.75), 0 0 0 2px #D11402, 0 0 0 3.5px rgba(209,20,2,0.35), 0 0 8px rgba(209,20,2,0.5)`
-          : `0 0 0 1px rgba(0,0,0,.75), 0 0 0 2px ${innerBorder}66, 0 0 0 3.5px ${outerGlow}2E, 0 2px 5px rgba(0,0,0,0.5)`;
+        const { fill } = anchorColors[i];
         const label = ['A', 'B', 'C', 'D'][i] ?? String(i);
         return (
           <div key={i} style={{ position: 'absolute', left: pos.x, top: pos.y, transform: 'translate(-50%, -50%)', zIndex: 20 }}>
             <div
+              className="gradient-control-point"
+              data-selected={isSelected}
               title={label}
               style={{
-                width: 18,
-                height: 18,
-                borderRadius: '50%',
-                background: fill,
-                border: `1.5px solid ${isSelected ? '#D11402' : innerBorder}`,
-                boxShadow,
+                ...pointStyle(isSelected, fill),
                 cursor: 'move',
                 pointerEvents: 'auto',
                 userSelect: 'none',
