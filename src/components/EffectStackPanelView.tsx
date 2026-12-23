@@ -411,13 +411,6 @@ export function EffectStackPanelView({
         </div>
       </div>
       )}
-      {variant !== 'rail' && (
-        // The apply order is part of the list's accessible name; this line shows it.
-        <div aria-hidden="true" className="flex h-6 shrink-0 items-center gap-1 border-b border-cream/10 px-2 text-[11px] text-cream/75" data-effect-stack-order>
-          <Icon name="chevronDown" className="text-[11px]" />
-          <span className="min-w-0 truncate">{t('stack.applyOrder')}</span>
-        </div>
-      )}
       <div
         id="kgg-effect-stack-content"
         className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden scrollbar-thin"

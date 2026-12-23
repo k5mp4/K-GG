@@ -6,7 +6,6 @@ import {
   defaultEdgeHandles,
   legacyProjection,
   normalizeMeshGradientConfig,
-  normalizeGradientFieldInput,
   type Vec2Tuple,
 } from '../types/gradient';
 import { evaluateMeshPatch } from '../lib/meshGradientField';
@@ -87,7 +86,6 @@ export function createDocumentActions(set: DocumentStoreSet, defaults: DocumentD
       gradient: {
         ...s.gradient,
         ...next,
-        fieldInput: normalizeGradientFieldInput({ ...s.gradient.fieldInput, ...v.fieldInput }),
         ...(next.gradientType && next.gradientType !== s.gradient.gradientType ? { anchors } : {}),
         ...(nextType === 'bezier' && next.gradientType !== s.gradient.gradientType
           ? { bezierControls: defaultBezierControlsForAnchors(anchors ?? GRADIENT_ANCHOR_DEFAULTS.bezier) }

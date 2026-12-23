@@ -23,7 +23,6 @@ import { ColorPicker } from './ColorPicker';
 import { ColorPaletteGenerator } from './ColorPaletteGenerator';
 import { SidebarSection } from './SidebarSection';
 import { SliderField } from './SliderField';
-import { MaterialFieldControls } from './MaterialFieldControls';
 import { GradientPointInspector } from './GradientPointInspector';
 import { fourCornerPoints } from '../lib/freeform';
 import { GradientTypeSelector } from './GradientTypeSelector';
@@ -1644,10 +1643,6 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
         />
       </div>
 
-      <div className="max-w-md">
-        <MaterialFieldControls />
-      </div>
-
       {/* カラーピッカー＋ストップ操作（横並び） */}
       <div className="flex gap-4 items-start flex-wrap">
         {selectedIdxs.size > 0 && (
@@ -1995,7 +1990,6 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
           </div>
 
           <GradientPointInspector />
-          <MaterialFieldControls />
 
           <SidebarSection
             id="gradient-palette-generator"

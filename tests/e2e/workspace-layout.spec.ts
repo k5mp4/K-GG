@@ -201,7 +201,7 @@ test('Effect Stack rows are operable from the keyboard with named switches', asy
 
   const list = layers.getByRole('list', { name: 'Effect Stack layers, applied from top to bottom' });
   await expect(list).toBeVisible();
-  await expect(layers.locator('[data-effect-stack-order]')).toBeVisible();
+  await expect(layers.locator('[data-effect-stack-order]')).toHaveCount(0);
   // Each switch names its layer, so the 15 switches can be told apart.
   await expect(list.getByRole('switch', { name: 'Enable Glass', exact: true })).toBeVisible();
   await expect(list.getByRole('switch', { name: /^Enable / })).toHaveCount(15);

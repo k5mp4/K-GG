@@ -3,7 +3,7 @@ import type { ClothGradientConfig } from '../types/clothGradient';
 import type { ConeViewConfig } from '../types/coneView';
 import type { FlowGradientConfig } from '../types/flowGradient';
 import type { ImageGradientConfig } from '../types/imageGradient';
-import type { GradientConfig, GradientFieldInput, MeshEdge, Vec2Tuple } from '../types/gradient';
+import type { GradientConfig, MeshEdge, Vec2Tuple } from '../types/gradient';
 import type {
   DiffuseConfig,
   EffectPipelineConfig,
@@ -54,7 +54,7 @@ export type DocumentState = {
 };
 
 export type DocumentActions = {
-  setGradient: (value: Omit<Partial<GradientConfig>, 'fieldInput'> & { fieldInput?: Partial<GradientFieldInput> }) => void;
+  setGradient: (value: Partial<GradientConfig>) => void;
   setMeshCorner: (index: number, position: Vec2Tuple) => void;
   setMeshHandle: (edge: MeshEdge, index: 0 | 1, position: Vec2Tuple) => void;
   resetMeshGradient: () => void;
@@ -111,7 +111,7 @@ export type DocumentStoreSet = (
 /** Creates an isolated document state without sharing mutable default arrays. */
 export function createDocumentState(defaults: DocumentDefaults): DocumentState {
   return {
-    gradient: { ...defaults.gradient, fieldInput: { ...defaults.gradient.fieldInput! } },
+    gradient: { ...defaults.gradient },
     noiseDistortion: { ...defaults.noiseDistortion },
     diffuse: { ...defaults.diffuse },
     imageGradient: { ...defaults.imageGradient },

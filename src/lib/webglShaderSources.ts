@@ -392,14 +392,6 @@ export function isNoiseVariantProgramKey(key: LazyProgramKey): key is NoiseVaria
  */
 export const GENERATOR_WITHOUT_NOISE_VARIANT = -1;
 
-/**
- * The bootstrap Generator plus the shared Material Field. V2 frames use it
- * while the Gradient reads thickness or cracks; the analytic prefix is off
- * then, so the variant never needs Noise. Other frames keep the unchanged
- * bootstrap program and never compile the field.
- */
-export const GENERATOR_MATERIAL_FIELD_VARIANT = -2;
-
 export type ProgramSourceOptions = {
   /** NOISE_TYPE_MAP index for a program in NOISE_VARIANT_PROGRAM_KEYS. Omitted keeps every Noise type. */
   noiseVariant?: number;
@@ -416,7 +408,6 @@ function withNoiseVariant(fragment: string, noiseVariant: number | undefined): s
  * WebGL context.
  */
 export function getProgramSource(key: LazyProgramKey, options: ProgramSourceOptions = {}): ProgramSource {
-  if (key === 'generator' && options.noiseVariant === GENERATOR_MATERIAL_FIELD_VARIANT) return getMaterialFieldGeneratorSource();
   const source = getBaseProgramSource(key);
   if (!isNoiseVariantProgramKey(key)) return source;
   return { vertex: source.vertex, fragment: withNoiseVariant(source.fragment, options.noiseVariant) };
@@ -444,7 +435,6 @@ function getBaseProgramSource(key: LazyProgramKey): ProgramSource {
   if (isThreeDProgramKey(key)) return { vertex: THREE_D_VERTEX_SOURCE, fragment: createThreeDSource(getThreeDShape(key)) };
   if (key === 'texture') return { vertex: vertexGLSL, fragment: textureGLSL };
   if (key === 'distortChroma') return { vertex: vertexGLSL, fragment: distortChromaGLSL };
-  // Ice evaluates the same Material Field functions as the field Generator.
   if (key === 'ice') return { vertex: vertexGLSL, fragment: `${materialFieldGLSL}
 precision highp float;
 ${iceGLSL}` };
@@ -459,18 +449,6 @@ function getBootstrapNoiseSource(): string {
   return begin >= 0 && end >= begin
     ? noiseGLSL.slice(0, begin) + noiseGLSL.slice(end + '// KGG_BOOTSTRAP_NOISE_END'.length)
     : noiseGLSL;
-}
-
-/** Source of the GENERATOR_MATERIAL_FIELD_VARIANT program. */
-export function getMaterialFieldGeneratorSource(): ProgramSource {
-  return {
-    vertex: normalizeShaderLineEndings(vertexGLSL),
-    fragment: normalizeShaderLineEndings(`${getBootstrapNoiseSource()}
-#define KGG_BOOTSTRAP
-#define KGG_MATERIAL_FIELD
-${materialFieldGLSL}
-${gradientGLSL}`),
-  };
 }
 
 export function getInitialProgramSource(): ProgramSource {

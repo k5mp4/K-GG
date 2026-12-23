@@ -3,7 +3,6 @@ import { isGlassOpticallyIdentity } from './glass';
 import { isGlassTileOpticallyIdentity } from './glassTile';
 import { getActivePostprocessStackLayers } from './postprocessStack';
 import {
-  GENERATOR_MATERIAL_FIELD_VARIANT,
   GENERATOR_WITHOUT_NOISE_VARIANT,
   getThreeDProgramKey,
   NOISE_TYPE_MAP,
@@ -12,7 +11,6 @@ import {
 } from './webglShaderSources';
 import type { LatestState } from '../types/latestState';
 import { getV2RenderPlan, type V2RenderPlan, type V2RenderPlanOptions } from './effectPipeline';
-import { isMaterialFieldInputActive } from './materialField';
 import { isIceOpticallyIdentity } from '../types/ice';
 
 /**
@@ -25,7 +23,6 @@ export type SceneRenderPlanInput = V2RenderPlanOptions & {
 
 export type SceneRenderPlanOverrides = Partial<Pick<SceneRenderPlanInput,
   'imageGradientEnabled' | 'forceTextureDiffusePass' | 'flowGradientEnabled' | 'analyticNoisePending'
-  | 'materialFieldInputActive'
 >>;
 
 export type SceneRenderPlanState = Pick<LatestState,
@@ -75,8 +72,6 @@ export function getSceneRenderPlanInput(
     diffuseApplyMode: state.diffuse?.applyMode,
     analyticNoisePending: overrides.analyticNoisePending,
     distortChromaLensBlur: state.distortChroma?.lensBlur,
-    materialFieldInputActive: overrides.materialFieldInputActive
-      ?? (state.effectPipeline.version === 'stack-v2' && isMaterialFieldInputActive(state.gradient, imageGradientEnabled)),
   };
 }
 
@@ -169,16 +164,6 @@ export type GeneratorVariantInput = {
 };
 
 /**
- * The field Generator variant replaces the bootstrap only for V2 frames whose
- * plan reads the Material Field; protected Image Gradient never does.
- */
-export function generatorNeedsMaterialFieldVariant(input: Pick<GeneratorVariantInput, 'isV2Pipeline' | 'imageGradientProtected' | 'renderPlan'> & {
-  materialFieldInputActive: boolean;
-}): boolean {
-  return input.isV2Pipeline && !input.imageGradientProtected && input.renderPlan !== null && input.materialFieldInputActive;
-}
-
-/**
  * Whether the Generator needs a full variant instead of the bootstrap
  * program, which omits Noise and Manual Distort. V2 evaluates Noise in the
  * Generator only when the analytic prefix consumes the Noise layer, and never
@@ -200,13 +185,10 @@ export function generatorNeedsNoiseVariant(input: GeneratorVariantInput): boolea
 export function getNoiseProgramVariants(
   noiseType: keyof typeof NOISE_TYPE_MAP | undefined,
   generatorNeedsVariant: boolean,
-  materialFieldVariant = false,
 ): NoiseProgramVariants {
   const noiseVariant = NOISE_TYPE_MAP[noiseType ?? 'simplex'] ?? NOISE_TYPE_MAP.simplex;
   return {
-    generator: generatorNeedsVariant
-      ? noiseVariant
-      : materialFieldVariant ? GENERATOR_MATERIAL_FIELD_VARIANT : GENERATOR_WITHOUT_NOISE_VARIANT,
+    generator: generatorNeedsVariant ? noiseVariant : GENERATOR_WITHOUT_NOISE_VARIANT,
     noiseStack: noiseVariant,
     noiseDiffuseStack: noiseVariant,
   };
@@ -230,10 +212,5 @@ export function getSceneNoiseProgramVariants(
     renderPlan,
     noiseEnabled: state.noiseDistortion?.enabled === true,
     manualDistortEnabled: state.manualDistort?.enabled === true,
-  }), generatorNeedsMaterialFieldVariant({
-    isV2Pipeline,
-    imageGradientProtected,
-    renderPlan,
-    materialFieldInputActive: input.materialFieldInputActive === true,
   }));
 }

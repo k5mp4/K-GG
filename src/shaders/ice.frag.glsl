@@ -3,7 +3,7 @@
 // bevelled uplifts plus fine grain over everything) and a roughness map
 // (glossy and frosted patches). The noise can evolve, flow, and grow over
 // the loop. Only the thickness and the domain (Seed, warp, morph) come from
-// the shared Material Field, prepended as material-field.glsl. Every
+// the saved Material Field, prepended as material-field.glsl. Every
 // reference into the source stays inside the KTD5 radii (refraction +
 // dispersion + roughness), which the tile padding reserves. Optics are
 // composed in linear light: the 8-bit input is decoded as sRGB, and the

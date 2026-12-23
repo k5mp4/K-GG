@@ -22,7 +22,7 @@ import { isRemovedAnimationProperty } from './animationRegistry';
 import type { ClothGradientConfig } from '../types/clothGradient';
 import { normalizeClothGradientConfig } from '../types/clothGradient';
 import { normalizeMaterialFieldConfig, type MaterialFieldConfig } from '../types/materialField';
-import { isMaterialFieldAnimated, isMaterialFieldInputActive, resolveMaterialPhase } from './materialField';
+import { isMaterialFieldAnimated, resolveMaterialPhase } from './materialField';
 import { normalizeIceConfig, type IceConfig } from '../types/ice';
 import { isIceLayerActive } from './ice';
 
@@ -293,9 +293,7 @@ function propertyOwnerEnabled(state: LatestState, propertyId: string): boolean {
   if (propertyId.startsWith('postprocess.')) return state.postprocess.enabled;
   if (propertyId.startsWith('ice.') || propertyId.startsWith('materialField.')) {
     const imageGradientProtected = state.imageGradient.enabled && Boolean(state.imageGradientSource);
-    const iceActive = isIceLayerActive({ ice: state.ice, effectPipeline: state.effectPipeline, imageGradientProtected });
-    if (propertyId.startsWith('ice.')) return iceActive;
-    return iceActive || isMaterialFieldInputActive(state.gradient, imageGradientProtected);
+    return isIceLayerActive({ ice: state.ice, effectPipeline: state.effectPipeline, imageGradientProtected });
   }
   return true;
 }
@@ -330,23 +328,18 @@ export function hasActiveAnimation(state: LatestState): boolean {
     (state.diffuse.enabled && Boolean(state.diffuse.seedAnimEnabled)) ||
     isPostprocessTimeAnimationActive(state.postprocess, state.effectPipeline) ||
     (state.shapes?.enabled === true && (state.shapes.reveal !== 'none' || state.shapes.fillCycles !== 0)) ||
-    isMaterialFieldMotionActive(state)
+    isIceMotionActive(state)
   );
 }
 
-function isMaterialFieldMotionActive(state: LatestState): boolean {
+function isIceMotionActive(state: LatestState): boolean {
   const imageGradientProtected = state.imageGradient.enabled && Boolean(state.imageGradientSource);
-  const iceActive = isIceLayerActive({ ice: state.ice, effectPipeline: state.effectPipeline, imageGradientProtected });
-  // Ice moves its light even when the structure is fixed.
-  if (iceActive) {
-    const ice = normalizeIceConfig(state.ice);
-    // Ice moves its light, or its surface noise, even when the field is fixed.
-    if (ice.lightCycles > 0) return true;
-    if (ice.surfaceCycles > 0 && (ice.evolution > 0 || ice.flow > 0 || ice.growth > 0)) return true;
-  }
-  if (!state.materialField) return false;
-  const fieldRead = iceActive || isMaterialFieldInputActive(state.gradient, imageGradientProtected);
-  return fieldRead && isMaterialFieldAnimated(normalizeMaterialFieldConfig(state.materialField));
+  if (!isIceLayerActive({ ice: state.ice, effectPipeline: state.effectPipeline, imageGradientProtected })) return false;
+  const ice = normalizeIceConfig(state.ice);
+  // Ice moves its light, or its surface noise, even when the field is fixed.
+  if (ice.lightCycles > 0) return true;
+  if (ice.surfaceCycles > 0 && (ice.evolution > 0 || ice.flow > 0 || ice.growth > 0)) return true;
+  return state.materialField !== undefined && isMaterialFieldAnimated(normalizeMaterialFieldConfig(state.materialField));
 }
 
 export function evaluateSceneAtTime(state: LatestState, normalizedTime: number): EvaluatedScene {

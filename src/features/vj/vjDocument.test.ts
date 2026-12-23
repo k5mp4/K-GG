@@ -13,14 +13,14 @@ describe('VJ live parameter control', () => {
 
   it('restores the shared structure together with Ice values', () => {
     applicationCommands.setIce({ enabled: true, refraction: 0.3 });
-    applicationCommands.setMaterialField({ cracks: 0.2 });
+    applicationCommands.setMaterialField({ thickness: 0.2 });
     const snapshot = captureVjDocument();
     applicationCommands.setIce({ refraction: 0.9 });
-    applicationCommands.setMaterialField({ cracks: 0.95 });
+    applicationCommands.setMaterialField({ thickness: 0.95 });
     restoreVjDocument(snapshot);
     const state = useGradientStore.getState();
     expect(state.ice.refraction).toBe(0.3);
-    expect(state.materialField.cracks).toBe(0.2);
+    expect(state.materialField.thickness).toBe(0.2);
     // A value reset keeps the layer's live ON/OFF.
     expect(state.ice.enabled).toBe(true);
     expect(getVjParameters('ice', state).map(parameter => parameter.id)).toContain('ice.refraction');

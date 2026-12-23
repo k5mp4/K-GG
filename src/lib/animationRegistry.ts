@@ -59,6 +59,7 @@ export function isAutoCapableProperty(propertyId: string): boolean {
 /** Tracks for properties or effects that no longer exist; dropped when presets load. */
 export function isRemovedAnimationProperty(propertyId: string): boolean {
   return propertyId === 'slitScan.slitPhase'
+    || propertyId === 'materialField.cracks'
     || propertyId.startsWith('radon.')
     || propertyId.startsWith('iridescence.');
 }

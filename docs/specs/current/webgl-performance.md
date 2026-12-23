@@ -5,9 +5,9 @@ title: WebGL Performance Debug / Profiler
 status: current
 owners: [maintainer]
 created: 2026-08-12
-updated: 2026-10-28
+updated: 2026-12-23
 requirement_ids: [PERF-001, PERF-002, PERF-003, PERF-004, PERF-005, PERF-006, PERF-007, PERF-008, PERF-009, PERF-010, PERF-011, PERF-012]
-related_adrs: [ADR-0005, ADR-0015, ADR-0022, ADR-20260929-noise-shader-variants, ADR-20261019-ice-material-field]
+related_adrs: [ADR-0005, ADR-0015, ADR-0022, ADR-20260929-noise-shader-variants, ADR-20261019-ice-material-field, ADR-20261223-retire-structure-input]
 related_changes: [CHANGE-028, CHANGE-038, CHANGE-055]
 related_code: [src/lib/webglPerformance.ts, src/lib/webgl.ts, src/lib/gpuDiagnostics.ts, src/hooks/useWebGL.ts, src/components/WebGLPerformancePanel.tsx, src/components/GradientCanvas.tsx, src/lib/clothGradientRenderer.ts, src/lib/shaderWarmup.ts, src/lib/shaderWarmupHost.ts, src/lib/presetShaderWarmup.ts, src/lib/sceneRenderPlan.ts, src/lib/webglShaderSources.ts, src/shaders/noise.glsl, src/components/PostprocessStackPanel.tsx, src/components/ColorHistogram.tsx, src/lib/throttledFrameLoop.ts, src/lib/webglFrameReadback.ts]
 related_tests: [src/lib/webglPerformance.test.ts, src/lib/webglPerformanceBenchmark.test.ts, src/lib/webglCompilePolicy.test.ts, src/lib/webglShaderSources.test.ts, src/lib/webglExportPrograms.test.ts, src/lib/shaderWarmup.test.ts, src/lib/presetShaderWarmup.test.ts, tests/e2e/shaders.spec.ts, src/lib/throttledFrameLoop.test.ts, src/lib/webglFrameReadback.test.ts]
@@ -75,7 +75,7 @@ Noiseを評価するProgram（`generator`、`noiseStack`、`noiseDiffuseStack`�
 
 V2のanalytic prefixがNoiseを取り込むシーンで、そのNoise種別のGenerator variantが未準備の間は、NoiseをStack passとして描画し、準備できた時点でanalytic pathへ戻す。未準備のGenerator variantは、そのフレームで必要なStack pass用Shaderより後に準備する。Exportはこの代替を使わず、最初のフレームの前に必要なvariantを準備する。
 
-GradientがMaterial Fieldを入力にする場合（[GRAD-028](./gradient-system)）、Generatorはbootstrap Programに場の関数を加えた専用variant（`generator:-2`）を使う。このとき場の座標がNoise／DiffuseのUV変換と混ざらないよう、analytic prefixはNoise／Diffuseを取り込まず、NoiseはStack passで描画する。variantは場の入力が実効有効になったときだけdemandで準備し、未準備の間のPreviewは場を含まないbootstrapのBaseを表示する。Export、Thumbnail、VJ事前ロードは同じRender Planからこのvariantを求め、描画前に準備する。場の入力が無効な場面のShader source、variant、FBO確保は変更しない。Ice（ICE-001）は場の関数を含む専用programを持ち、場付きGenerator variantを必要としない。VJ事前ロードでは、Mixのキーで後から恒等でなくなる場合に備え、有効なIceレイヤーのprogramを予約する。
+Ice（ICE-001）は厚みと座標を求める場の関数を含む専用programを持ち、Generatorには場の関数を含めない。VJ事前ロードでは、Mixのキーで後から恒等でなくなる場合に備え、有効なIceレイヤーのprogramを予約する。
 
 ### PERF-011 Shaderの事前準備と優先順位
 

@@ -276,12 +276,10 @@ export const PARAMETER_LIMITS = {
   'materialField.scale': { min: 0.5, max: 32, step: 0.1, defaultValue: 5 },
   'materialField.thickness': { min: 0, max: 2, step: 0.01, defaultValue: 1 },
   'materialField.thicknessVariation': { min: 0, max: 1, step: 0.01, defaultValue: 0.5 },
-  'materialField.cracks': { min: 0, max: 1, step: 0.01, defaultValue: 0.3 },
   'materialField.warp': { min: 0, max: 1, step: 0.01, defaultValue: 0.25 },
   'materialField.morph': { min: 0, max: 1, step: 0.01, defaultValue: 0 },
   'materialField.cycles': { min: 0, max: 8, step: 1, defaultValue: 1, integer: true },
   'materialField.phase': { min: 0, max: 1, step: 0.01, defaultValue: 0 },
-  'gradient.fieldInput.influence': { min: 0, max: 1, step: 0.01, defaultValue: 1 },
   'ice.mix': { min: 0, max: 1, step: 0.01, defaultValue: 1 },
   'ice.refraction': { min: 0, max: 1, step: 0.01, defaultValue: 0.7 },
   'ice.roughness': { min: 0, max: 1, step: 0.01, defaultValue: 0.25 },
@@ -477,10 +475,6 @@ export const ENUM_PARAMETER_LIMITS = {
   'noise.chladniMapProfile': {
     values: ['signed', 'folded'],
     defaultValue: 'signed',
-  },
-  'gradient.fieldInput.source': {
-    values: ['none', 'thickness', 'cracks'],
-    defaultValue: 'none',
   },
   'texture.source': {
     values: ['procedural', 'image'],

@@ -5,9 +5,9 @@ title: VJレイアウトとプリセット演奏
 status: current
 owners: [maintainer]
 created: 2026-10-09
-updated: 2026-10-20
+updated: 2026-12-23
 requirement_ids: [VJ-001, VJ-002, VJ-003, VJ-004, VJ-005, VJ-006, VJ-007]
-related_adrs: [ADR-20261009-vj-performance-session, ADR-0009, ADR-20261019-ice-material-field]
+related_adrs: [ADR-20261009-vj-performance-session, ADR-0009, ADR-20261019-ice-material-field, ADR-20261223-retire-structure-input]
 related_changes: []
 related_code: [src/features/vj/VjDeck.tsx, src/features/vj/useVjSession.ts, src/features/vj/vjPlayback.ts, src/features/vj/vjPresetCache.ts, src/features/vj/vjPresetSource.ts, src/features/vj/vjSettings.ts, src/features/vj/vjParameters.ts, src/features/vj/vjDocument.ts, src/features/vj/vj.css, src/adapters/tauri/vjWindow.ts, src/lib/applyPreset.ts, src/lib/shaderWarmup.ts]
 related_tests: [src/features/vj/vjPlayback.test.ts, src/features/vj/vjPresetCache.test.ts, src/features/vj/vjPresetSource.test.ts, src/features/vj/vjSettings.test.ts, src/features/vj/vjParameters.test.ts, src/features/vj/vjDocument.test.ts, src/adapters/tauri/vjWindow.test.ts, src/lib/applyPreset.test.ts, src/lib/shaderWarmup.test.ts, tests/e2e/vj-performance.spec.ts]
@@ -77,7 +77,7 @@ VJで手動編集またはランダム化したパラメータだけをstatic tr
 
 自動読み込みの範囲内ランダムも変更したパラメータだけをstatic化する。アニメーションの復帰には元のPresetのtrackを用いる。「読み込み時の値に戻す」は読み込んだランダム化済みの値を基準とする。
 
-Iceの値を戻すときは、共有Material Fieldの構造（`materialField`）も一緒に戻し、GradientのRamp入力が使う構造を取り残さない。
+Iceの値を戻すときは、Iceの厚みと模様の位置を決める`materialField`も一緒に戻す。
 
 「ランダム化を戻す」は直前のランダム化前の値とtrackを戻す。「読み込み時の値に戻す」は演奏開始／直近読み込み時の値とtrackを戻し、現在のEffect StackのON/OFF・順序を保つ。VJ退出だけでは演奏中に変更した値を巻き戻さない。
 

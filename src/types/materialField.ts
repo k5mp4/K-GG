@@ -1,12 +1,14 @@
 import { clampParameter, getParameterDefault, getParameterLimit, type ParameterLimitKey } from '../lib/parameterLimits';
 
-/** Shared procedural structure. Consumers decide whether evaluation is needed. */
+/**
+ * Inner structure read by the Ice layer: sheet thickness and the surface noise
+ * domain. It has no editor; the saved values keep existing Ice looks.
+ */
 export type MaterialFieldConfig = {
   seed: number;
   scale: number;
   thickness: number;
   thicknessVariation: number;
-  cracks: number;
   warp: number;
   morph: number;
   cycles: number;
@@ -18,7 +20,6 @@ export const MATERIAL_FIELD_LIMIT_KEYS = {
   scale: 'materialField.scale',
   thickness: 'materialField.thickness',
   thicknessVariation: 'materialField.thicknessVariation',
-  cracks: 'materialField.cracks',
   warp: 'materialField.warp',
   morph: 'materialField.morph',
   cycles: 'materialField.cycles',
