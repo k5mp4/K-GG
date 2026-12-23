@@ -90,7 +90,9 @@ function buildGuidePath(mesh: MeshGradientConfig, v: number, width: number, heig
 
 /** Listen on window until the pointer is released; returns nothing, cleans up after itself. */
 function trackPointer(onMove: (event: PointerEvent) => void, onEnd: (event: PointerEvent | null) => void): void {
+  applicationCommands.setIsGradientAnchorDragging(true);
   const handleUp = (event: PointerEvent | FocusEvent) => {
+    applicationCommands.setIsGradientAnchorDragging(false);
     window.removeEventListener('pointermove', onMove);
     window.removeEventListener('pointerup', handleUp);
     window.removeEventListener('pointercancel', handleUp);

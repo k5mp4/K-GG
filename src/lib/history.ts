@@ -66,18 +66,17 @@ class HistoryManager {
   private statusCache: HistoryStatus = { canUndo: false, canRedo: false, isDirty: false };
 
   constructor() {
-    this.schedulePush = debounce(() => {
-      if (this.pendingPrev) {
-        this.pushHistory({ kind: 'state', snapshot: this.pendingPrev });
-        this.clearFuture();
-        this.pendingPrev = null;
-        this.notify();
-      }
-    }, HISTORY_DEBOUNCE_MS);
+    this.schedulePush = debounce(() => this.flushPending(), HISTORY_DEBOUNCE_MS);
 
     // モジュールロード時にサブスクライブ
     useGradientStore.subscribe((state, prev) => {
       if (this.applyingSnapshot) return;
+
+      // Separate consecutive canvas gestures, even with no pause between them.
+      if (state.isGradientAnchorDragging !== prev.isGradientAnchorDragging) {
+        this.schedulePush.cancel();
+        this.flushPending();
+      }
 
       // 重要なステートの変化を検知
       const hasChanged = 
@@ -107,8 +106,16 @@ class HistoryManager {
         this.notify();
       }
 
-      this.schedulePush();
+      if (!state.isGradientAnchorDragging) this.schedulePush();
     });
+  }
+
+  private flushPending(): void {
+    if (!this.pendingPrev) return;
+    this.pushHistory({ kind: 'state', snapshot: this.pendingPrev });
+    this.clearFuture();
+    this.pendingPrev = null;
+    this.notify();
   }
 
   private clearFuture(): void {

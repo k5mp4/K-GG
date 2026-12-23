@@ -227,6 +227,7 @@ export function GradientAnchorEditor({ width, height, visible = true }: Props) {
     e.preventDefault();
     e.stopPropagation();
     setSelectedGradientAnchors([index]);
+    setIsGradientAnchorDragging(true);
     draggingBezierControlRef.current = index;
     const rect = containerRef.current?.getBoundingClientRect();
     const startPoint = effectiveBezierControls[index];
@@ -270,6 +271,7 @@ export function GradientAnchorEditor({ width, height, visible = true }: Props) {
     };
 
     const onUp = () => {
+      setIsGradientAnchorDragging(false);
       draggingBezierControlRef.current = null;
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);

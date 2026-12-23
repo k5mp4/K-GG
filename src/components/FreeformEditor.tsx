@@ -204,6 +204,7 @@ export function FreeformEditor({ width, height }: { width: number; height: numbe
       cy = (1 - p.y) * height;
     const target = e.currentTarget;
     target.setPointerCapture(e.pointerId);
+    commands.setIsGradientAnchorDragging(true);
     target.onpointermove = (ev) => {
       if (ev.pointerId !== e.pointerId) return;
       const [x, y] = local(ev);
@@ -224,6 +225,7 @@ export function FreeformEditor({ width, height }: { width: number; height: numbe
       );
     };
     target.onlostpointercapture = () => {
+      commands.setIsGradientAnchorDragging(false);
       target.onpointermove = null;
       target.onlostpointercapture = null;
     };
