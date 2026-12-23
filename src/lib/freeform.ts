@@ -1,7 +1,13 @@
 export const MAX_POINTS = 12;
 export const armModes = ['free', 'uniform', 'ellipse', 'asymmetric'] as const;
+export const blendModes = ['smooth', 'gaussian', 'sharp'] as const;
 export type FreePoint = {
+  blend?: (typeof blendModes)[number];
   armMode?: (typeof armModes)[number];
+  drift?: number;
+  pulse?: number;
+  morph?: number;
+  cycles?: number;
   rampPosition: number;
   x: number;
   y: number;
@@ -29,6 +35,10 @@ export function point(x: number, y: number, color: string, rampPosition = x): Fr
   };
 }
 
+export function fourCornerPoints(anchors: readonly (readonly [number, number])[]): FreePoint[] {
+  return anchors.map(([x, y], i) => ({ ...point(x, y, '#ffffff', i / 3), radius: 1 }));
+}
+
 const defaults = [
   point(0.2, 0.36, '#193e38', 0),
   point(0.49, 0.55, '#98b867', 1 / 3),
@@ -44,7 +54,12 @@ export function normalizeFreeform(value: unknown): FreePoint[] {
   return Array.from(value.slice(0, MAX_POINTS), (p, i) => {
     const d = defaults[i % defaults.length];
     return {
+      ...(blendModes.includes(p?.blend) ? { blend: p.blend } : {}),
       ...(armModes.includes(p?.armMode) ? { armMode: p.armMode } : {}),
+      ...(p?.drift ? { drift: limit(p.drift, 0, 0, 0.5) } : {}),
+      ...(p?.pulse ? { pulse: limit(p.pulse, 0) } : {}),
+      ...(p?.morph ? { morph: limit(p.morph, 0) } : {}),
+      ...(p?.cycles ? { cycles: Math.round(limit(p.cycles, 1, 1, 8)) } : {}),
       rampPosition: limit(p?.rampPosition, i / Math.max(1, Math.min(value.length, MAX_POINTS) - 1)),
       x: limit(p?.x, d.x),
       y: limit(p?.y, d.y),
@@ -86,7 +101,7 @@ export function packPoints(value: unknown) {
         return [Math.cos(angle) * scale, Math.sin(angle) * scale];
       }),
       p.softness,
-      0,
+      blendModes.indexOf(p.blend ?? 'smooth'),
       0,
       0,
     ]),
@@ -112,7 +127,16 @@ export function freeformField(value: unknown, w: number, h: number) {
         for (let j = i + 8; j < i + 16; j += 2) spread += Math.max(0, dx * data[j] + dy * data[j + 1]) ** 2;
         const radius = data[i + 2] * Math.min(w, h);
         const q = dist / (radius * radius * (0.08 + (0.92 * spread) / Math.max(dist, 1e-8)));
-        const weight = data[i + 3] / (0.04 + data[i + 16] * 0.6 + q) ** 2;
+        const spreadBase = 0.04 + data[i + 16] * 0.6;
+        const falloff = spreadBase + q;
+        let weight = data[i + 3] / (falloff * falloff);
+        // Retain a small distance-dependent tail beyond the Gaussian's precision.
+        if (data[i + 17] === 1)
+          weight = Math.max(
+            weight * 1e-5,
+            (data[i + 3] * Math.exp(-q / spreadBase)) / (spreadBase * spreadBase),
+          );
+        if (data[i + 17] === 2) weight *= Math.max(1e-5, (spreadBase / falloff) ** 2);
         total += weight;
         const alpha = weight * data[i + 7];
         r += alpha * data[i + 4];
@@ -138,4 +162,38 @@ export function dragArm(p: FreePoint, index: number, angle: number, length: numb
       length: i === index || linkedLength ? length : mode === 'ellipse' ? oppositeLength : arm.length,
     };
   });
+}
+
+export function hasFreeformMotion(value: unknown) {
+  return (
+    Array.isArray(value) &&
+    value
+      .slice(0, MAX_POINTS)
+      .some((p) => [p?.drift, p?.pulse, p?.morph].some((v) => Number.isFinite(v) && v > 0))
+  );
+}
+
+// Animate a copy of the authored geometry. Integer frequencies return exactly
+// to the authored values at the seam, even for a remapped timeline.
+export function animateFreeform(value: unknown, time: number) {
+  const points = normalizeFreeform(value);
+  if (!Number.isFinite(time) || time % 1 === 0) return points;
+  return normalizeFreeform(
+    points.map((p, i) => {
+      const t = 2 * Math.PI * time * (p.cycles ?? 1);
+      const phase = i * 2.399963;
+      const wave = (offset: number) => 0.5 * (Math.sin(t + offset) - Math.sin(offset));
+      const drift = p.drift ?? 0;
+      return {
+        ...p,
+        x: p.x + drift * wave(phase),
+        y: p.y + drift * wave(phase + Math.PI / 2),
+        radius: p.radius * (1 + (p.pulse ?? 0) * Math.sin(t)),
+        arms: p.arms.map((a, k) => ({
+          ...a,
+          length: a.length * (1 + (p.morph ?? 0) * wave(phase + (k * Math.PI) / 2)),
+        })),
+      };
+    }),
+  );
 }

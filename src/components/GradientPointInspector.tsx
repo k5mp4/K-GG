@@ -11,6 +11,7 @@ import {
   defaultBezierControlsForAnchors,
 } from '../store/gradientStore';
 import {
+  MESH_GRID_MAX,
   MESH_COORDINATE_MIN,
   MESH_COORDINATE_MAX,
   normalizeMeshGradientConfig,
@@ -179,6 +180,49 @@ export function GradientPointInspector() {
             >
               {ja ? '全セルを4分割' : 'Subdivide all'}
             </button>
+            {index !== undefined &&
+              (['row', 'column'] as const).map((axis) => {
+                const vertical = axis === 'row';
+                const count = vertical ? mesh.rows : mesh.columns;
+                const pos = vertical ? Math.floor(index / mesh.columns) : index % mesh.columns;
+                const interval = Math.min(pos, count - 2);
+                const direction = vertical
+                  ? pos === interval
+                    ? ja
+                      ? '上'
+                      : 'above'
+                    : ja
+                      ? '下'
+                      : 'below'
+                  : pos === interval
+                    ? ja
+                      ? '右'
+                      : 'right'
+                    : ja
+                      ? '左'
+                      : 'left';
+                return (
+                  <button
+                    key={axis}
+                    type="button"
+                    disabled={!!hasMeshTracks || count >= MESH_GRID_MAX}
+                    className="hover:text-fire disabled:opacity-30"
+                    onClick={() => {
+                      const next = subdivideMesh(mesh, { axis, interval });
+                      applicationCommands.setGradient({ mesh: next });
+                      const r = Math.floor(index / mesh.columns),
+                        c = index % mesh.columns;
+                      applicationCommands.setSelectedGradientAnchors([
+                        (vertical ? interval + 1 : r) * next.columns + (vertical ? c : interval + 1),
+                      ]);
+                    }}
+                  >
+                    {ja
+                      ? direction + 'に' + (vertical ? '行' : '列') + 'を追加'
+                      : 'Insert ' + axis + ' ' + direction}
+                  </button>
+                );
+              })}
             {(['row', 'column'] as const).map((kind, k) => (
               <button
                 type="button"

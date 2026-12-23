@@ -81,6 +81,8 @@ export type MeshEdgeHandles = {
 export type MeshColorMode = 'ramp' | 'direct';
 
 export type MeshGradientConfig = {
+  /** Nonuniform logical V after splitting a single row interval. */
+  rowPositions?: number[];
   /**
    * Vertex-grid dimensions. `rows * columns` grid points form a mesh of
    * `(rows - 1) x (columns - 1)` cells. 2×2 is the legacy single Coons patch.
@@ -266,6 +268,7 @@ function cloneVec2(value: Vec2Tuple): Vec2Tuple {
 
 function cloneMeshGradient(value: MeshGradientConfig): MeshGradientConfig {
   return {
+    ...(value.rowPositions ? { rowPositions: [...value.rowPositions] } : {}),
     rows: value.rows,
     columns: value.columns,
     corners: value.corners.map(cloneVec2) as MeshGradientConfig['corners'],
@@ -487,7 +490,12 @@ export function normalizeMeshGradientConfig(value: unknown): MeshGradientConfig 
   }
 
   const projection = legacyProjection({ points, edgeHandles, rows, columns });
+  const positions = source.rowPositions;
+  const validRows = Array.isArray(positions) && positions.length === rows &&
+    positions[0] === 0 && positions[rows - 1] === 1 &&
+    positions.every((v,i) => Number.isFinite(v) && (!i || v > positions[i-1]));
   return cloneMeshGradient({
+    ...(validRows ? { rowPositions: positions } : {}),
     rows,
     columns,
     ...projection,

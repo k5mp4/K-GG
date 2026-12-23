@@ -6,7 +6,6 @@ import type { MessageKey } from '../i18n/messages';
 const TYPES: Array<{ value: GradientType; label: MessageKey; description: MessageKey }> = [
   { value: 'linear', label: 'gradient.type.linear', description: 'gradient.type.linearDescription' },
   { value: 'radial', label: 'gradient.type.radial', description: 'gradient.type.radialDescription' },
-  { value: 'fourcolor', label: 'gradient.type.fourcolor', description: 'gradient.type.fourcolorDescription' },
   { value: 'diamond', label: 'gradient.type.diamond', description: 'gradient.type.diamondDescription' },
   { value: 'angle', label: 'gradient.type.angle', description: 'gradient.type.angleDescription' },
   { value: 'bezier', label: 'gradient.type.bezier', description: 'gradient.type.bezierDescription' },
@@ -25,7 +24,6 @@ function TypeDiagram({ type }: { type: GradientType }) {
       <rect x=".7" y=".7" width="54.6" height="36.6" rx="1" stroke="currentColor" strokeOpacity=".18" fill="var(--color-k-bg)" fillOpacity=".32" />
       {type === 'linear' && <><path d="M28 7v24" {...common} /><Anchor x={28} y={7} /><Anchor x={28} y={31} /></>}
       {type === 'radial' && <><circle cx="25" cy="19" r="12" {...common} /><path d="M25 19h12" {...common} /><Anchor x={25} y={19} /><Anchor x={37} y={19} /></>}
-      {type === 'fourcolor' && <><path d="M13 9h30v20H13z" {...common} strokeOpacity=".45" /><Anchor x={13} y={9} /><Anchor x={43} y={9} /><Anchor x={13} y={29} /><Anchor x={43} y={29} /></>}
       {type === 'diamond' && <><path d="m28 6 17 13-17 13-17-13Z" {...common} /><path d="M28 19h14" {...common} /><Anchor x={28} y={19} /><Anchor x={42} y={19} /></>}
       {type === 'angle' && <><path d="M28 19h15" {...common} /><path d="M39 15l4 4-4 4" {...common} /><path d="M19 28a13 13 0 0 1 0-18" {...common} strokeOpacity=".55" /><Anchor x={28} y={19} /><Anchor x={43} y={19} /></>}
       {type === 'bezier' && <><path d="M12 30C22 30 34 8 44 8" {...common} /><path d="M12 30 22 30M44 8 34 8" {...common} strokeOpacity=".5" /><Anchor x={12} y={30} /><Anchor x={44} y={8} /><Anchor x={22} y={30} control /><Anchor x={34} y={8} control /></>}

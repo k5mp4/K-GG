@@ -1,3 +1,4 @@
+import { point } from './freeform';
 import { describe, expect, it } from 'vitest';
 import { STORE_DEFAULTS } from '../store/gradientStore';
 import type { LatestState } from '../types/latestState';
@@ -117,4 +118,21 @@ describe('ramp offset speed', () => {
     expect(hasActiveAnimation(still)).toBe(false);
     expect(hasActiveAnimation(animated({ rampOffsetSpeed: undefined }))).toBe(false);
   });
+});
+
+it('loops Freeform motion independently of ramp offset without changing base geometry', () => {
+  const s = state();
+  s.animation = {...s.animation,enabled:true,affectRamp:false,rampOffsetSpeed:0};
+  s.gradient = {...s.gradient,gradientType:'freeform',freeform: [
+    { ...point(.5,.5,"#ffffff"),radius:.2,drift:.2,pulse:.5,morph:.5,cycles:1 }
+  ]};
+  expect(hasActiveAnimation(s)).toBe(true);
+  const at=(time:number)=>evaluateSceneAtTime(s,time).gradient.freeform![0];
+  expect(at(1)).toEqual(at(0));
+  expect(at(.25).radius).toBeGreaterThan(.2);
+  expect(at(.25).x).not.toBe(.5);
+  expect(at(.25).arms).not.toEqual(at(0).arms);
+  s.animation.enabled=false;
+  expect(at(.25).radius).toBe(.2);
+  expect(s.gradient.freeform![0].x).toBe(.5);
 });

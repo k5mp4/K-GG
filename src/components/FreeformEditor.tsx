@@ -1,5 +1,5 @@
 import { useGradientTransform } from './useGradientTransform';
-import { armModes, dragArm } from '../lib/freeform';
+import { armModes, blendModes, dragArm } from '../lib/freeform';
 import { arrangePoints } from '../lib/gradientLayout';
 import { PointLayoutControls } from './PointLayoutControls';
 import { GradientMarquee } from './GradientMarquee';
@@ -97,6 +97,19 @@ export function FreeformPanel() {
               </button>
             ))}
           </div>
+          <div className="grid grid-cols-3 gap-1" role="group" aria-label={ja ? '混色' : 'Blending'}>
+            {blendModes.map((blend, i) => (
+              <button
+                key={blend}
+                type="button"
+                className="bg-k-bg/60 py-1 hover:bg-k-muted aria-pressed:bg-fire/20 aria-pressed:text-fire"
+                aria-pressed={selected.every((n) => (points[n].blend ?? 'smooth') === blend)}
+                onClick={() => update({ blend })}
+              >
+                {(ja ? ['標準', 'ガウス', 'シャープ'] : ['Smooth', 'Gaussian', 'Sharp'])[i]}
+              </button>
+            ))}
+          </div>
           <PointLayoutControls
             key={selected.join(',')}
             onTransform={transformSelection}
@@ -123,6 +136,28 @@ export function FreeformPanel() {
               onChange={(v) => update({ [key]: v })}
             />
           ))}
+          <details>
+            <summary className="cursor-pointer py-1">{ja ? 'ループアニメーション' : 'Loop motion'}</summary>
+            {(['drift', 'pulse', 'morph', 'cycles'] as const).map((key, i) => (
+              <SliderField
+                compact
+                key={key}
+                label={
+                  (ja ? ['移動', '脈動', '形状変化', '周期数'] : ['Drift', 'Pulse', 'Morph', 'Cycles'])[i]
+                }
+                value={active[key] ?? (key === 'cycles' ? 1 : 0)}
+                min={key === 'cycles' ? 1 : 0}
+                max={key === 'cycles' ? 8 : key === 'drift' ? 0.5 : 1}
+                step={key === 'cycles' ? 1 : 0.01}
+                onChange={(v) => update({ [key]: v })}
+              />
+            ))}
+            <p className="text-tab-inactive">
+              {ja
+                ? 'アニメーションをオンにして再生。点は編集前の基準位置を表示。'
+                : 'Enable animation and play. Handles show base positions.'}
+            </p>
+          </details>
           <div className="flex justify-between">
             <button onClick={() => update({ arms: point(0, 0, '').arms, rotation: 0, radius: 0.28 })}>
               {ja ? '形状リセット' : 'Reset shape'}

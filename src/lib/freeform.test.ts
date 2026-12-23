@@ -1,4 +1,4 @@
-import { dragArm } from './freeform';
+import { dragArm, fourCornerPoints } from './freeform';
 import { expect, it } from 'vitest';
 import { sampleFreePoints, freeformField, normalizeFreeform, packPoints, point } from './freeform';
 
@@ -49,4 +49,21 @@ it('links arm lengths only along the requested axes', () => {
   expect(lengths(arms)).toEqual([0.45, 1, 0.45, 0.45]);
   expect(arms.map((a) => a.angle)).toEqual([-60, 30, 120, 210]);
   expect(dragArm(p, 1, 30, 1)[0]).toEqual(p.arms[0]);
+});
+
+it('preserves smooth defaults and supports per-point Gaussian and sharp falloff', () => {
+  const a = point(0.2, 0.5, '#ff0000'),
+    b = point(0.8, 0.5, '#0000ff');
+  const render = (blend?: 'smooth' | 'gaussian' | 'sharp') => freeformField([{ ...a, blend }, b], 21, 21);
+  expect(render()).toEqual(render('smooth'));
+  const center = (10 * 21 + 10) * 4;
+  expect(render('sharp')[center]).toBeLessThan(render()[center]);
+  expect(render('gaussian')[center]).not.toBe(render()[center]);
+  expect(packPoints([{ ...a, blend: 'unknown' }])[17]).toBe(0);
+});
+
+it('places four independent points in legacy ramp order', () => {
+  const points = fourCornerPoints([[0, 0], [1, 0], [0, 1], [1, 1]]);
+  expect(points.map(p => p.rampPosition)).toEqual([0, 1 / 3, 2 / 3, 1]);
+  expect(points[0].arms).not.toBe(points[1].arms);
 });

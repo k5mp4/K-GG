@@ -265,8 +265,12 @@
       vec4 proj = max(vec4(dot(d,h.xy),dot(d,h.zw),dot(d,v.xy),dot(d,v.zw)),0.0);
       float radius = p.z * min(u_resolution.x,u_resolution.y);
       float q = dist / (radius*radius*(0.08+0.92*dot(proj,proj)/max(dist,1e-8)));
-      float falloff = 0.04 + u_freePoints[i*5+4].x * 0.6 + q;
+      float spreadBase = 0.04 + u_freePoints[i*5+4].x * 0.6;
+      float falloff = spreadBase + q;
       float weight = p.w / (falloff*falloff);
+      float blendMode = u_freePoints[i*5+4].y;
+      if (blendMode == 1.0) weight = max(weight * 1e-5, p.w * exp(-q/spreadBase) / (spreadBase*spreadBase));
+      if (blendMode == 2.0) weight *= max(1e-5, (spreadBase / falloff) * (spreadBase / falloff));
       sum += vec4(color.rgb,1.0) * color.a * weight;
       total += weight;
     }
