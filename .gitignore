@@ -32,6 +32,11 @@ docs/.vitepress/.temp/
 *.sw?
 
 # Local AI/tooling settings
+# 共有: AGENTS.md / CLAUDE.md / .claude/settings.json / .claude/launch.json
+.claude/settings.local.json
+.claude/worktrees/
+CLAUDE.local.md
+AGENTS.override.md
 .agents/
 .codex/
 .commandcode/
