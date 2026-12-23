@@ -39,7 +39,7 @@ title: UI用語・アイコン表記ガイド
 | Top bar | `effect.export` | Export | Export | primary actionのためlabelを残す |
 | Effect Stack | `effect.stack` | Effect Stack | Effect Stack | stack headerは英語固定 |
 | Settings | `settings.language` | Display language | 表示言語 | text radiogroup |
-| Canvas | `canvas.lockAspect` | Lock aspect ratio | 縦横比を固定 | lock shape |
+| Canvas | `canvas.lockAspect` | Lock aspect ratio | 縦横比を固定 | link shape（TweeqのInputSize） |
 | Gradient Ramp | `gradient.deleteStop` | Delete selected stop | 選択したストップを削除 | `delete` |
 | Gradient Ramp | `gradient.type.linear` | Linear | リニア | 上下2アンカー図 |
 | Gradient Ramp | `gradient.type.radial` | Radial | 放射 | 中心・半径図 |

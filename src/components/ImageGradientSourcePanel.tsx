@@ -17,7 +17,7 @@ type Props = {
 };
 
 export function ImageGradientSourcePanel({ sourceImageCanvas, sourceImageName, onSourceImageLoad, onSourceImageClear, embedded = false }: Props) {
-  const { imageGradient } = useGradientStore();
+  const imageGradient = useGradientStore(state => state.imageGradient);
   const { setImageGradient } = applicationCommands;
   const inputRef = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(false);

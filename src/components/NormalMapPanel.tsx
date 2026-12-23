@@ -1,3 +1,4 @@
+import { useShallow } from 'zustand/react/shallow';
 import { useGradientStore, STORE_DEFAULTS } from '../store/gradientStore';
 import { applicationCommands } from '../application/commands';
 import type { NormalMapConfig } from '../types/distortion';
@@ -22,7 +23,10 @@ type NormalMapPanelProps = {
 
 export function NormalMapPanel({ embedded = false }: NormalMapPanelProps = {}) {
   const { t } = useLanguage();
-  const { normalMap, diffuse } = useGradientStore();
+  const { normalMap, diffuse } = useGradientStore(useShallow(state => ({
+    normalMap: state.normalMap,
+    diffuse: state.diffuse,
+  })));
   const { setNormalMap, setDiffuse, setGradient } = applicationCommands;
   const canReset = isNormalMapDirty(normalMap);
 

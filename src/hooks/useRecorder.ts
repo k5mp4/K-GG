@@ -6,7 +6,7 @@ export function useRecorder(outputCanvasRef?: RefObject<HTMLCanvasElement | null
   const [progress, setProgress] = useState(0);
   const recorderRef = useRef<MediaRecorder | null>(null);
 
-  const { animation } = useGradientStore();
+  const animation = useGradientStore(state => state.animation);
 
   const startRecording = () => {
     // Previewで選択されている表示面を優先し、旧呼び出し元にはDOM検索を残す。

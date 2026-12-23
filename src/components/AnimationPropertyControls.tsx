@@ -16,12 +16,15 @@ type Props = {
 
 export function AnimationPropertyControls({ trackId, label, value, compact = false }: Props) {
   const { t } = useLanguage();
-  const { animation, keyframeTracks } = useGradientStore();
+  // 各スライダーが1つずつ持つため、無関係な変更で再描画しないよう必要な値だけを購読する。
+  const track = useGradientStore(state => state.keyframeTracks[trackId]);
+  const animationEnabled = useGradientStore(state => state.animation.enabled);
+  const loopEnabled = useGradientStore(state => state.animation.previewLoop ?? true);
+  // 現在位置のキー表示はシークに追従する。キーがない間は時刻を購読しない。
+  useGradientStore(state => (track?.keyframes.length ? state.currentTime : 0));
   const { setTrackMode, addKeyframe, removeKeyframe } = applicationCommands;
-  const track = keyframeTracks[trackId];
   const mode = getTrackMode(track);
   const autoCapable = isAutoCapableProperty(trackId);
-  const loopEnabled = animation.previewLoop ?? true;
   const displayTime = getKeyframeEditTime(
     getTimelineTime(useGradientStore.getState().currentTime),
     loopEnabled,
@@ -78,7 +81,7 @@ export function AnimationPropertyControls({ trackId, label, value, compact = fal
   return (
     <div
       className={`flex items-center ${compact ? 'gap-0.5' : 'gap-1'}`}
-      title={animation.enabled ? t('animation.mode', { label }) : t('animation.disabledRetained')}
+      title={animationEnabled ? t('animation.mode', { label }) : t('animation.disabledRetained')}
     >
       <select
         aria-label={t('animation.mode', { label })}

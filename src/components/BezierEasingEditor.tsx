@@ -26,7 +26,7 @@ const PRESET_LABELS: { key: EasingPreset; label: string }[] = [
 
 export function BezierEasingEditor({ compact = false }: { compact?: boolean }) {
   const { language, t } = useLanguage();
-  const { animation } = useGradientStore();
+  const animation = useGradientStore(state => state.animation);
   const { setAnimation } = applicationCommands;
   const { easing } = animation;
   const beatSync = easing.beatSync ?? { enabled: false, bpm: 120, beatsPerBar: 4, subdivision: 4 as 3 | 4, rate: 1 as const };

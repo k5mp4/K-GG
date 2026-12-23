@@ -1,4 +1,5 @@
 import { useEffect, useRef, useCallback, useState, useMemo } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useGradientStore } from '../store/gradientStore';
 import { applicationCommands } from '../application/commands';
 
@@ -110,7 +111,10 @@ type HitResult = { type: 'boundary'; idx: number } | { type: 'slit'; idx: number
 type DragState = { type: 'move' | 'slit'; hitIdx: number; startClientX: number; startClientY: number; startPhase: number; startWidth: number; startDelta: number; startDeltaNext: number; startSlitDeltas: Record<number, number>; };
 
 export function SlitOverlay({ width, height, canvasW, canvasH }: Props) {
-  const { slitScan, slitOverlayEnabled } = useGradientStore();
+  const { slitScan, slitOverlayEnabled } = useGradientStore(useShallow(state => ({
+    slitScan: state.slitScan,
+    slitOverlayEnabled: state.slitOverlayEnabled,
+  })));
   const { setSlitScan, setIsSlitAdjusting } = applicationCommands;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const dragRef = useRef<DragState | null>(null);

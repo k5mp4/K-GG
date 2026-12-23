@@ -5,8 +5,8 @@ title: WebGL Performance Debug / Profiler
 status: current
 owners: [maintainer]
 created: 2026-08-12
-updated: 2026-12-23
-requirement_ids: [PERF-001, PERF-002, PERF-003, PERF-004, PERF-005, PERF-006, PERF-007, PERF-008, PERF-009, PERF-010, PERF-011, PERF-012]
+updated: 2026-12-24
+requirement_ids: [PERF-001, PERF-002, PERF-003, PERF-004, PERF-005, PERF-006, PERF-007, PERF-008, PERF-009, PERF-010, PERF-011, PERF-012, PERF-013]
 related_adrs: [ADR-0005, ADR-0015, ADR-0022, ADR-20260929-noise-shader-variants, ADR-20261019-ice-material-field, ADR-20261223-retire-structure-input]
 related_changes: [CHANGE-028, CHANGE-038, CHANGE-055]
 related_code: [src/lib/webglPerformance.ts, src/lib/webgl.ts, src/lib/gpuDiagnostics.ts, src/hooks/useWebGL.ts, src/components/WebGLPerformancePanel.tsx, src/components/GradientCanvas.tsx, src/lib/clothGradientRenderer.ts, src/lib/shaderWarmup.ts, src/lib/shaderWarmupHost.ts, src/lib/presetShaderWarmup.ts, src/lib/sceneRenderPlan.ts, src/lib/webglShaderSources.ts, src/shaders/noise.glsl, src/components/PostprocessStackPanel.tsx, src/components/ColorHistogram.tsx, src/lib/throttledFrameLoop.ts, src/lib/webglFrameReadback.ts]
@@ -94,6 +94,12 @@ Effect Stackの無効な行にポインターまたはフォーカスが入っ�
 Color HistogramはPreview Canvasの画素を集計するが、Canvasの同期読み戻し（`drawImage`→`getImageData`）はCPUがGPU描画の完了を待つ同期点になる。WebGL2のPreviewでは、Canvas全体をGPU上で64×64へ線形縮小し、その画素だけをPixel Pack Bufferへ読み、fenceの完了後に受け取る。読み戻し中は次の読み戻しを始めない。集計は表示中だけ、成功した回の間隔を200ms以上空けて行い（最大5回/秒）、毎フレームは行わない。入力Canvasが未準備のフレームは間隔の起点にせず、次のフレームで再試行する。WebGL2を使えないCanvas2D Previewは、従来どおり同期で64×64へ縮小して読む。Histogramの集計方法と表示は変えない。
 
 GeneratorのManual DistortとEffect StackのDistortレイヤーは、それぞれ専用の変位マップTextureとcacheを持つ。変位・Smooth Mask・マップ解像度が変わらない限り、再生中も変位マップのCPU再サンプリングと転送を行わない。両方が同じフレームで使われても、互いのTextureを上書きしない。描画結果は変えない。
+
+### PERF-013 編集操作の再描画範囲
+
+設定値の変更で再描画するReactコンポーネントは、その値を表示・使用するものに限る。App全体を描画する`useWorkspaceController`は設定オブジェクトを購読せず、ON／OFFと選択だけを購読する。各パネルはストア全体を購読せず、使用する設定だけを購読する。
+
+Previewのアニメーションループは、アニメーションの有効状態、長さ、ループ、fps、WebGLの準備状態が変わったときだけ作り直す。その他の設定変更は次のフレームが最新値を読んで反映し、停止中は1回の静止描画へまとめる。
 
 ## 境界と互換性
 

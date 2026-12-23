@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useCallback, useLayoutEffect } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { InputAngle } from 'tweeq';
 import {
   useGradientStore,
@@ -52,7 +53,11 @@ export function TimelineBar({ animLoopRef, onSeek, exportProgress = null, export
   const isExporting = exportProgress !== null;
   const {
     animation, keyframeTracks, currentTime,
-  } = useGradientStore();
+  } = useGradientStore(useShallow(state => ({
+    animation: state.animation,
+    keyframeTracks: state.keyframeTracks,
+    currentTime: state.currentTime,
+  })));
   const {
     addKeyframe, removeKeyframe, setKeyframe, setCurrentTime, setAnimation,
   } = applicationCommands;

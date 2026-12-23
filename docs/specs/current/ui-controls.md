@@ -5,7 +5,7 @@ title: UI入力コントロール
 status: current
 owners: [maintainer]
 created: 2026-07-28
-updated: 2026-12-23
+updated: 2026-12-24
 requirement_ids: [UI-001, UI-002, UI-003, UI-004, UI-005, UI-006, UI-007, UI-008, UI-009, UI-010, UI-011, UI-012, UI-013, UI-014, UI-015, UI-019, UI-021, UI-022, UI-023, UI-024, UI-025, UI-026, UI-027, UI-028, UI-029, UI-030, UI-031, UI-032, UI-033, UI-034]
 related_adrs: [ADR-0009, ADR-0011, ADR-0012, ADR-20260926-native-secondary-windows, ADR-20260929-sandbox-texture-material-stage, ADR-20260930-sandbox-shapes-final-stage, ADR-20261019-ice-material-field, ADR-20261223-retire-structure-input, ADR-20261125-workspace-layers-column]
 related_changes: [CHANGE-010, CHANGE-012, CHANGE-013, CHANGE-014, CHANGE-015, CHANGE-018, CHANGE-019, CHANGE-024, CHANGE-025, CHANGE-026, CHANGE-027, CHANGE-030, CHANGE-031, CHANGE-032, CHANGE-034, CHANGE-037, CHANGE-038, CHANGE-039, CHANGE-041, CHANGE-046, CHANGE-047, CHANGE-048, CHANGE-051, CHANGE-053]
@@ -162,7 +162,7 @@ PostprocessのVoronoiではCell Scale、Randomness、Distance Metric（Euclidean
 
 枠線は、選択中・有効中の状態、キーボードフォーカス、入力中のフィールドなど、操作上の意味がある箇所だけに使います。ボタンはホバーで枠線を表示せず、背景や文字色の変化で反応を示します。フォーカスリングはキーボード操作（`:focus-visible`）のときだけ表示し、マウスでクリックした後には残しません。パネルの区切り線（`--color-panel-border`）はクリーム18%の控えめな線とし、強調が必要な箇所はfire／creamを個別に指定します。
 
-右サイドバーのCanvas Sizeは、見出し、プリセットの選択欄、W／H入力と入れ替え・縦横比固定ボタンだけで構成し、カードの枠、`Output`ラベル、選択中サイズの重複表示、カスタム寸法の見出しは表示しません。カスタムサイズの操作説明は見出しのツールチップで示します。セクションの開閉見出しは矢印アイコンを枠なしで表示します。トップバーのGPU表示と設定ボタン、Previewに重ねるアイコンボタンは枠なしで表示し、設定ボタンはホバー切替の状態を色とツールチップで示します。Gradient Rampのホバー時に表示する位置ラベルも枠なしで表示します。
+右サイドバーのCanvas Sizeは、見出し、プリセットの選択欄、TweeqのInputSize（幅・高さの入力と縦横比固定ボタン）、入れ替えボタンだけで構成し、カードの枠、`Output`ラベル、選択中サイズの重複表示、カスタム寸法の見出しは表示しません。カスタムサイズの操作説明は見出しのツールチップで示します。入力中の値は欄内だけに表示し、Enter、フォーカス移動、ドラッグ終了で確定したときにキャンバスへ反映します。確定値は1〜15000pxの整数に丸めます。セクションの開閉見出しは矢印アイコンを枠なしで表示します。トップバーのGPU表示と設定ボタン、Previewに重ねるアイコンボタンは枠なしで表示し、設定ボタンはホバー切替の状態を色とツールチップで示します。Gradient Rampのホバー時に表示する位置ラベルも枠なしで表示します。
 
 Gradient Rampのストップ操作の説明（クリックで追加など）はランプ上のツールチップで示し、常時表示しません。Gradient Typeの選択肢は選択中のものだけを枠で示します。Color Palette Generatorはカード枠なしで表示します。
 
@@ -207,7 +207,7 @@ Effect Stackの`Texture`レイヤーを選択すると、Postprocessのプロパ
 
 ### 右サイドバーの座標編集
 
-Gradient Rampのミラーの下に、通常6方式ではアンカー、Meshでは頂点の折りたたみ欄を表示する。キャンバスと選択状態を共有し、1点選択時に左下原点のX・Yを百分率で編集できる。Meshの頂点一覧は上の行から表示する。Bezierは選択アンカーに対応する制御点も表示する。方式を切り替えると点の選択を解除する。Freeformは左下の選択点パネルを使用する。
+Gradient Rampのミラーの下に、通常6方式ではアンカー、Meshでは頂点の折りたたみ欄を表示する。キャンバスと選択状態を共有し、1点選択時に位置をTweeqのInputPosition（ドラッグパッドとX・Yの数値欄）で編集できる。表示は左上を原点とし、右と下を正とする百分率（0.1%刻み）で、パッドを動かした向きに点が動く。保存値、キーフレーム、タイムラインの値は従来どおり左下原点のままとする。X・Yそれぞれにアニメーション方式とキーの操作を表示し、キーフレーム方式の軸を編集するとキーへ書き込む。Meshの頂点一覧は上の行から表示する。Bezierは選択アンカーに対応する制御点も表示する。方式を切り替えると点の選択を解除する。Freeformは左下の選択点パネルで同じ位置入力を使用する。複数選択時は選択点の相対配置を保って一緒に移動し、いずれかの点がキャンバス端に達した位置で止める。
 
 ### 色見本と複数点の操作
 

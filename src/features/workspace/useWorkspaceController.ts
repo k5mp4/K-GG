@@ -1,5 +1,4 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ChangeEvent, type PointerEvent as ReactPointerEvent } from 'react';
-import { useShallow } from 'zustand/react/shallow';
 import { AnimationLoop, getAnimationPlaybackRevision, subscribeAnimationPlayback } from '../../lib/animation';
 import { canvasToPngBlob, downloadPNG, sanitizeStem } from '../../lib/export';
 import { renderBridge } from '../../lib/renderBridge';
@@ -42,12 +41,11 @@ export const CANVAS_SIZE_PRESETS = [
 ] as const;
 
 type StoreSnapshot = ReturnType<typeof useGradientStore.getState>;
-type AppStoreState = Pick<StoreSnapshot, 'normalMap' | 'effectPipeline' | 'seamless' | 'shapes'>;
 
 /** ON/OFF sub-labels of the TOP bar modes; Export and Preset have none. */
-const TAB_ENABLED_MAP: Partial<Record<LeftTab, (state: AppStoreState) => boolean>> = {
-  sandbox: state => state.normalMap.enabled || state.effectPipeline.prismEnabled || state.effectPipeline.particlesEnabled || state.seamless.enabled || state.shapes.enabled,
-};
+const isSandboxEnabled = (state: StoreSnapshot) => (
+  state.normalMap.enabled || state.effectPipeline.prismEnabled || state.effectPipeline.particlesEnabled || state.seamless.enabled || state.shapes.enabled
+);
 
 function formatGpuBytes(bytes: number | null | undefined): string | null {
   if (!bytes || bytes <= 0) return null;
@@ -82,30 +80,14 @@ type WorkspaceControllerOptions = {
 };
 
 export function useWorkspaceController({ translate, compact = false }: WorkspaceControllerOptions) {
-  const store = useGradientStore(useShallow(state => ({
-    animation: state.animation,
-    clothGradient: state.clothGradient,
-    noiseDistortion: state.noiseDistortion,
-    postprocess: state.postprocess,
-    effectPipeline: state.effectPipeline,
-    slitScan: state.slitScan,
-    stretch: state.stretch,
-    diffuse: state.diffuse,
-    normalMap: state.normalMap,
-    seamless: state.seamless,
-    shapes: state.shapes,
-  })));
+  // このhookはApp全体を再描画する。設定の値ではなく、ここで使うON／OFFと選択だけを購読する。
+  const animationEnabled = useGradientStore(state => state.animation.enabled);
+  const noiseEnabled = useGradientStore(state => state.noiseDistortion.enabled);
+  const slitAnimEnabled = useGradientStore(state => state.slitScan.animEnabled);
+  const stretchEnabled = useGradientStore(state => state.stretch.enabled);
+  const sandboxEnabled = useGradientStore(isSandboxEnabled);
+  const selectedEffectKind = useGradientStore(state => state.effectPipeline.selectedKind);
   const updater = useAppUpdater();
-  const {
-    animation,
-    clothGradient,
-    noiseDistortion,
-    postprocess,
-    effectPipeline,
-    slitScan,
-    stretch,
-  } = store;
-
   const [showHelp, setShowHelp] = useState(false);
   const [showFeedback, setShowFeedback] = useState(false);
   const [showPropertyModulesSettings, setShowPropertyModulesSettings] = useState(false);
@@ -122,7 +104,7 @@ export function useWorkspaceController({ translate, compact = false }: Workspace
     getAnimationPlaybackRevision,
     getAnimationPlaybackRevision,
   );
-  const isAnimationPlaying = animation.enabled && playbackRevision >= 0 && Boolean(animLoopRef.current && !animLoopRef.current.isPaused);
+  const isAnimationPlaying = animationEnabled && playbackRevision >= 0 && Boolean(animLoopRef.current && !animLoopRef.current.isPaused);
   const [quickExportFeedback, setQuickExportFeedback] = useState<'saved' | 'copied' | null>(null);
   const quickExportTimerRef = useRef<number | null>(null);
   useEffect(() => () => {
@@ -147,36 +129,7 @@ export function useWorkspaceController({ translate, compact = false }: Workspace
     canvasW, setCanvasW,
     canvasH, setCanvasH,
     lockAspect, setLockAspect,
-    aspectRatioRef,
-    wInputRef, hInputRef,
-    wDraft, setWDraft,
-    hDraft, setHDraft,
   } = useCanvasSize();
-
-  const clampRes = (value: number) => Math.max(1, Math.min(15000, value));
-  const cancelResRef = useRef(false);
-
-  function commitW() {
-    if (cancelResRef.current) { cancelResRef.current = false; return; }
-    const value = clampRes(Number(wDraft) || canvasW);
-    setCanvasW(value);
-    if (lockAspect) {
-      setCanvasH(clampRes(Math.round(value / aspectRatioRef.current)));
-    } else {
-      aspectRatioRef.current = value / canvasH;
-    }
-  }
-
-  function commitH() {
-    if (cancelResRef.current) { cancelResRef.current = false; return; }
-    const value = clampRes(Number(hDraft) || canvasH);
-    setCanvasH(value);
-    if (lockAspect) {
-      setCanvasW(clampRes(Math.round(value * aspectRatioRef.current)));
-    } else {
-      aspectRatioRef.current = canvasW / value;
-    }
-  }
 
   const activeCanvasPreset = CANVAS_SIZE_PRESETS.find(preset => preset.width === canvasW && preset.height === canvasH);
   const canvasPresetValue = activeCanvasPreset?.value ?? 'custom';
@@ -186,17 +139,11 @@ export function useWorkspaceController({ translate, compact = false }: Workspace
     if (!preset) return;
     setCanvasW(preset.width);
     setCanvasH(preset.height);
-    aspectRatioRef.current = preset.width / preset.height;
   }
 
   function swapCanvasSize() {
-    const nextW = canvasH;
-    const nextH = canvasW;
-    setCanvasW(nextW);
-    setCanvasH(nextH);
-    setWDraft(String(nextW));
-    setHDraft(String(nextH));
-    aspectRatioRef.current = nextW / nextH;
+    setCanvasW(canvasH);
+    setCanvasH(canvasW);
   }
 
   const {
@@ -265,11 +212,11 @@ export function useWorkspaceController({ translate, compact = false }: Workspace
 
   useEffect(() => {
     if (skipTimelineAutoOpenRef.current) return;
-    if (animation.enabled && (noiseDistortion.enabled || slitScan.animEnabled || stretch.enabled)) {
+    if (animationEnabled && (noiseEnabled || slitAnimEnabled || stretchEnabled)) {
       const id = setTimeout(() => setShowTimeline(true), 180);
       return () => clearTimeout(id);
     }
-  }, [animation.enabled, noiseDistortion.enabled, slitScan.animEnabled, stretch.enabled]);
+  }, [animationEnabled, noiseEnabled, slitAnimEnabled, stretchEnabled]);
 
   const hoverLockTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [showLeftSidebar, setShowLeftSidebar] = useState(false);
@@ -476,11 +423,8 @@ export function useWorkspaceController({ translate, compact = false }: Workspace
     pan,
   });
   kggUiAdapter.setState = patch => {
-    let nextW = canvasW;
-    let nextH = canvasH;
-    if (typeof patch.canvasW === 'number') { nextW = patch.canvasW; setCanvasW(nextW); setWDraft(String(nextW)); }
-    if (typeof patch.canvasH === 'number') { nextH = patch.canvasH; setCanvasH(nextH); setHDraft(String(nextH)); }
-    if (patch.canvasW !== undefined || patch.canvasH !== undefined) aspectRatioRef.current = nextW / nextH;
+    if (typeof patch.canvasW === 'number') setCanvasW(patch.canvasW);
+    if (typeof patch.canvasH === 'number') setCanvasH(patch.canvasH);
     if (typeof patch.lockAspect === 'boolean') setLockAspect(patch.lockAspect);
     if (patch.renderViewMode === 'cone') {
       const currentPipeline = useGradientStore.getState().effectPipeline;
@@ -583,7 +527,6 @@ export function useWorkspaceController({ translate, compact = false }: Workspace
   const handleCanvasResize = (width: number, height: number) => {
     setCanvasW(width);
     setCanvasH(height);
-    aspectRatioRef.current = width / height;
   };
   const handleOpenLeftSidebar = () => {
     setLeftPanelOpen(true);
@@ -604,8 +547,8 @@ export function useWorkspaceController({ translate, compact = false }: Workspace
     setClothUnavailable(true);
     setRenderViewMode('canvas');
   };
-  const getTabEnabled = (value: LeftTab) => TAB_ENABLED_MAP[value]?.(store);
-  const editingLayer = resolveEditingLayer(leftTab, effectPipeline.selectedKind);
+  const getTabEnabled = (value: LeftTab) => value === 'sandbox' ? sandboxEnabled : undefined;
+  const editingLayer = resolveEditingLayer(leftTab, selectedEffectKind);
   const canvasWorkspaceProps: CanvasWorkspaceProps = {
     viewport: {
       viewportRef,
@@ -637,9 +580,6 @@ export function useWorkspaceController({ translate, compact = false }: Workspace
       renderViewMode,
       clothReady,
       clothUnavailable,
-      clothGradient,
-      postprocess,
-      effectPipeline,
       leftTab,
     },
     overlays: {
@@ -671,31 +611,18 @@ export function useWorkspaceController({ translate, compact = false }: Workspace
 
   return {
     updater,
-    animation,
-    clothGradient,
-    postprocess,
-    effectPipeline,
+    animationEnabled,
     canvasSizePresets: CANVAS_SIZE_PRESETS,
     activeCanvasPreset,
     canvasPresetValue,
     applyCanvasPreset,
     swapCanvasSize,
-    commitW,
-    commitH,
     canvasW,
     setCanvasW,
     canvasH,
     setCanvasH,
     lockAspect,
     setLockAspect,
-    aspectRatioRef,
-    wInputRef,
-    hInputRef,
-    wDraft,
-    setWDraft,
-    hDraft,
-    setHDraft,
-    cancelResRef,
     leftTab,
     setLeftTab,
     tabHoverSwitchEnabled,
@@ -837,7 +764,7 @@ export function useWorkspaceController({ translate, compact = false }: Workspace
     handleSeek: () => setSeekVersion(value => value + 1),
     handleTogglePlayback: () => {
       const loop = animLoopRef.current;
-      if (!animation.enabled || !loop) {
+      if (!animationEnabled || !loop) {
         renderBridge.requestPlay();
         applicationCommands.setAnimation({ enabled: true });
         return;

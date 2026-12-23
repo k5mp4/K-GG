@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useGradientStore, STORE_DEFAULTS } from '../store/gradientStore';
 import { applicationCommands } from '../application/commands';
 import type { SlitScanConfig } from '../types/distortion';
@@ -44,7 +45,10 @@ type Props = {
 
 export function SlitScanPanel({ sourceImageName, hasSourceImage, onSourceImageLoad, onSourceImageClear }: Props) {
   const { t } = useLanguage();
-  const { slitScan, slitOverlayEnabled } = useGradientStore();
+  const { slitScan, slitOverlayEnabled } = useGradientStore(useShallow(state => ({
+    slitScan: state.slitScan,
+    slitOverlayEnabled: state.slitOverlayEnabled,
+  })));
   const { setSlitScan, setSlitOverlayEnabled } = applicationCommands;
   const canReset = isSlitDirty(slitScan);
   const [imageError, setImageError] = useState<string | null>(null);

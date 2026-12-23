@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, type MutableRefObject, type RefObject } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { Toggle } from './Toggle';
 import { CustomSelect } from './CustomSelect';
 import { InputDrum, InputNumber } from 'tweeq';
@@ -107,7 +108,11 @@ export function ExportPanel({
   onCheckFfmpeg,
 }: Props) {
   const { t } = useLanguage();
-  const { animation, slitScan, presetName } = useGradientStore();
+  const { animation, slitScan, presetName } = useGradientStore(useShallow(state => ({
+    animation: state.animation,
+    slitScan: state.slitScan,
+    presetName: state.presetName,
+  })));
   const outputCanvasRef = previewCanvasRef ?? canvasRef;
   const { recording } = useRecorder(outputCanvasRef);
 

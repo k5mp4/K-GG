@@ -65,7 +65,7 @@ async function loadSystemFonts(): Promise<string[]> {
 
 export function DiffusePanel() {
   const { t } = useLanguage();
-  const { diffuse } = useGradientStore();
+  const diffuse = useGradientStore(state => state.diffuse);
   const { setDiffuse } = applicationCommands;
   const grainLimitKey = DIFFUSE_GRAIN_LIMIT_KEYS[diffuse.mode];
   const canReset = isDiffuseDirty(diffuse);

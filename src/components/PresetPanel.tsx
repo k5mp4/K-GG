@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ChangeEvent, type DragEvent, type MouseEvent as ReactMouseEvent, type MutableRefObject } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ChangeEvent, type DragEvent, type MouseEvent as ReactMouseEvent } from 'react';
 import { useGradientStore } from '../store/gradientStore';
 import { createPresetSaveState } from '../lib/presetModel';
 import { applyPresetToDocument } from '../lib/applyPreset';
@@ -35,7 +35,6 @@ type PresetPanelProps = {
   canvasH: number;
   setCanvasW: (w: number) => void;
   setCanvasH: (h: number) => void;
-  aspectRatioRef: MutableRefObject<number>;
   onPresetLoad: () => void;
 };
 
@@ -297,7 +296,7 @@ function FolderCard({ folder, library, onOpen, onDropPreset }: { folder: PresetF
   );
 }
 
-export function PresetPanel({ canvasW, canvasH, setCanvasW, setCanvasH, aspectRatioRef, onPresetLoad }: PresetPanelProps) {
+export function PresetPanel({ canvasW, canvasH, setCanvasW, setCanvasH, onPresetLoad }: PresetPanelProps) {
   const { t } = useLanguage();
   // 全体を購読すると、パラメータ操作のたびに全Cardが再描画されるため必要な値だけ購読する。
   const presetName = useGradientStore(state => state.presetName);
@@ -359,7 +358,6 @@ export function PresetPanel({ canvasW, canvasH, setCanvasW, setCanvasH, aspectRa
     if (resolution) {
       setCanvasW(resolution.width);
       setCanvasH(resolution.height);
-      aspectRatioRef.current = resolution.width / resolution.height;
     }
     setSelectedPresetId(preset.id);
     onPresetLoad();

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { createPortal } from 'react-dom';
 import { Collapsible } from './Collapsible';
 import { useDisclosureAnimation } from '../hooks/useDisclosureAnimation';
@@ -24,6 +25,7 @@ import { ColorPaletteGenerator } from './ColorPaletteGenerator';
 import { SidebarSection } from './SidebarSection';
 import { SliderField } from './SliderField';
 import { GradientPointInspector } from './GradientPointInspector';
+import { FreeformRampTrack } from './FreeformRampTrack';
 import { fourCornerPoints } from '../lib/freeform';
 import { GradientTypeSelector } from './GradientTypeSelector';
 import { IconButton } from './IconButton';
@@ -359,7 +361,13 @@ type GradientRampProps = {
 export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = undo, onRedo = redo }: GradientRampProps = {}) {
   const { t, language } = useLanguage();
   const [showRampOptionPreviews, setShowRampOptionPreviews] = useState(false);
-  const { gradient, isSlitAdjusting, selectedStops, keyframeTracks, currentTime } = useGradientStore();
+  const { gradient, isSlitAdjusting, selectedStops, keyframeTracks, currentTime } = useGradientStore(useShallow(state => ({
+    gradient: state.gradient,
+    isSlitAdjusting: state.isSlitAdjusting,
+    selectedStops: state.selectedStops,
+    keyframeTracks: state.keyframeTracks,
+    currentTime: state.currentTime,
+  })));
   const { setGradient, resetMeshGradient, setSelectedStops, setKeyframeTracks, addKeyframe, setKeyframe } = applicationCommands;
   const selectedIdxs = new Set(selectedStops);
   const [selectedOpacityStops, setSelectedOpacityStops] = useState<number[]>([]);
@@ -1615,6 +1623,7 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
         )}
         {renderRampHover('modal')}
       </div>
+      {gradient.gradientType === 'freeform' && <FreeformRampTrack inset={RAMP_EDGE_PAD} />}
 
       {/* Mirror モード */}
       <div className="flex items-center justify-between">
@@ -1872,6 +1881,7 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
             )}
             {renderRampHover('sidebar')}
           </div>
+          {gradient.gradientType === 'freeform' && <FreeformRampTrack inset={RAMP_EDGE_PAD} />}
 
           {/* ストップ操作 */}
           <div className="space-y-3">

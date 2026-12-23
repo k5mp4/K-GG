@@ -17,7 +17,7 @@ function clampApex(value: number): number {
 
 export function ConeApexEditor({ width, height, visible = true }: Props) {
   const { t } = useLanguage();
-  const { coneView } = useGradientStore();
+  const coneView = useGradientStore(state => state.coneView);
   const { setConeView } = applicationCommands;
   const containerRef = useRef<HTMLDivElement | null>(null);
   const draggingRef = useRef(false);

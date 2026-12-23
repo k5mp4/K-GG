@@ -121,6 +121,13 @@
   opacity: 0.9;
 }
 
+/* The global button padding squeezes the drag pad's icon to zero width. */
+.TqViewport [data-tq-component='input-translate'] {
+  flex: none;
+  padding: 0;
+  border: 0;
+}
+
 /* Tweeq's gesture scale is an SVG overlay without an intrinsic viewport. */
 .TqViewport .tq-input-number > svg[class*='overlay'] {
   top: 50%;

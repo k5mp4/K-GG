@@ -24,7 +24,7 @@ type StretchPanelProps = {
 
 export function StretchPanel({ showEnabledToggle = true }: StretchPanelProps = {}) {
   const { t } = useLanguage();
-  const { stretch } = useGradientStore();
+  const stretch = useGradientStore(state => state.stretch);
   const { setStretch } = applicationCommands;
   const canReset = isStretchDirty(stretch);
 
