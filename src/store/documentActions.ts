@@ -76,7 +76,7 @@ export function createDocumentActions(set: DocumentStoreSet, defaults: DocumentD
       : s.gradient.gradientType;
     if (requestedType !== undefined && requestedType !== nextType) next.gradientType = nextType;
     const hasMeshValue = Object.prototype.hasOwnProperty.call(v, 'mesh');
-    const currentMesh = normalizeMeshGradientConfig(s.gradient.mesh);
+    const currentMesh = s.gradient.mesh ?? { rows: 3, columns: 3 };
     const mesh = nextType === 'mesh'
       ? normalizeMeshGradientConfig(hasMeshValue ? v.mesh : currentMesh)
       : undefined;
@@ -222,7 +222,7 @@ export function createDocumentActions(set: DocumentStoreSet, defaults: DocumentD
     const bezierControls = current.map((cp, cpIndex) => cpIndex === index ? position : cp) as [[number, number], [number, number]];
     return { gradient: { ...s.gradient, bezierControls } };
   }),
-  resetMeshGradient: () => set((s) => ({ gradient: { ...s.gradient, gradientType: 'mesh', mesh: normalizeMeshGradientConfig(DEFAULT_MESH_GRADIENT), anchors: GRADIENT_ANCHOR_DEFAULTS.mesh } })),
+  resetMeshGradient: () => set((s) => ({ gradient: { ...s.gradient, gradientType: 'mesh', mesh: normalizeMeshGradientConfig({ rows: 3, columns: 3 }), anchors: GRADIENT_ANCHOR_DEFAULTS.mesh } })),
   straightenMeshHandles: () => set((s) => {
     const mesh = normalizeMeshGradientConfig(s.gradient.mesh);
     const edgeHandles = defaultEdgeHandles(mesh.points, mesh.rows, mesh.columns);

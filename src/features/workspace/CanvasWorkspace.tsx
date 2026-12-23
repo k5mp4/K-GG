@@ -1,3 +1,5 @@
+import { GradientTransformBox } from '../../components/GradientTransformBox';
+import { GradientOverlay } from '../../components/GradientOverlay';
 import type { MouseEventHandler, MutableRefObject, RefObject } from 'react';
 import { BezierEasingEditor } from '../../components/BezierEasingEditor';
 import { ClothCanvas } from '../../components/ClothCanvas';
@@ -373,9 +375,11 @@ export function CanvasWorkspace({
               alt=""
             />
           )}
+          {!compact && showGradientAnchors && <GradientTransformBox width={displayW} height={displayH} zoom={zoom} />}
           <GradientAnchorEditor width={displayW} height={displayH} visible={!compact && showGradientAnchors} />
           {!compact && renderViewMode === 'canvas' && <SlitOverlay width={displayW} height={displayH} canvasW={canvasW} canvasH={canvasH} />}
         </div>
+        {!compact && renderViewMode === 'canvas' && exportProgress === null && <GradientOverlay />}
         {clothUnavailable && (
           <div
             role="status"

@@ -112,7 +112,7 @@ describe('webglShaderSources compile boundaries', () => {
 
 describe('TypeScript and GLSL integer contracts', () => {
   it('keeps gradient type values stable for the generator shader', () => {
-    expect(GRADIENT_TYPE_MAP).toEqual({ linear: 0, radial: 1, fourcolor: 2, diamond: 3, angle: 4, bezier: 5, mesh: 6 });
+    expect(GRADIENT_TYPE_MAP).toEqual({ linear: 0, radial: 1, fourcolor: 2, diamond: 3, angle: 4, bezier: 5, mesh: 6, freeform: 7 });
     expect(getInitialProgramSource().fragment).toContain('if (u_gradientType == 6) return sampleMeshGradient(sampleUV);');
   });
 

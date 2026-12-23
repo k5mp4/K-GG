@@ -1,3 +1,4 @@
+import { animateFreeform, hasFreeformMotion } from './freeform';
 import type { LatestState } from '../types/latestState';
 import type {
   DiffuseConfig,
@@ -324,6 +325,7 @@ export function hasActiveAnimation(state: LatestState): boolean {
     (state.animation.affectSlit && state.slitScan.enabled) ||
     (state.animation.affectStretch && state.stretch.enabled) ||
     state.animation.affectRamp ||
+    (state.gradient.gradientType === 'freeform' && hasFreeformMotion(state.gradient.freeform)) ||
     Math.round(state.animation.rampOffsetSpeed ?? 0) !== 0 ||
     (state.diffuse.enabled && Boolean(state.diffuse.seedAnimEnabled)) ||
     isPostprocessTimeAnimationActive(state.postprocess, state.effectPipeline) ||
@@ -471,6 +473,9 @@ export function evaluateSceneAtTime(state: LatestState, normalizedTime: number):
   });
 
   let gradient = applyGradientTracks(state.gradient, tracks, time, animation.previewLoop ?? true);
+  if (animation.enabled && gradient.gradientType === 'freeform' && hasFreeformMotion(gradient.freeform)) {
+    gradient = { ...gradient, freeform: animateFreeform(gradient.freeform, autoTime) };
+  }
   const rampOffsetSpeed = Math.round(animation.rampOffsetSpeed ?? 0);
   if (animation.enabled && rampOffsetSpeed !== 0) {
     // Whole cycles per loop so the offset returns to its start exactly when the loop restarts (independent of Speed).

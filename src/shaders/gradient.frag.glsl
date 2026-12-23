@@ -1,5 +1,5 @@
 
-  uniform int u_gradientType; // 0=linear, 1=radial, 2=fourcolor, 3=diamond, 4=angle, 5=bezier, 6=mesh
+  uniform int u_gradientType; // 0=linear, 1=radial, 2=fourcolor, 3=diamond, 4=angle, 5=bezier, 6=mesh, 7=freeform
   uniform vec2 u_gradAnchor0;
   uniform vec2 u_gradAnchor1;
   uniform vec2 u_gradAnchor2;
@@ -248,7 +248,37 @@
     return clamp(computeGradientBase(sampleUV), 0.0, 1.0);
   }
 
+  uniform vec4 u_freePoints[60];
+  uniform int u_freeCount;
+
+  vec4 sampleFreeform(vec2 uv) {
+    vec4 sum = vec4(0.0);
+    float total = 0.0;
+    for (int i = 0; i < 12; ++i) {
+      if (i >= u_freeCount) break;
+      vec4 p = u_freePoints[i*5];
+      vec4 color = u_freePoints[i*5+1];
+      vec4 h = u_freePoints[i*5+2];
+      vec4 v = u_freePoints[i*5+3];
+      vec2 d = (uv - p.xy) * vec2(u_resolution.x, -u_resolution.y);
+      float dist = dot(d,d);
+      vec4 proj = max(vec4(dot(d,h.xy),dot(d,h.zw),dot(d,v.xy),dot(d,v.zw)),0.0);
+      float radius = p.z * min(u_resolution.x,u_resolution.y);
+      float q = dist / (radius*radius*(0.08+0.92*dot(proj,proj)/max(dist,1e-8)));
+      float spreadBase = 0.04 + u_freePoints[i*5+4].x * 0.6;
+      float falloff = spreadBase + q;
+      float weight = p.w / (falloff*falloff);
+      float blendMode = u_freePoints[i*5+4].y;
+      if (blendMode == 1.0) weight = max(weight * 1e-5, p.w * exp(-q/spreadBase) / (spreadBase*spreadBase));
+      if (blendMode == 2.0) weight *= max(1e-5, (spreadBase / falloff) * (spreadBase / falloff));
+      sum += vec4(color.rgb,1.0) * color.a * weight;
+      total += weight;
+    }
+    return vec4(sum.rgb/max(sum.a,1e-20),sum.a/max(total,1e-20));
+  }
+
   vec4 sampleMeshGradient(vec2 sampleUV) {
+    if (u_gradientType == 7) return sampleFreeform(sampleUV);
     return texture2D(u_meshGradient, clamp(sampleUV, 0.0, 1.0));
   }
 
@@ -291,6 +321,7 @@
   }
 
   vec4 sampleGradientColor(vec2 sampleUV) {
+    if (u_gradientType == 7) return sampleFreeform(sampleUV);
     if (u_gradientType == 6) return sampleMeshGradient(sampleUV);
     return sampleStandardGradient(sampleUV);
   }
@@ -961,7 +992,7 @@
       return;
     }
 
-    bool meshGradient = u_gradientType == 6;
+    bool meshGradient = (u_gradientType == 6 || u_gradientType == 7);
     float sourceAlpha = u_imageGradientEnabled ? sampleImageGradient(imageUV).a : 1.0;
     float t = u_imageGradientEnabled
       ? mix(imageGradientT(imageUV), computeGradientT(uv), u_imageGradientAnchorInfluence)
@@ -1000,7 +1031,7 @@
       // Mesh ramp mode crossfades from its baked colors so influence 0 stays
       // the legacy image: mix(mesh, Ramp(mix(v, f, s)), s).
       float meshFieldT = mix(sampleMeshCoordinate(uv), materialInput, u_mfInfluence);
-      meshColor = mix(meshColor, texture2D(u_gradientRamp, vec2(clamp(meshFieldT, 0.0, 1.0), 0.5)), u_mfInfluence);
+      if (u_gradientType == 6) meshColor = mix(meshColor, texture2D(u_gradientRamp, vec2(clamp(meshFieldT, 0.0, 1.0), 0.5)), u_mfInfluence);
 #endif
 #if !defined(KGG_BOOTSTRAP)
       if (u_manualDistortEnabled && !u_imageGradientEnabled) {
@@ -1019,7 +1050,7 @@
           averageColor += sampleMeshGradient(uv + vec2( px.x,  px.y));
           averageColor /= 9.0;
           float mixAmount = clamp(1.0 - pow(max(1.0 - u_manualDistortSmoothStrength, 0.001), smoothPasses), 0.0, 1.0);
-          meshColor = mix(meshColor, averageColor, mixAmount);
+          if (u_gradientType == 6) meshColor = mix(meshColor, averageColor, mixAmount);
         }
       }
 #endif

@@ -132,6 +132,11 @@ class HistoryManager {
     useGradientStore.subscribe((state, prev) => {
       if (this.applyingSnapshot) return;
 
+      // Separate consecutive canvas gestures, even with no pause between them.
+      if (state.isGradientAnchorDragging !== prev.isGradientAnchorDragging) {
+        this.flushPending();
+        this.notify();
+      }
       if (!hasDocumentChanged(state, prev)) return;
 
       // バッチ先頭の「変更前」スナップショットを保持する。新しい編集が始まった時点で
@@ -142,7 +147,7 @@ class HistoryManager {
         this.notify();
       }
 
-      this.schedulePush();
+      if (!state.isGradientAnchorDragging) this.schedulePush();
     });
   }
 

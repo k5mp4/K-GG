@@ -28,6 +28,28 @@ describe('history commands', () => {
     vi.useRealTimers();
   });
 
+  it('groups paused mesh drags and separates consecutive handle edits', () => {
+    const store = useGradientStore.getState();
+    store.setGradient({ gradientType: 'mesh' });
+    const tip = () => useGradientStore.getState().gradient.mesh!.edgeHandles.horizontal[1][0][0];
+    const original = tip();
+    store.setIsGradientAnchorDragging(true);
+    store.setMeshEdgeHandle('h', 1, 0, 0, [0.2, 0.4]);
+    vi.advanceTimersByTime(HISTORY_DEBOUNCE_MS * 2);
+    store.setMeshEdgeHandle('h', 1, 0, 0, [0.2, 0.3]);
+    store.setIsGradientAnchorDragging(false);
+    store.setIsGradientAnchorDragging(true);
+    store.setMeshEdgeHandle('h', 1, 0, 0, [0.2, 0.6]);
+    store.setIsGradientAnchorDragging(false);
+    undo();
+    expect(tip()).toEqual([0.2, 0.3]);
+    undo();
+    expect(tip()).toEqual(original);
+    redo();
+    redo();
+    expect(tip()).toEqual([0.2, 0.6]);
+  });
+
   it('undoes and redoes a recorded command', async () => {
     const calls: string[] = [];
     recordHistoryCommand({ undo: () => { calls.push('undo'); }, redo: () => { calls.push('redo'); } });

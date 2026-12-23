@@ -1,3 +1,4 @@
+import { CanvasAspect } from './components/canvasAspect';
 import './App.css';
 import { Activity, useEffect, useState, useSyncExternalStore } from 'react';
 import { NoiseDistortionPanel } from './components/NoiseDistortionPanel';
@@ -378,7 +379,7 @@ export default function App() {
 
           </Activity>
           {/* プレビューエリア */}
-          <CanvasWorkspace {...canvasWorkspaceProps} compact={vjEnabled} />
+          <CanvasAspect.Provider value={canvasW / canvasH}><CanvasWorkspace {...canvasWorkspaceProps} compact={vjEnabled} /></CanvasAspect.Provider>
 
           {/* 右サイドバー: グラデーション設定 */}
           <Activity mode={vjEnabled ? 'hidden' : 'visible'}>
@@ -502,7 +503,7 @@ export default function App() {
                 open={showGradientRamp}
                 onToggle={() => setShowGradientRamp(value => !value)}
               >
-                <GradientRamp showHeader={false} />
+                <CanvasAspect.Provider value={canvasW / canvasH}><GradientRamp showHeader={false} /></CanvasAspect.Provider>
               </SidebarSection>
 
               {histogramEnabled && (

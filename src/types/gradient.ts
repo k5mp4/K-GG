@@ -56,7 +56,7 @@ export type OpacityStop = {
   opacity: number;   // 0.0–1.0
 };
 
-export type GradientType = 'linear' | 'radial' | 'fourcolor' | 'diamond' | 'angle' | 'bezier' | 'mesh';
+export type GradientType = 'linear' | 'radial' | 'fourcolor' | 'diamond' | 'angle' | 'bezier' | 'mesh' | 'freeform';
 
 export type Vec2Tuple = [number, number];
 export type MeshEdge = 'bottom' | 'right' | 'top' | 'left';
@@ -81,6 +81,8 @@ export type MeshEdgeHandles = {
 export type MeshColorMode = 'ramp' | 'direct';
 
 export type MeshGradientConfig = {
+  /** Nonuniform logical V after splitting a single row interval. */
+  rowPositions?: number[];
   /**
    * Vertex-grid dimensions. `rows * columns` grid points form a mesh of
    * `(rows - 1) x (columns - 1)` cells. 2×2 is the legacy single Coons patch.
@@ -266,6 +268,7 @@ function cloneVec2(value: Vec2Tuple): Vec2Tuple {
 
 function cloneMeshGradient(value: MeshGradientConfig): MeshGradientConfig {
   return {
+    ...(value.rowPositions ? { rowPositions: [...value.rowPositions] } : {}),
     rows: value.rows,
     columns: value.columns,
     corners: value.corners.map(cloneVec2) as MeshGradientConfig['corners'],
@@ -487,7 +490,12 @@ export function normalizeMeshGradientConfig(value: unknown): MeshGradientConfig 
   }
 
   const projection = legacyProjection({ points, edgeHandles, rows, columns });
+  const positions = source.rowPositions;
+  const validRows = Array.isArray(positions) && positions.length === rows &&
+    positions[0] === 0 && positions[rows - 1] === 1 &&
+    positions.every((v,i) => Number.isFinite(v) && (!i || v > positions[i-1]));
   return cloneMeshGradient({
+    ...(validRows ? { rowPositions: positions } : {}),
     rows,
     columns,
     ...projection,
@@ -516,6 +524,7 @@ export type GradientConfig = {
   /** Bezier Gradient用の制御点（UV空間）。0=A側ハンドル、1=B側ハンドル */
   bezierControls?: [[number, number], [number, number]];
   /** Mesh Gradation's structured single Coons Patch data. */
+  freeform?: import('../lib/freeform').FreePoint[];
   mesh?: MeshGradientConfig;
   rampMirror?: boolean;  // mirrorモード：ストップ範囲を0–0.5に制限し左右対称にレンダリング
 };

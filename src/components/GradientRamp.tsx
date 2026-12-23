@@ -7,7 +7,7 @@ import { gradientRampPresets, getColorAtPosition, getOpacityAtPosition, applyMir
 import { buildGradientPreviewStyle } from '../lib/gradientPreview';
 import { moveStopsProportionally } from '../lib/proportionalRampEdit';
 import { RAMP_W, RAMP_BAR_H, RAMP_HANDLE_AREA, RAMP_HANDLE_HALF, RAMP_WHEEL_STEP } from '../lib/constants';
-import type { ColorStop, MeshGradientConfig, OpacityStop, RampColorMode, RampInterpolation } from '../types/gradient';
+import type { ColorStop, OpacityStop, RampColorMode, RampInterpolation } from '../types/gradient';
 import { normalizeMeshGradientConfig } from '../types/gradient';
 import { CustomSelect } from './CustomSelect';
 import { Icon } from './Icon';
@@ -24,15 +24,17 @@ import { ColorPaletteGenerator } from './ColorPaletteGenerator';
 import { SidebarSection } from './SidebarSection';
 import { SliderField } from './SliderField';
 import { MaterialFieldControls } from './MaterialFieldControls';
+import { GradientPointInspector } from './GradientPointInspector';
+import { fourCornerPoints } from '../lib/freeform';
 import { GradientTypeSelector } from './GradientTypeSelector';
 import { IconButton } from './IconButton';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { localizeUiLabel } from '../i18n/uiLabels';
 import { InputNumber, InputShuffle } from 'tweeq';
+import { clampParameter, getParameterLimit } from '../lib/parameterLimits';
 import { applicationCommands } from '../application/commands';
 import { isTauriRuntime } from '../adapters/tauri/exportService';
 import { openGradientRampEditorWindow } from '../adapters/tauri/gradientRampEditorWindow';
-import { clampParameter, getParameterLimit } from '../lib/parameterLimits';
 
 const BAR_H = RAMP_BAR_H;
 const HANDLE_AREA = RAMP_HANDLE_AREA;
@@ -76,147 +78,6 @@ function isInteractiveTarget(target: EventTarget | null): boolean {
 
 function formatStopPosition(position: number): string {
   return `${Math.round(Math.max(0, Math.min(1, position)) * 100)}%`;
-}
-
-function meshPointLabel(mesh: MeshGradientConfig, index: number): string {
-  const row = Math.floor(index / mesh.columns);
-  const col = index % mesh.columns;
-  if (row === 0 && col === 0) return 'BL';
-  if (row === 0 && col === mesh.columns - 1) return 'BR';
-  if (row === mesh.rows - 1 && col === 0) return 'TL';
-  if (row === mesh.rows - 1 && col === mesh.columns - 1) return 'TR';
-  return `P${index + 1}`;
-}
-
-function rampPositionForMeshV(v: number, repeat: number, mirror: boolean): number {
-  const repeated = applyRampRepeatT(v, repeat);
-  return mirror ? applyMirrorT(repeated) : repeated;
-}
-
-function buildRampTrackBackground(
-  stops: ColorStop[],
-  interpolation: RampInterpolation,
-  colorMode: RampColorMode,
-  variable: number,
-  repeat: number,
-  mirror: boolean,
-): string {
-  const samples = Array.from({ length: 24 }, (_, index) => {
-    const rawT = index / 23;
-    const rampT = rampPositionForMeshV(rawT, repeat, mirror);
-    const color = getColorAtPosition(stops, rampT, interpolation, colorMode, variable);
-    return `${color} ${(rawT * 100).toFixed(2)}%`;
-  });
-  return `linear-gradient(to right, ${samples.join(', ')})`;
-}
-
-function MeshRampMapping({
-  mesh,
-  stops,
-  interpolation,
-  colorMode,
-  variable,
-  repeat,
-  mirror,
-  selectedPointIndices,
-  onSelectPoint,
-}: {
-  mesh: MeshGradientConfig;
-  stops: ColorStop[];
-  interpolation: RampInterpolation;
-  colorMode: RampColorMode;
-  variable: number;
-  repeat: number;
-  mirror: boolean;
-  selectedPointIndices: number[];
-  onSelectPoint: (index: number) => void;
-}) {
-  const rows = Array.from({ length: mesh.rows }, (_, row) => {
-    const v = mesh.rows <= 1 ? 0 : row / (mesh.rows - 1);
-    const rampPosition = rampPositionForMeshV(v, repeat, mirror);
-    const rampT = rampPosition;
-    return {
-      row,
-      v,
-      rampPosition,
-      color: getColorAtPosition(stops, rampT, interpolation, colorMode, variable),
-      pointIndices: Array.from({ length: mesh.columns }, (_, col) => row * mesh.columns + col),
-    };
-  });
-  const background = buildRampTrackBackground(stops, interpolation, colorMode, variable, repeat, mirror);
-
-  return (
-    <div
-      role="note"
-      aria-label="Mesh point to gradient ramp mapping. Each mesh row samples the ramp at its v position."
-      style={{
-        position: 'relative',
-        padding: '7px 8px 6px',
-        border: '1px solid rgba(240,234,217,.2)',
-        borderRadius: 3,
-        background: 'rgba(20,20,28,.56)',
-        color: '#f0ead9',
-      }}
-    >
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, marginBottom: 5, fontSize: 9, fontWeight: 700, letterSpacing: '.08em' }}>
-        <span>MESH POINTS → RAMP</span>
-        <span style={{ color: '#e7b27b', fontWeight: 600, letterSpacing: 0 }}>v → t</span>
-      </div>
-      <div style={{ position: 'relative', height: Math.min(86, 28 + Math.max(1, Math.ceil(mesh.columns / 4)) * 17) }}>
-        <div
-          aria-hidden="true"
-          style={{ position: 'absolute', left: RAMP_EDGE_PAD, right: RAMP_EDGE_PAD, top: 1, height: 8, border: '1px solid rgba(255,255,255,.4)', borderRadius: 2, background }}
-        />
-        {rows.map(({ row, v, rampPosition, color, pointIndices }) => {
-          const edge = rampPosition < 0.12 ? 'start' : rampPosition > 0.88 ? 'end' : 'middle';
-          const transform = edge === 'start' ? 'translateX(0)' : edge === 'end' ? 'translateX(-100%)' : 'translateX(-50%)';
-          return (
-            <div
-              key={`mesh-ramp-row-${row}`}
-              style={{
-                position: 'absolute',
-                left: `calc(${(rampPosition * 100).toFixed(4)}% + ${(1 - (2 * rampPosition)) * RAMP_EDGE_PAD}px)`,
-                top: 0,
-                transform,
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: edge === 'start' ? 'flex-start' : edge === 'end' ? 'flex-end' : 'center',
-                gap: 2,
-                maxWidth: 112,
-              }}
-            >
-              <span style={{ width: 2, height: 14, background: color, boxShadow: '0 0 0 1px rgba(0,0,0,.8)' }} />
-              <span style={{ fontSize: 8, lineHeight: 1, color: 'rgba(240,234,217,.68)', whiteSpace: 'nowrap' }}>
-                v{Math.round(v * 100)}% · t{Math.round(rampPosition * 100)}%
-              </span>
-              <span style={{ display: 'flex', flexWrap: 'wrap', justifyContent: edge === 'start' ? 'flex-start' : edge === 'end' ? 'flex-end' : 'center', gap: 2 }}>
-                {pointIndices.map(index => {
-                  const selected = selectedPointIndices.includes(index);
-                  return (
-                    <button
-                      key={`mesh-ramp-point-${index}`}
-                      type="button"
-                      onClick={() => onSelectPoint(index)}
-                      title={`Select mesh point ${meshPointLabel(mesh, index)} at v ${(v * 100).toFixed(0)}%`}
-                      aria-label={`Select mesh point ${meshPointLabel(mesh, index)}, v ${(v * 100).toFixed(0)} percent`}
-                      aria-pressed={selected}
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: 3, minHeight: 16, padding: '1px 4px', border: `1px solid ${selected ? '#D11402' : 'rgba(240,234,217,.36)'}`, borderRadius: 3, background: selected ? 'rgba(209,20,2,.2)' : 'rgba(20,20,28,.88)', color: '#f0ead9', fontSize: 8, lineHeight: 1, cursor: 'pointer', boxShadow: selected ? '0 0 0 1px rgba(209,20,2,.25)' : 'none' }}
-                    >
-                      <span style={{ width: 6, height: 6, borderRadius: '50%', background: color, border: '1px solid rgba(255,255,255,.65)' }} />
-                      {meshPointLabel(mesh, index)}
-                    </button>
-                  );
-                })}
-              </span>
-            </div>
-          );
-        })}
-      </div>
-      <div style={{ marginTop: 4, color: 'rgba(240,234,217,.62)', fontSize: 8, lineHeight: 1.25 }}>
-        Mesh row points share one ramp position. Click a point label to select the matching canvas point.
-      </div>
-    </div>
-  );
 }
 
 const COLOR_MODE_OPTIONS: { value: RampColorMode; label: string }[] = [
@@ -498,15 +359,16 @@ type GradientRampProps = {
 
 export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = undo, onRedo = redo }: GradientRampProps = {}) {
   const { t, language } = useLanguage();
-  const { gradient, isSlitAdjusting, selectedStops, selectedGradientAnchors, keyframeTracks, currentTime } = useGradientStore();
-  const { setGradient, resetMeshGradient, straightenMeshHandles, setMeshGridSize, setMeshColorMode, setSelectedStops, setSelectedGradientAnchors, setKeyframeTracks, addKeyframe, setKeyframe } = applicationCommands;
+  const [showRampOptionPreviews, setShowRampOptionPreviews] = useState(false);
+  const { gradient, isSlitAdjusting, selectedStops, keyframeTracks, currentTime } = useGradientStore();
+  const { setGradient, resetMeshGradient, setSelectedStops, setKeyframeTracks, addKeyframe, setKeyframe } = applicationCommands;
   const selectedIdxs = new Set(selectedStops);
   const [selectedOpacityStops, setSelectedOpacityStops] = useState<number[]>([]);
   const selectedOpacityIdxs = new Set(selectedOpacityStops);
   const [isOpacityControlsDismissed, setIsOpacityControlsDismissed] = useState(false);
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [showPaletteGenerator, setShowPaletteGenerator] = useState(false);
-  const [showRampOptionPreviews, setShowRampOptionPreviews] = useState(false);
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [paletteName, setPaletteName] = useState('');
   const [userPalettes, setUserPalettes] = useState<UserColorPalette[]>(() => loadUserColorPalettes());
@@ -1743,29 +1605,14 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
           className="w-full rounded-none cursor-crosshair touch-none"
           style={{ height: MODAL_BAR_H + HANDLE_AREA + OPACITY_HANDLE_AREA, touchAction: 'none' }}
         />
-        {mesh && (
-          mesh.colorMode === 'ramp' ? (
-            <MeshRampMapping
-              mesh={mesh}
-              stops={gradient.stops}
-              interpolation={interpolation}
-              colorMode={colorMode}
-              variable={rampVariable}
-              repeat={rampRepeat}
-              mirror={gradient.rampMirror ?? false}
-              selectedPointIndices={selectedGradientAnchors}
-              onSelectPoint={(index) => setSelectedGradientAnchors([index])}
-            />
-          ) : (
-            <div
-              role="note"
-              aria-label="Direct mesh colors are independent from the gradient ramp."
-              style={{ padding: '7px 8px', border: '1px solid rgba(240,234,217,.2)', borderRadius: 3, background: 'rgba(20,20,28,.56)', color: 'rgba(240,234,217,.72)', fontSize: 8, lineHeight: 1.3 }}
-            >
-              <strong style={{ color: '#f0ead9', fontSize: 9, letterSpacing: '.08em' }}>MESH POINT COLORS</strong>
-              <div style={{ marginTop: 3 }}>Direct mode: each canvas point owns its color. This ramp does not drive the mesh.</div>
-            </div>
-          )
+        {mesh?.colorMode === 'direct' && (
+          <div
+            role="note"
+            aria-label="Direct mesh colors are independent from the gradient ramp."
+            style={{ padding: '4px 6px', color: 'rgba(240,234,217,.62)', fontSize: 9, lineHeight: 1.3 }}
+          >
+            Mesh uses Direct colors — this ramp does not color the mesh. Edit point colors on the canvas.
+          </div>
         )}
         {renderRampHover('modal')}
       </div>
@@ -1937,14 +1784,35 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
           <div className="flex items-end gap-2">
             <div className="flex-1">
               <GradientTypeSelector
-                value={gradient.gradientType ?? 'linear'}
-                onChange={(gradientType) => setGradient({ gradientType })}
+                value={gradient.gradientType === 'fourcolor' ? 'freeform' : gradient.gradientType ?? 'linear'}
+                onChange={(gradientType) => {
+                  if (gradientType !== gradient.gradientType) applicationCommands.setSelectedGradientAnchors([]);
+                  if (gradientType === 'freeform' && gradient.gradientType === 'fourcolor') {
+                    setGradient({ gradientType, freeform: fourCornerPoints(gradient.anchors ?? GRADIENT_ANCHOR_DEFAULTS.fourcolor) });
+                  } else {
+                    setGradient({ gradientType });
+                  }
+                }}
               />
+              {(gradient.gradientType === 'freeform' || gradient.gradientType === 'fourcolor') && (
+                <button type="button" className="mt-1.5 w-full rounded border border-current/20 py-1 text-xs text-deep hover:bg-current/5"
+                  onClick={() => {
+                    const anchors = gradient.gradientType === 'fourcolor' ? gradient.anchors : undefined;
+                    applicationCommands.setSelectedGradientAnchors([]);
+                    setGradient({ gradientType: 'freeform', freeform: fourCornerPoints(anchors ?? GRADIENT_ANCHOR_DEFAULTS.fourcolor) });
+                  }}>
+                  {t(gradient.gradientType === 'fourcolor' ? 'gradient.convertCorners' : 'gradient.placeCorners')}
+                </button>
+              )}
             </div>
             <IconButton
               icon="restart"
               label={t('common.reset')}
               onClick={() => {
+                if (gradient.gradientType === 'freeform') {
+                  setGradient({ freeform: undefined });
+                  return;
+                }
                 if (gradient.gradientType === 'mesh') {
                   resetMeshGradient();
                   return;
@@ -1958,6 +1826,10 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
                 });
               }}
               onTouchEnd={(e) => runTouchAction(e, () => {
+                if (gradient.gradientType === 'freeform') {
+                  setGradient({ freeform: undefined });
+                  return;
+                }
                 if (gradient.gradientType === 'mesh') {
                   resetMeshGradient();
                   return;
@@ -1973,90 +1845,6 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
               className="mb-0.5 h-8 w-8 shrink-0 bg-k-surface border-k-muted hover:border-k-text hover:text-k-text"
             />
           </div>
-
-          {/* Mesh Gradation: グリッド操作（Reset/Straighten/行・列） */}
-          {(gradient.gradientType ?? 'linear') === 'mesh' && (() => {
-            const mesh = normalizeMeshGradientConfig(gradient.mesh);
-            return (
-              <div className="space-y-1.5">
-                <div className="rounded-sm border border-panel-border/70 bg-k-surface/60 p-2 space-y-1.5">
-                  <div className="flex gap-1.5">
-                    <button type="button" onClick={resetMeshGradient} className="flex-1 rounded-xs border border-k-muted px-2 py-1 text-[10px] font-semibold text-k-text hover:border-k-text">
-                      Reset Mesh
-                    </button>
-                    <button type="button" onClick={straightenMeshHandles} className="flex-1 rounded-xs border border-k-muted px-2 py-1 text-[10px] font-semibold text-k-text hover:border-k-text">
-                      Straighten
-                    </button>
-                  </div>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    <label className="flex items-center justify-between gap-1.5 text-[10px] text-tab-inactive">
-                      <span>Rows</span>
-                      <input
-                        type="number"
-                        min={2}
-                        max={8}
-                        value={mesh.rows}
-                        onChange={e => setMeshGridSize(Number(e.target.value) || mesh.rows, mesh.columns)}
-                        className="w-12 bg-k-bg/80 border border-k-muted px-1 py-0.5 text-right text-k-text"
-                      />
-                    </label>
-                    <label className="flex items-center justify-between gap-1.5 text-[10px] text-tab-inactive">
-                      <span>Cols</span>
-                      <input
-                        type="number"
-                        min={2}
-                        max={8}
-                        value={mesh.columns}
-                        onChange={e => setMeshGridSize(mesh.rows, Number(e.target.value) || mesh.columns)}
-                        className="w-12 bg-k-bg/80 border border-k-muted px-1 py-0.5 text-right text-k-text"
-                      />
-                    </label>
-                  </div>
-                </div>
-                {/* Mesh color mode: ramp-driven (default) or direct per-point hex. */}
-                <div className="rounded-sm border border-panel-border/70 bg-k-surface/60 px-2 py-1.5 space-y-1">
-                  <div className="flex items-center justify-between gap-1.5 text-[10px] text-tab-inactive">
-                    <span className="font-semibold">Color</span>
-                    <span className="text-right opacity-80">
-                      {mesh.colorMode === 'ramp' ? 'Ramp' : 'Direct'}
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-2 gap-1">
-                    <button
-                      type="button"
-                      onClick={() => setMeshColorMode('ramp')}
-                      className={`rounded-xs border px-1 py-0.5 text-[10px] font-semibold transition-colors ${mesh.colorMode === 'ramp'
-                        ? 'border-fire bg-fire/15 text-fire'
-                        : 'border-k-muted text-tab-inactive hover:border-k-text hover:text-k-text'}`}
-                      title="Colors follow the gradient ramp (bottom to top)"
-                    >
-                      Ramp
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setMeshColorMode('direct')}
-                      className={`rounded-xs border px-1 py-0.5 text-[10px] font-semibold transition-colors ${mesh.colorMode === 'direct'
-                        ? 'border-fire bg-fire/15 text-fire'
-                        : 'border-k-muted text-tab-inactive hover:border-k-text hover:text-k-text'}`}
-                      title="Edit each point's color directly on the canvas"
-                    >
-                      Direct
-                    </button>
-                  </div>
-                  {mesh.colorMode === 'ramp' && (
-                    <p className="text-[9px] leading-snug text-tab-inactive/80">
-                      Mesh colors follow the ramp from bottom → top. Colored guide lines on the canvas map each stop; click a guide label to select it.
-                    </p>
-                  )}
-                  {mesh.colorMode === 'direct' && (
-                    <p className="text-[9px] leading-snug text-tab-inactive/80">
-                      Select a point on the canvas and use its color swatch to set a direct hex color.
-                    </p>
-                  )}
-                </div>
-              </div>
-            );
-          })()}
 
           {/* ストップ編集: 頻繁に操作するためグラデーションタイプの直下に固定。操作説明はランプのツールチップで示す */}
 
@@ -2078,29 +1866,14 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
               className="w-full rounded-none cursor-crosshair touch-none"
               style={{ height: BAR_H + HANDLE_AREA + OPACITY_HANDLE_AREA, pointerEvents: isSlitAdjusting ? 'none' : 'auto', touchAction: 'none' }}
             />
-            {mesh && (
-              mesh.colorMode === 'ramp' ? (
-                <MeshRampMapping
-                  mesh={mesh}
-                  stops={gradient.stops}
-                  interpolation={interpolation}
-                  colorMode={colorMode}
-                  variable={rampVariable}
-                  repeat={rampRepeat}
-                  mirror={gradient.rampMirror ?? false}
-                  selectedPointIndices={selectedGradientAnchors}
-                  onSelectPoint={(index) => setSelectedGradientAnchors([index])}
-                />
-              ) : (
-                <div
-                  role="note"
-                  aria-label="Direct mesh colors are independent from the gradient ramp."
-                  style={{ padding: '7px 8px', border: '1px solid rgba(240,234,217,.2)', borderRadius: 3, background: 'rgba(20,20,28,.56)', color: 'rgba(240,234,217,.72)', fontSize: 8, lineHeight: 1.3 }}
-                >
-                  <strong style={{ color: '#f0ead9', fontSize: 9, letterSpacing: '.08em' }}>MESH POINT COLORS</strong>
-                  <div style={{ marginTop: 3 }}>Direct mode: each canvas point owns its color. This ramp does not drive the mesh.</div>
-                </div>
-              )
+            {mesh?.colorMode === 'direct' && (
+              <div
+                role="note"
+                aria-label="Direct mesh colors are independent from the gradient ramp."
+                style={{ padding: '4px 6px', color: 'rgba(240,234,217,.62)', fontSize: 9, lineHeight: 1.3 }}
+              >
+                Mesh uses Direct colors — this ramp does not color the mesh. Edit point colors on the canvas.
+              </div>
             )}
             {renderRampHover('sidebar')}
           </div>
@@ -2221,6 +1994,7 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
             </button>
           </div>
 
+          <GradientPointInspector />
           <MaterialFieldControls />
 
           <SidebarSection

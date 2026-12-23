@@ -1,4 +1,7 @@
 import {
+  cloneEdgeHandles,
+  defaultEdgeHandles,
+  legacyProjection,
   normalizeMeshGradientConfig,
   straightEdgeHandles,
   type MeshGradientConfig,
@@ -94,7 +97,7 @@ function gridPointColor(
     }
   }
   const [, v] = gridToUV(row, col, rows, columns);
-  return sampleRamp(rampData, rampWidth, v);
+  return sampleRamp(rampData, rampWidth, mesh.rowPositions?.[row] ?? v);
 }
 
 /** Map grid coordinates (row/col indices) to a global 0..1 domain position. */
@@ -211,16 +214,76 @@ export function evaluateMeshCellDerivatives(
   };
 }
 
+// Reserve area near cusps so a small screen-space step cannot jump across
+// the ramp. Include boundaries, where tangents can become parallel.
+type DragEdge = { orientation: 'h' | 'v'; row: number; col: number };
+
+function meshIsOpen(mesh: MeshGradientConfig, edge?: DragEdge): boolean {
+  const minimum = 0.06 / ((mesh.rows - 1) * (mesh.columns - 1));
+  for (let r = 0; r < mesh.rows - 1; r++) {
+    for (let c = 0; c < mesh.columns - 1; c++) {
+      // Only the two patches sharing the dragged edge can have changed.
+      if (edge && (edge.orientation === 'h'
+        ? c !== edge.col || (r !== edge.row && r + 1 !== edge.row)
+        : r !== edge.row || (c !== edge.col && c + 1 !== edge.col))) continue;
+      for (let y = 0; y <= 12; y++) {
+        for (let x = 0; x <= 12; x++) {
+          const { du, dv } = evaluateMeshCellDerivatives(mesh, r, c, x / 12, y / 12);
+          if (du[0] * dv[1] - du[1] * dv[0] < minimum) return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+// Limit a drag along its original trajectory. For imported or animated
+// shapes without a drag origin, relax toward straight edges at fixed anchors.
+export function stabilizeMesh(mesh: MeshGradientConfig, origin?: MeshGradientConfig, edge?: DragEdge): MeshGradientConfig {
+  if (meshIsOpen(mesh, edge)) return mesh;
+  const start = origin?.edgeHandles ?? defaultEdgeHandles(mesh.points, mesh.rows, mesh.columns);
+  const candidate = { ...mesh, edgeHandles: cloneEdgeHandles(mesh.edgeHandles) };
+  const apply = (t: number) => {
+    for (const key of ['horizontal', 'vertical'] as const) {
+      start[key].forEach((line, r) => line.forEach((edge, c) => edge.forEach((a, i) => {
+        const b = mesh.edgeHandles[key][r][c][i];
+        candidate.edgeHandles[key][r][c][i] = [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
+      })));
+    }
+  };
+  apply(0);
+  // Crossing anchors cannot be repaired by changing tangents alone.
+  if (!meshIsOpen(candidate, edge)) return mesh;
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 11; i++) {
+    const mid = (lo + hi) / 2;
+    apply(mid);
+    if (meshIsOpen(candidate, edge)) lo = mid;
+    else hi = mid;
+  }
+  apply(lo);
+  return { ...candidate, ...legacyProjection(candidate) };
+}
+
 /**
  * Evaluate the whole grid at a global 0..1 domain position by locating the
  * containing cell. For the legacy 2×2 grid this matches the original single
  * Coons patch evaluation.
  */
+export function meshRowCoordinate(mesh: MeshGradientConfig, value: number) {
+  const v = clamp01(value);
+  const rows = mesh.rowPositions;
+  if (!rows) return v * (mesh.rows - 1);
+  const upper = rows.findIndex(t => t > v);
+  if (upper < 1) return mesh.rows - 1;
+  return upper - 1 + (v - rows[upper - 1]) / (rows[upper] - rows[upper - 1]);
+}
+
 export function evaluateMeshPatch(mesh: MeshGradientConfig, u: number, v: number): Vec2Tuple {
   const normalized = normalizeMeshGradientConfig(mesh);
   const { rows, columns } = normalized;
   const domainU = clamp01(u) * (columns - 1);
-  const domainV = clamp01(v) * (rows - 1);
+  const domainV = meshRowCoordinate(normalized, v);
   const cellCol = Math.max(0, Math.min(columns - 2, Math.floor(domainU)));
   const cellRow = Math.max(0, Math.min(rows - 2, Math.floor(domainV)));
   return evaluateMeshCell(normalized, cellRow, cellCol, domainU - cellCol, domainV - cellRow);
@@ -316,6 +379,7 @@ function forEachTrianglePixel(
 }
 
 function rasterizeTriangle(
+  mask: Uint8Array,
   output: Uint8Array,
   width: number,
   height: number,
@@ -327,6 +391,7 @@ function rasterizeTriangle(
   cc: Rgba,
 ): void {
   forEachTrianglePixel(width, height, a, b, c, (pixel, weightA, weightB, weightC) => {
+    mask[pixel] = 1;
     writeColor(output, pixel * 4, [
       weightA * ca[0] + weightB * cb[0] + weightC * cc[0],
       weightA * ca[1] + weightB * cb[1] + weightC * cc[1],
@@ -385,26 +450,85 @@ function perCellSubdivisions(mesh: MeshGradientConfig, requested?: number): numb
   return Math.max(1, Math.ceil(budget / maxCells));
 }
 
-/**
- * Rasterize a forward-tessellated grid of Coons patches into a
- * bottom-left-origin RGBA field. The fallback fill keeps the texture opaque
- * even when a deliberately self-intersecting patch leaves holes between
- * forward triangles.
- */
+// A crossed vertex grid has no single-valued inverse. Project only the
+// render copy toward an open grid, leaving authored points and keys intact.
+function renderMesh(input: MeshGradientConfig): MeshGradientConfig {
+  const mesh = stabilizeMesh(normalizeMeshGradientConfig(input));
+  if (meshIsOpen(mesh)) return mesh;
+  const { rows, columns } = mesh;
+  const regular = normalizeMeshGradientConfig({ rows, columns });
+  let lo = 0, hi = 1;
+  let result = { ...mesh, points: regular.points, edgeHandles: regular.edgeHandles };
+  for (let i = 0; i < 12; i++) {
+    const t = (lo + hi) / 2;
+    const points = mesh.points.map(([x, y], index): Vec2Tuple => {
+      const [a, b] = regular.points[index];
+      return [lerp(a, x, t), lerp(b, y, t)];
+    });
+    const trial = { ...mesh, points, edgeHandles: defaultEdgeHandles(points, rows, columns) };
+    if (meshIsOpen(trial)) {
+      result = trial;
+      lo = t;
+    } else hi = t;
+  }
+  return stabilizeMesh({ ...mesh, points: result.points }, result);
+}
+
+// Extend covered samples into empty space at progressively coarser scales.
+// Upsample only into holes, preserving every original interior sample.
+function extendField(data: Float32Array | Uint8Array, mask: Uint8Array, w: number, h: number, channels: number, boundaryOnly = true) {
+  if (!mask.includes(0) || !mask.includes(1)) return;
+  const cw = Math.ceil(w / 2), ch = Math.ceil(h / 2);
+  const coarse = new Float32Array(cw * ch * channels);
+  const counts = new Uint8Array(cw * ch);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      if (!mask[i]) continue;
+      // Interior ramp colors must not bleed into a concave exterior.
+      if (boundaryOnly && (x === 0 || mask[i - 1]) && (x === w - 1 || mask[i + 1])
+        && (y === 0 || mask[i - w]) && (y === h - 1 || mask[i + w])) continue;
+      const k = (y >> 1) * cw + (x >> 1);
+      counts[k]++;
+      for (let c = 0; c < channels; c++) coarse[k * channels + c] += data[i * channels + c];
+    }
+  }
+  for (let k = 0; k < counts.length; k++) {
+    if (!counts[k]) continue;
+    for (let c = 0; c < channels; c++) coarse[k * channels + c] /= counts[k];
+    counts[k] = 1;
+  }
+  extendField(coarse, counts, cw, ch, channels, false);
+  for (let y = 0; y < h; y++) {
+    const v = Math.max(0, y / 2 - 0.25), y0 = Math.floor(v), y1 = Math.min(y0 + 1, ch - 1);
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      if (mask[i]) continue;
+      const u = Math.max(0, x / 2 - 0.25), x0 = Math.floor(u), x1 = Math.min(x0 + 1, cw - 1);
+      for (let c = 0; c < channels; c++) {
+        const a = (y0 * cw + x0) * channels + c, b = (y1 * cw + x0) * channels + c;
+        const dx = (x1 - x0) * channels;
+        const value = lerp(lerp(coarse[a], coarse[a + dx], u - x0), lerp(coarse[b], coarse[b + dx], u - x0), v - y0);
+        data[i * channels + c] = channels === 4 ? Math.round(value) : value;
+      }
+    }
+  }
+}
+
 export function buildMeshGradientField(
   inputMesh: MeshGradientConfig,
   rampData: Uint8Array,
   rampWidth: number,
   options: MeshGradientFieldOptions = {},
 ): Uint8Array {
-  const mesh = normalizeMeshGradientConfig(inputMesh);
+  const mesh = renderMesh(inputMesh);
   const width = Math.max(1, Math.floor(options.width ?? MESH_FIELD_SIZE));
   const height = Math.max(1, Math.floor(options.height ?? width));
   const perCell = perCellSubdivisions(mesh, options.subdivisions);
   const output = new Uint8Array(width * height * 4);
 
-  // Fill with a stable bilinear field first. This is also the deterministic
-  // behavior for pixels outside an intentionally folded/degenerate patch.
+  const mask = new Uint8Array(width * height);
+  // Fallback for a mesh entirely outside the viewport.
   const cornerColors = [
     gridPointColor(mesh, rampData, rampWidth, 0, 0),
     gridPointColor(mesh, rampData, rampWidth, 0, mesh.columns - 1),
@@ -425,33 +549,36 @@ export function buildMeshGradientField(
     mesh,
     perCell,
     (cellRow, cellCol, u, v) => cellVertexColor(mesh, rampData, rampWidth, cellRow, cellCol, u, v),
-    (a, b, c, ca, cb, cc) => rasterizeTriangle(output, width, height, a, b, c, ca, cb, cc),
+    (a, b, c, ca, cb, cc) => rasterizeTriangle(mask, output, width, height, a, b, c, ca, cb, cc),
   );
 
+  extendField(output, mask, width, height, 4);
   return output;
 }
 
 /** Global logical v of a tessellation sample, matching Ramp mode colors. */
 function meshLogicalV(mesh: MeshGradientConfig, cellRow: number, v: number): number {
+  const positions = mesh.rowPositions;
+  if (positions) return positions[cellRow] + clamp01(v) * (positions[cellRow+1] - positions[cellRow]);
   return mesh.rows <= 1 ? 0 : (cellRow + clamp01(v)) / (mesh.rows - 1);
 }
 
 /**
  * Rasterizes the mesh's logical v (0 bottom row, 1 top row) into a
  * bottom-left-origin single-channel field. Ramp mode reads the ramp at this
- * v, so a field-driven ramp can be mixed in the same coordinate. Holes and
- * pixels outside a folded patch use screen v, which is the coordinate the
- * color field's bilinear fallback corresponds to. Colors never enter this
+ * v, so a field-driven ramp can be mixed in the same coordinate. Uncovered pixels use the same
+ * extension as the color field. Colors never enter this
  * field, so it only depends on the geometry and its size.
  */
 export function buildMeshCoordinateField(
   inputMesh: MeshGradientConfig,
   options: MeshGradientFieldOptions = {},
 ): Float32Array {
-  const mesh = normalizeMeshGradientConfig(inputMesh);
+  const mesh = renderMesh(inputMesh);
   const width = Math.max(1, Math.floor(options.width ?? MESH_FIELD_SIZE));
   const height = Math.max(1, Math.floor(options.height ?? width));
   const perCell = perCellSubdivisions(mesh, options.subdivisions);
+  const mask = new Uint8Array(width * height);
   const output = new Float32Array(width * height);
   for (let y = 0; y < height; y += 1) {
     output.fill(height === 1 ? 0 : y / (height - 1), y * width, (y + 1) * width);
@@ -461,9 +588,11 @@ export function buildMeshCoordinateField(
     perCell,
     (cellRow, _cellCol, _u, v) => meshLogicalV(mesh, cellRow, v),
     (a, b, c, va, vb, vc) => forEachTrianglePixel(width, height, a, b, c, (pixel, weightA, weightB, weightC) => {
+      mask[pixel] = 1;
       output[pixel] = clamp01(finiteOr(weightA * va + weightB * vb + weightC * vc, 0));
     }),
   );
+  extendField(output, mask, width, height, 1);
   return output;
 }
 

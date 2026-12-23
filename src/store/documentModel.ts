@@ -34,6 +34,7 @@ export const GRADIENT_ANCHOR_DEFAULTS: Record<import('../types/gradient').Gradie
   diamond:   [[0.5, 0.5], [1.0, 0.5], [0.5, 0.5], [0.5, 0.5]], // 中心、右端
   angle:     [[0.5, 0.5], [1.0, 0.5], [0.5, 0.5], [0.5, 0.5]], // 中心、角度基準点
   bezier:    [[0.5, 0.0], [0.5, 1.0], [0.5, 0.5], [0.5, 0.5]], // A/B端点を使うベジェ軸
+  freeform: [[0,0],[1,0],[0,1],[1,1]],
   mesh:      [[0.0, 0.0], [1.0, 0.0], [0.0, 1.0], [1.0, 1.0]], // Meshは専用のgradient.meshを一次情報とする
 };
 
@@ -52,7 +53,7 @@ export function defaultBezierControlsForAnchors(
   ];
 }
 
-const GRADIENT_TYPES = ['linear', 'radial', 'fourcolor', 'diamond', 'angle', 'bezier', 'mesh'] as const;
+const GRADIENT_TYPES = ['linear', 'radial', 'fourcolor', 'diamond', 'angle', 'bezier', 'mesh', 'freeform'] as const;
 
 export function isGradientType(value: unknown): value is import('../types/gradient').GradientType {
   return typeof value === 'string' && (GRADIENT_TYPES as readonly string[]).includes(value);

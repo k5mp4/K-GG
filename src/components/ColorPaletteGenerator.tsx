@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import { InputColor } from 'tweeq';
 import { applicationCommands } from '../application/commands';
 import { useLanguage } from '../i18n/LanguageProvider';
 import type { MessageKey } from '../i18n/messages';
@@ -12,7 +11,7 @@ import {
 } from '../lib/gradientGenerator';
 import { mapOklchToSrgb } from '../lib/colorSpace';
 import { PERCEPTUAL_GRADIENT_FAMILIES, type PerceptualGradientFamily } from '../lib/perceptualGradient';
-import { ColorPicker } from './ColorPicker';
+import { ColorPicker, ColorSwatch } from './ColorPicker';
 import { CustomSelect } from './CustomSelect';
 import { SliderField } from './SliderField';
 
@@ -171,14 +170,7 @@ export function ColorPaletteGenerator() {
         <label className="mb-1 block text-[9px] font-display uppercase tracking-wider text-cream/80">
           {t('gradient.generatorBaseColor')}
         </label>
-        <div className="tq-color-input min-w-0 bg-k-bg/50">
-          <InputColor
-            value={generatorBaseColor}
-            onChange={setGeneratorBaseColor}
-            alpha={false}
-            aria-label={t('gradient.generatorBaseColor')}
-          />
-        </div>
+        <ColorSwatch color={generatorBaseColor} onChange={setGeneratorBaseColor} />
       </div>
 
       <div className="space-y-1.5">

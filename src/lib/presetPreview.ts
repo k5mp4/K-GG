@@ -1,3 +1,4 @@
+import { freeformField, sampleFreePoints } from './freeform';
 import { buildRampTextureData, RAMP_TEX_WIDTH } from './gradientRampUtils';
 import {
   buildMeshGradientField,
@@ -248,7 +249,7 @@ export function renderFallbackPreview(canvas: HTMLCanvasElement, gradient: Gradi
   );
   const image = context.createImageData(previewWidth, previewHeight);
   const mesh = gradient.gradientType === 'mesh' ? normalizeMeshGradientConfig(gradient.mesh) : null;
-  const meshField = mesh
+  const meshField = gradient.gradientType === "freeform" ? freeformField(sampleFreePoints(gradient.freeform, rampData), previewWidth, previewHeight) : mesh
     ? buildMeshGradientField(mesh, rampData, RAMP_TEX_WIDTH, { width: previewWidth, height: previewHeight })
     : null;
   for (let py = 0; py < previewHeight; py++) {
