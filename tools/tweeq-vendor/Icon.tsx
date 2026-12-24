@@ -7,6 +7,9 @@ export interface IconProps extends Omit<SVGAttributes<SVGSVGElement>, 'icon'> {
 
 const localPaths: Record<string, string> = {
 	'mdi:arrow-left-right': 'M7.5 5 3 9.5 7.5 14V11H16.5V14L21 9.5 16.5 5V8H7.5V5Z',
+	'mdi:arrow-up-down': 'M7.5 7.5 12 3 16.5 7.5H13.5V16.5H16.5L12 21 7.5 16.5H10.5V7.5Z',
+	'radix-icons:link-1': 'M3.9 12A3.1 3.1 0 0 1 7 8.9H11V7H7A5 5 0 0 0 7 17H11V15.1H7A3.1 3.1 0 0 1 3.9 12ZM17 7H13V8.9H17A3.1 3.1 0 0 1 17 15.1H13V17H17A5 5 0 0 0 17 7ZM8 11V13H16V11Z',
+	'radix-icons:link-none-1': 'M3.9 12A3.1 3.1 0 0 1 7 8.9H11V7H7A5 5 0 0 0 7 17H11V15.1H7A3.1 3.1 0 0 1 3.9 12ZM17 7H13V8.9H17A3.1 3.1 0 0 1 17 15.1H13V17H17A5 5 0 0 0 17 7Z',
 	'mdi:chevron-down': 'M7.4 8.6 12 13.2 16.6 8.6 18 10 12 16 6 10 7.4 8.6Z',
 	'mdi:chevron-up': 'M7.4 15.4 12 10.8 16.6 15.4 18 14 12 8 6 14 7.4 15.4Z',
 	'mdi:chevron-right': 'M8.6 7.4 13.2 12 8.6 16.6 10 18 16 12 10 6 8.6 7.4Z',

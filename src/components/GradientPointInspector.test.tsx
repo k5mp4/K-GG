@@ -30,16 +30,22 @@ it('offers four anchors and protects multiple selections from coordinate edits',
   const html = render('fourcolor', [0, 2]);
   expect(html.match(/aria-pressed=/g)).toHaveLength(4);
   expect(html.match(/aria-pressed="true"/g)).toHaveLength(2);
-  expect(html).not.toContain('aria-label="X:');
+  expect(html).not.toContain('data-tq-component="input-translate"');
 });
 
-it('shows two pairs of coordinates for a Bezier anchor', () => {
-  expect(render('bezier', [1]).match(/aria-label="X:/g)).toHaveLength(2);
+it('edits a Bezier anchor and its control point with one position input each', () => {
+  const html = render('bezier', [1]);
+  expect(html.match(/data-tq-component="input-translate"/g)).toHaveLength(2);
+  expect(html.match(/data-tq-vector-index=/g)).toHaveLength(4);
+});
+
+it('keeps keyframe controls for each axis', () => {
+  expect(render('linear', [0]).match(/<select/g)).toHaveLength(2);
 });
 
 it('orders mesh rows from the top and ignores stale selections', () => {
   const html = render('mesh', [100]);
   expect(html.indexOf('>3</button>')).toBeGreaterThan(0);
   expect(html.indexOf('>3</button>')).toBeLessThan(html.indexOf('>1</button>'));
-  expect(html).not.toContain('aria-label="X:');
+  expect(html).not.toContain('data-tq-component="input-translate"');
 });

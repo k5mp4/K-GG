@@ -27,8 +27,8 @@ The web build loads Noto Sans JP and Open Sans from Google Fonts in `index.html`
 
 ## Basic settings (right panel)
 
-- **Canvas Size** sets the output resolution. Choose Full HD, HD, 400×400, or 800×800, or enter W and H directly. Mouse wheel changes by 1; Shift+wheel changes by 10. Use the lock icon to preserve the aspect ratio.
-- **Gradient Ramp** is the main editing area below the resolution controls. Adjust color, position, and opacity for each stop. Color Palette Generator extracts colors from an image and applies them as gradient stops.
+- **Canvas Size** sets the output resolution. Choose Full HD, HD, 400×400, or 800×800, or type or drag the width and height. The canvas is resized when you press Enter or finish dragging. Use the link icon to preserve the aspect ratio.
+- **Gradient Ramp** is the main editing area below the resolution controls. Adjust color, position, and opacity for each stop. Color Palette Generator extracts colors from an image and applies them as gradient stops. In Freeform, the track below the ramp shows where each point reads it: drag a marker or use the arrow keys to adjust it, and click an empty area or Add point to add points (up to 12).
 - **Image Overlay / Mask** overlays an image or uses it as an alpha mask.
 - **Gradient Type** provides Linear, Radial, 4-color, Diamond, Angle, Bezier, and **Mesh Gradation** layouts. Mesh Gradation is an N×M grid of Coons patches: drag every exterior and interior grid point to reshape and bend each cell's shared edges with the diamond handles. Two color modes are switched in the right sidebar's Mesh section: **Ramp** (default) paints the whole mesh with the shared gradient ramp bottom→top so ramp edits update the mesh, and **Direct** lets you click a point, use its color swatch, and pick a hex color per point. The row/column point count (2–8) is set in the same section. Preview and export use the same WebGL path. Self-intersecting patches are not guaranteed.
 - **Image Gradient Source** recolors the luminance or RGB channels of an image with the current Gradient Ramp. The image is placed using Cover and the source image itself is not stored in presets.

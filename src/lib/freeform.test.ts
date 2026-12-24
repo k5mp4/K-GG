@@ -1,4 +1,4 @@
-import { dragArm, fourCornerPoints } from './freeform';
+import { dragArm, emptiestSpot, fourCornerPoints, rampLanes, shiftRampPositions, widestRampGap } from './freeform';
 import { expect, it } from 'vitest';
 import { sampleFreePoints, freeformField, normalizeFreeform, packPoints, point } from './freeform';
 
@@ -66,4 +66,23 @@ it('places four independent points in legacy ramp order', () => {
   const points = fourCornerPoints([[0, 0], [1, 0], [0, 1], [1, 1]]);
   expect(points.map(p => p.rampPosition)).toEqual([0, 1 / 3, 2 / 3, 1]);
   expect(points[0].arms).not.toBe(points[1].arms);
+});
+
+it('moves selected ramp references together and stops at the ramp end', () => {
+  const points = [0.2, 0.5, 0.9].map((position) => point(0.5, 0.5, '#ffffff', position));
+  const positions = (next: typeof points) => next.map((p) => p.rampPosition);
+  expect(positions(shiftRampPositions(points, [0, 1], 0, 0.3))).toEqual([0.3, 0.6, 0.9]);
+  expect(positions(shiftRampPositions(points, [0, 1], 0, 0.95))).toEqual([0.7, 1, 0.9]);
+  expect(positions(shiftRampPositions(points, [2], 2, -1))).toEqual([0.2, 0.5, 0]);
+});
+
+it('adds points in the widest ramp gap and the emptiest canvas area', () => {
+  expect(widestRampGap([0, 0.2, 1])).toBe(0.6);
+  expect(widestRampGap([0.5, 1])).toBe(0.25);
+  const [x, y] = emptiestSpot([{ x: 0.1, y: 0.1 }]);
+  expect([x, y]).toEqual([0.9, 0.9]);
+});
+
+it('puts neighbouring ramp markers on separate rows', () => {
+  expect(rampLanes([0.5, 0.1, 0.52], 2)).toEqual([0, 0, 1]);
 });

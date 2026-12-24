@@ -59,7 +59,7 @@ export function GraphEditor({
   onSelectKeyframes,
   onSeek,
 }: Props) {
-  const { currentTime } = useGradientStore();
+  const currentTime = useGradientStore(state => state.currentTime);
   const { setKeyframe, setKeyframeTracks, setCurrentTime, removeKeyframe } = applicationCommands;
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef       = useRef<SVGSVGElement>(null);

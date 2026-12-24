@@ -197,3 +197,53 @@ export function animateFreeform(value: unknown, time: number) {
     }),
   );
 }
+
+/** Moves the selected ramp references together so that `index` lands on `target`, stopping at 0 or 1. */
+export function shiftRampPositions(points: FreePoint[], selected: readonly number[], index: number, target: number) {
+  const positions = selected.map((i) => points[i].rampPosition);
+  const delta = Math.max(
+    -Math.min(...positions),
+    Math.min(1 - Math.max(...positions), target - points[index].rampPosition),
+  );
+  return points.map((p, i) =>
+    selected.includes(i) ? { ...p, rampPosition: Number((p.rampPosition + delta).toFixed(3)) } : p,
+  );
+}
+
+/** Middle of the widest stretch of the ramp that no point refers to. */
+export function widestRampGap(positions: readonly number[]) {
+  const sorted = [0, ...positions, 1].sort((a, b) => a - b);
+  let start = 0;
+  for (let i = 1; i < sorted.length - 1; i++)
+    if (sorted[i + 1] - sorted[i] > sorted[start + 1] - sorted[start]) start = i;
+  return Number(((sorted[start] + sorted[start + 1]) / 2).toFixed(3));
+}
+
+/** Canvas position farthest from every existing point, away from the edges. */
+export function emptiestSpot(points: readonly { x: number; y: number }[]): [number, number] {
+  let best: [number, number] = [0.5, 0.5];
+  let bestDistance = -1;
+  for (let i = 2; i <= 18; i++)
+    for (let j = 2; j <= 18; j++) {
+      const x = i / 20,
+        y = j / 20;
+      const distance = Math.min(...points.map((p) => Math.hypot(p.x - x, p.y - y)));
+      if (distance > bestDistance) {
+        bestDistance = distance;
+        best = [x, y];
+      }
+    }
+  return best;
+}
+
+/** Row for each marker, so that markers close to each other stay separately selectable. */
+export function rampLanes(positions: readonly number[], count: number, spacing = 0.07) {
+  const last = Array.from({ length: count }, () => -Infinity);
+  const lanes = positions.map(() => 0);
+  for (const i of positions.map((_, i) => i).sort((a, b) => positions[a] - positions[b])) {
+    const free = last.findIndex((position) => positions[i] - position >= spacing);
+    lanes[i] = free < 0 ? last.indexOf(Math.min(...last)) : free;
+    last[lanes[i]] = positions[i];
+  }
+  return lanes;
+}

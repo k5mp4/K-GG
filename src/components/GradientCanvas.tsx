@@ -153,7 +153,9 @@ export function GradientCanvas({ width = 800, height = 800, animLoopRef, seekVer
     });
   }, [gradient, noiseDistortion, diffuse, imageGradient, slitScan, stretch, normalMap, manualDistort, postprocess, effectPipeline, clothGradient, coneView, seamless, materialField, texture, distortChroma, ice, shapes, shapesCustomMask, flowGradient, datamosh, disableClothBase, width, height, animation.enabled, animation.speed, animation.rampOffsetSpeed, animation.direction, animation.easing, animation.affectNoise, animation.affectSlit, animation.affectRamp, animation.affectStretch, keyframeTracks, currentTime, lazyProgramReadyCount, seekVersion, isWebGLReady, sourceImageCanvas, imageGradientSource, imageMaskSource, imageMaskEnabled, textureImageSource, distortChromaImageSource]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // アニメーションループの管理
+  // アニメーションループの管理。
+  // フレーム描画は latestRef から最新の設定を読むため、時計に関わる設定が変わったときだけ作り直す。
+  // 設定値の変更ごとに作り直すと、1回の編集で同期描画とApp全体の再描画が重なる。
   useEffect(() => {
     if (!webglRef.current) return;
     if (renderBridge.isAnimationSuspended()) return;
@@ -229,7 +231,7 @@ export function GradientCanvas({ width = 800, height = 800, animLoopRef, seekVer
         loop.stop();
       }
     };
-  }, [animation.enabled, animation.duration, animation.previewLoop, animation.speed, animation.rampOffsetSpeed, animation.fps, keyframeTracks, noiseDistortion.enabled, slitScan.enabled, stretch.enabled, diffuse.enabled, diffuse.seedAnimEnabled, postprocess.enabled, postprocess.effectMode, postprocess.effectStack, postprocess.glassMotion, effectPipeline, clothGradient, coneView, seamless, materialField, texture, distortChroma, ice, shapes, flowGradient, disableClothBase, isWebGLReady]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [animation.enabled, animation.duration, animation.previewLoop, animation.fps, isWebGLReady]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div style={{ position: 'relative', width: '100%', height: '100%', isolation: 'isolate' }}>

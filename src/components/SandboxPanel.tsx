@@ -1,4 +1,5 @@
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { gradientRampPresets } from '../lib/gradientRampUtils';
 import { useGradientStore } from '../store/gradientStore';
 import { applicationCommands } from '../application/commands';
@@ -127,7 +128,13 @@ export function SandboxPanel({ onRenderViewModeChange }: SandboxPanelProps) {
     effectPipeline,
     seamless,
     shapes,
-  } = useGradientStore();
+  } = useGradientStore(useShallow(state => ({
+    normalMap: state.normalMap,
+    clothGradient: state.clothGradient,
+    effectPipeline: state.effectPipeline,
+    seamless: state.seamless,
+    shapes: state.shapes,
+  })));
   const { setNormalMap, setClothGradient, setGradient, setEffectPipeline, setSeamless, setShapes } = applicationCommands;
   const controllerSettings = useSyncExternalStore(subscribeControllerSettings, getControllerSettings, getControllerSettings);
   const oscReceiver = useOscReceiverStatus();

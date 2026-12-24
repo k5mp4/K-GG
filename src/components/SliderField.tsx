@@ -1,14 +1,14 @@
 import { useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { InputAngle, InputNumber } from 'tweeq';
 import { useGradientStore } from '../store/gradientStore';
-import { applicationCommands } from '../application/commands';
 import { getTimelineTime, getTimelineTimeSnapshot, subscribeTimelineTime } from '../lib/timelineClock';
-import { interpolateKeyframesWithLoop, getKeyframeEditTime } from '../lib/loopKeyframes';
+import { interpolateKeyframesWithLoop } from '../lib/loopKeyframes';
 import { inferFormatInfo } from '../lib/tweeqNumberFormat';
 import { getTweeqValuePosition } from '../lib/tweeqNumberPosition';
 import { fromTweeqAngle, toTweeqAngle } from '../lib/tweeqAngle';
 import { getTrackMode } from '../types/keyframe';
 import { AnimationPropertyControls } from './AnimationPropertyControls';
+import { writeAutoKeyframe } from './keyframedValue';
 import type { ParameterLimitKey } from '../lib/parameterLimits';
 import { getParameterLimit, wrapAngleDegrees, wrapAngleRadians } from '../lib/parameterLimits';
 import { clampSliderValue, isSliderValueOutOfRange } from '../lib/sliderValue';
@@ -68,7 +68,6 @@ export function SliderField({
   const track = useGradientStore(state => (trackId ? state.keyframeTracks[trackId] ?? null : null));
   const currentTime = useGradientStore(state => state.currentTime);
   const loopEnabled = useGradientStore(state => state.animation.previewLoop ?? true);
-  const { addKeyframe, setKeyframe } = applicationCommands;
   const isKeyframed = getTrackMode(track) === 'keys';
   useSyncExternalStore(
     isKeyframed ? subscribeTimelineTime : noopSubscribe,
@@ -141,20 +140,7 @@ export function SliderField({
       ? angleUnit === 'radians' ? wrapAngleRadians(rawNext) : wrapAngleDegrees(rawNext)
       : clampSliderValue(rawNext, lowerBound, upperBound);
 
-    if (isKeyframed && trackId) {
-      const state = useGradientStore.getState();
-      const currentTrack = state.keyframeTracks[trackId];
-      const editTime = getKeyframeEditTime(
-        getTimelineTime(state.currentTime),
-        state.animation.previewLoop ?? true,
-      );
-      const existingKf = currentTrack?.keyframes.find(k => Math.abs(k.time - editTime) < 0.005);
-      if (existingKf) {
-        setKeyframe(trackId, { id: existingKf.id, value: next });
-      } else {
-        addKeyframe(trackId, { time: editTime, value: next, interpolation: 'linear' });
-      }
-    }
+    writeAutoKeyframe(trackId, next);
     onChange(next);
   };
 

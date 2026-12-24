@@ -11,6 +11,7 @@ import { PostprocessPanel } from './components/PostprocessPanel';
 import { GradientRamp } from './components/GradientRamp';
 import { ImageGradientSourcePanel } from './components/ImageGradientSourcePanel';
 import { SliderField } from './components/SliderField';
+import { CanvasSizeInput } from './components/CanvasSizeInput';
 import { HelpPanel } from './components/HelpPanel';
 import { FeedbackPanel } from './components/FeedbackPanel';
 import { PropertyModulesSettingsPanel } from './components/PropertyModulesSettingsPanel';
@@ -57,27 +58,17 @@ export default function App() {
   const vjWindowFailed = useVjWindow(vjEnabled);
   const {
     updater,
-    animation,
+    animationEnabled,
     canvasSizePresets: CANVAS_SIZE_PRESETS,
     canvasPresetValue,
     applyCanvasPreset,
     swapCanvasSize,
-    commitW,
-    commitH,
     canvasW,
     setCanvasW,
     canvasH,
     setCanvasH,
     lockAspect,
     setLockAspect,
-    aspectRatioRef,
-    wInputRef,
-    hInputRef,
-    wDraft,
-    setWDraft,
-    hDraft,
-    setHDraft,
-    cancelResRef,
     leftTab,
     tabHoverSwitchEnabled,
     setTabHoverSwitchMode,
@@ -214,7 +205,7 @@ export default function App() {
           isDirty={historyStatus.isDirty}
           canUndo={historyStatus.canUndo}
           canRedo={historyStatus.canRedo}
-          animationEnabled={animation.enabled}
+          animationEnabled={animationEnabled}
           isAnimationPlaying={isAnimationPlaying}
           exportProgress={exportProgress}
           spoutActive={spoutActive}
@@ -366,7 +357,6 @@ export default function App() {
                         canvasH={canvasH}
                         setCanvasW={setCanvasW}
                         setCanvasH={setCanvasH}
-                        aspectRatioRef={aspectRatioRef}
                         onPresetLoad={handlePresetLoad}
                       />
                     )}
@@ -424,76 +414,28 @@ export default function App() {
                     <path d="m4 6 4 4 4-4" />
                   </svg>
                 </div>
-              <div className="flex items-end gap-1">
-                <div className="grid flex-1 grid-cols-2 gap-2">
-                  <div>
-                    <p className="text-[10px] text-tab-inactive mb-0.5">W</p>
-                    <input
-                      ref={wInputRef}
-                      title={t('canvas.wheelHint')}
-                      type="number" min={1} max={15000}
-                      value={wDraft}
-                      onChange={(e) => setWDraft(e.target.value)}
-                      onBlur={commitW}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') { commitW(); e.currentTarget.blur(); }
-                        if (e.key === 'Escape') { cancelResRef.current = true; setWDraft(String(canvasW)); e.currentTarget.blur(); }
-                      }}
-                      className="w-full bg-k-bg/60 border border-transparent text-k-text text-xs rounded-none px-2 py-1 focus:border-fire focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <p className="text-[10px] text-tab-inactive mb-0.5">H</p>
-                    <input
-                      ref={hInputRef}
-                      title={t('canvas.wheelHint')}
-                      type="number" min={1} max={15000}
-                      value={hDraft}
-                      onChange={(e) => setHDraft(e.target.value)}
-                      onBlur={commitH}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') { commitH(); e.currentTarget.blur(); }
-                        if (e.key === 'Escape') { cancelResRef.current = true; setHDraft(String(canvasH)); e.currentTarget.blur(); }
-                      }}
-                      className="w-full bg-k-bg/60 border border-transparent text-k-text text-xs rounded-none px-2 py-1 focus:border-fire focus:outline-none"
-                    />
-                  </div>
-                </div>
-                <div className="flex gap-0.5">
-                  <button
-                    type="button"
-                    onClick={swapCanvasSize}
-                    className="p-1.5 rounded-none transition-colors duration-150 text-tab-inactive hover:text-k-text"
-                    title={t('canvas.swap')}
-                    aria-label={t('canvas.swap')}
-                  >
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M5 3h6l-2-2" />
-                      <path d="M11 3 9 5" />
-                      <path d="M11 13H5l2 2" />
-                      <path d="M5 13 7 11" />
-                    </svg>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => { if (!lockAspect) aspectRatioRef.current = canvasW / canvasH; setLockAspect(!lockAspect); }}
-                    className={`p-1.5 rounded-none transition-colors duration-150 ${lockAspect ? 'text-fire hover:text-cream' : 'text-k-muted hover:text-k-text'}`}
-                    title={t('canvas.lockAspect')}
-                    aria-label={t('canvas.lockAspect')}
-                  >
-                    {lockAspect ? (
-                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-                        <rect x="3" y="7" width="10" height="7" rx="1.5" />
-                        <path d="M5 7V5a3 3 0 0 1 6 0v2" />
-                      </svg>
-                    ) : (
-                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-                        <rect x="3" y="7" width="10" height="7" rx="1.5" />
-                        <path d="M5 7V5a3 3 0 0 1 6 0" />
-                      </svg>
-                    )}
-                  </button>
-                </div>
+              <div className="flex items-center gap-1">
+                <CanvasSizeInput
+                  width={canvasW}
+                  height={canvasH}
+                  lockAspect={lockAspect}
+                  onLockAspectChange={setLockAspect}
+                  onChange={handleCanvasResize}
+                />
+                <button
+                  type="button"
+                  onClick={swapCanvasSize}
+                  className="p-1.5 rounded-none transition-colors duration-150 text-tab-inactive hover:text-k-text"
+                  title={t('canvas.swap')}
+                  aria-label={t('canvas.swap')}
+                >
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M5 3h6l-2-2" />
+                    <path d="M11 3 9 5" />
+                    <path d="M11 13H5l2 2" />
+                    <path d="M5 13 7 11" />
+                  </svg>
+                </button>
               </div>
             </div>
               <SidebarSection
@@ -617,7 +559,7 @@ export default function App() {
         <TimelineWorkspace
           isOpen={showTimeline}
           height={timelineHeight}
-          animationEnabled={animation.enabled}
+          animationEnabled={animationEnabled}
           showTimeRemap={showTimeRemap}
           exportProgress={exportProgress}
           exportStage={exportStage}

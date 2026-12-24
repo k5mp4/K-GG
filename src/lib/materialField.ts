@@ -1,15 +1,4 @@
-import type { GradientConfig } from '../types/gradient';
 import type { MaterialFieldConfig } from '../types/materialField';
-
-/** Shader-side index for `gradient.fieldInput.source` (`u_mfInputSource`). */
-export const MATERIAL_FIELD_INPUT_SOURCE_INDEX = { none: 0, thickness: 1, cracks: 2 } as const;
-
-/**
- * Evaluated thickness is a relative optical distance in [0, 4]. The ramp input
- * divides by this fixed range instead of normalizing each frame, so colors do
- * not drift when the field moves.
- */
-export const MATERIAL_FIELD_MAX_THICKNESS = 4;
 
 function wrapTurn(value: number): number {
   const wrapped = value % 1;
@@ -29,35 +18,6 @@ export function resolveMaterialPhase(normalizedTime: number, cycles: number, pha
   return wrapTurn(wrapTurn(loops * time) + offset);
 }
 
-type FieldInputGradient = Pick<GradientConfig, 'fieldInput' | 'gradientType' | 'mesh'>;
-
-/**
- * Whether the Gradient actually reads the shared field. The saved selection is
- * kept while Image Gradient protection or Mesh direct color makes it inert, so
- * returning to a normal ramp gradient restores it.
- */
-export function isMaterialFieldInputActive(gradient: FieldInputGradient | undefined, imageGradientProtected: boolean): boolean {
-  const input = gradient?.fieldInput;
-  if (!input || input.source === 'none' || !(input.influence > 0)) return false;
-  if (imageGradientProtected) return false;
-  if ((gradient?.gradientType ?? 'linear') === 'mesh' && gradient?.mesh?.colorMode === 'direct') return false;
-  return true;
-}
-
-export type MaterialFieldInputInactiveReason = 'none' | 'image-gradient' | 'mesh-direct' | null;
-
-/** Explains why a selected input is inert; null means the input is in use. */
-export function getMaterialFieldInputInactiveReason(
-  gradient: FieldInputGradient,
-  imageGradientProtected: boolean,
-): MaterialFieldInputInactiveReason {
-  const input = gradient.fieldInput;
-  if (!input || input.source === 'none' || !(input.influence > 0)) return 'none';
-  if (imageGradientProtected) return 'image-gradient';
-  if ((gradient.gradientType ?? 'linear') === 'mesh' && gradient.mesh?.colorMode === 'direct') return 'mesh-direct';
-  return null;
-}
-
 /** The field changes over time only through its periodic domain deformation. */
 export function isMaterialFieldAnimated(field: MaterialFieldConfig): boolean {
   return field.morph > 0 && field.cycles > 0;
@@ -72,7 +32,6 @@ export type MaterialFieldUniforms = {
   scale: number;
   thickness: number;
   thicknessVariation: number;
-  cracks: number;
   warp: number;
   morph: number;
   /** Loop angle in radians, `2*pi*phase`. */
@@ -103,7 +62,6 @@ export function getMaterialFieldUniforms(field: MaterialFieldConfig, phaseTurns:
     scale: field.scale,
     thickness: field.thickness,
     thicknessVariation: field.thicknessVariation,
-    cracks: field.cracks,
     warp: field.warp,
     morph: field.morph,
     angle: wrapTurn(phaseTurns) * Math.PI * 2,

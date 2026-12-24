@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { normalizeMeshGradientConfig } from '../types/gradient';
-import { evaluateMeshCell, evaluateMeshPatch, buildMeshCoordinateField } from './meshGradientField';
+import { evaluateMeshCell, evaluateMeshPatch } from './meshGradientField';
+import { readMeshRampField } from './meshRampFieldTestUtils';
 import { subdivideMesh } from './subdivideMesh';
 
 it('preserves curved patches on both sides of an internal edge', () => {
@@ -53,7 +54,7 @@ it('keeps ramp lookup after local insertion on a flat mesh', () => {
   const mesh = normalizeMeshGradientConfig({ rows: 3, columns: 2 });
   const next = subdivideMesh(mesh, { axis: 'row', interval: 1 });
   const opts = { width: 12, height: 12 };
-  const a = buildMeshCoordinateField(mesh, opts),
-    b = buildMeshCoordinateField(next, opts);
-  expect(Math.max(...a.map((v, i) => Math.abs(v - b[i])))).toBeLessThan(0.0001);
+  const a = readMeshRampField(mesh, opts),
+    b = readMeshRampField(next, opts);
+  expect(Math.max(...a.map((v, i) => Math.abs(v - b[i])))).toBeLessThanOrEqual(1.01 / 255);
 });

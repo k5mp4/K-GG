@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { getMaterialFieldInputInactiveReason, isMaterialFieldAnimated, isMaterialFieldInputActive, resolveMaterialPhase } from './materialField';
+import { isMaterialFieldAnimated, resolveMaterialPhase } from './materialField';
 import { STORE_DEFAULTS } from '../store/gradientStore';
 import { evaluateSceneAtTime, hasActiveAnimation } from './sceneEvaluation';
 import type { LatestState } from '../types/latestState';
-import { normalizeMeshGradientConfig } from '../types/gradient';
 import { normalizeMaterialFieldConfig } from '../types/materialField';
 
 function sceneState(): LatestState {
@@ -26,19 +25,6 @@ describe('material field time and demand', () => {
     expect(resolveMaterialPhase(0.5, 2.6, 0)).toBeCloseTo(0.5);
   });
 
-  it('keeps source selection but disables protected and direct-color inputs', () => {
-    const gradient = { ...STORE_DEFAULTS.gradient, fieldInput: { source: 'thickness' as const, influence: 1 } };
-    const mesh = normalizeMeshGradientConfig(undefined);
-    expect(isMaterialFieldInputActive(gradient, false)).toBe(true);
-    expect(isMaterialFieldInputActive(gradient, true)).toBe(false);
-    expect(getMaterialFieldInputInactiveReason(gradient, true)).toBe('image-gradient');
-    const direct = { ...gradient, gradientType: 'mesh' as const, mesh: { ...mesh, colorMode: 'direct' as const } };
-    expect(isMaterialFieldInputActive(direct, false)).toBe(false);
-    expect(getMaterialFieldInputInactiveReason(direct, false)).toBe('mesh-direct');
-    expect(isMaterialFieldInputActive({ ...direct, mesh: { ...mesh, colorMode: 'ramp' as const } }, false)).toBe(true);
-    expect(isMaterialFieldInputActive({ ...gradient, fieldInput: { source: 'cracks', influence: 0 } }, false)).toBe(false);
-  });
-
   it('evaluates shared parameters and uses the remapped phase only when animation is enabled', () => {
     const state = sceneState();
     state.animation = { ...state.animation, enabled: true, speed: 2.5 };
@@ -52,27 +38,24 @@ describe('material field time and demand', () => {
   it('applies continuous keys but never interpolates seed or cycles', () => {
     const state = sceneState();
     state.animation = { ...state.animation, previewLoop: false };
-    state.materialField = normalizeMaterialFieldConfig({ seed: 5, cycles: 2, cracks: 0.2 });
+    state.materialField = normalizeMaterialFieldConfig({ seed: 5, cycles: 2, thickness: 0.2 });
     const key = (id: string, time: number, value: number) => ({ id, time, value, interpolation: 'linear' as const });
     state.keyframeTracks = {
-      'materialField.cracks': { propertyId: 'materialField.cracks', label: 'Cracks', mode: 'keys', enabled: true, keyframes: [key('a', 0, 0), key('b', 1, 1)] },
+      'materialField.thickness': { propertyId: 'materialField.thickness', label: 'Thickness', mode: 'keys', enabled: true, keyframes: [key('a', 0, 0), key('b', 1, 1)] },
       'materialField.seed': { propertyId: 'materialField.seed', label: 'Seed', mode: 'keys', enabled: true, keyframes: [key('c', 0, 0), key('d', 1, 900)] },
     } as LatestState['keyframeTracks'];
     const scene = evaluateSceneAtTime(state, 0.5);
-    expect(scene.materialField.cracks).toBeCloseTo(0.5);
+    expect(scene.materialField.thickness).toBeCloseTo(0.5);
     expect(scene.materialField.seed).toBe(5);
     expect(scene.materialField.cycles).toBe(2);
   });
 
-  it('counts periodic morph as animation only while the ramp reads the field', () => {
+  it('counts periodic morph as animation only while Ice reads the field', () => {
     const state = sceneState();
-    state.animation = { ...state.animation, enabled: true, affectRamp: false, rampOffsetSpeed: 0 };
+    state.animation = { ...state.animation, enabled: true, affectRamp: false, affectNoise: false, affectSlit: false, affectStretch: false, rampOffsetSpeed: 0 };
     state.materialField = normalizeMaterialFieldConfig({ morph: 0.5, cycles: 1 });
     expect(isMaterialFieldAnimated(state.materialField)).toBe(true);
-    const before = hasActiveAnimation(state);
-    state.gradient = { ...state.gradient, fieldInput: { source: 'cracks', influence: 1 } };
-    expect(hasActiveAnimation(state)).toBe(true);
-    state.materialField = { ...state.materialField, cycles: 0 };
-    expect(hasActiveAnimation(state)).toBe(before);
+    expect(isMaterialFieldAnimated({ ...state.materialField, cycles: 0 })).toBe(false);
+    expect(hasActiveAnimation(state)).toBe(false);
   });
 });

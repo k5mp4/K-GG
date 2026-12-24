@@ -3,73 +3,24 @@ import { armModes, blendModes, dragArm } from '../lib/freeform';
 import { arrangePoints } from '../lib/gradientLayout';
 import { PointLayoutControls } from './PointLayoutControls';
 import { GradientMarquee } from './GradientMarquee';
-import { buildRampTextureData } from '../lib/gradientRampUtils';
+import { useFreeformPoints } from './useFreeformPoints';
 import { SliderField } from './SliderField';
+import { PointPositionInput } from './PointPositionInput';
+import { moveSelectedPoints } from '../lib/pointPositionInput';
 import { handleTheme } from './gradientHandles';
-import { useRef, useMemo, type PointerEvent } from 'react';
+import { useRef, type PointerEvent } from 'react';
 import { applicationCommands as commands } from '../application/commands';
-import { useGradientStore } from '../store/gradientStore';
-import { MAX_POINTS, sampleFreePoints, normalizeFreeform, point, type FreePoint } from '../lib/freeform';
+import { MAX_POINTS, point } from '../lib/freeform';
 import { useLanguage } from '../i18n/LanguageProvider';
 
 const rad = Math.PI / 180;
 
-function usePoints() {
-  const g = useGradientStore((s) => s.gradient);
-  const ramp = useMemo(
-    () =>
-      buildRampTextureData(
-        g.stops,
-        g.rampInterpolation,
-        g.rampMirror,
-        g.opacityStops,
-        g.rampColorMode,
-        g.rampVariable,
-        g.rampRepeat,
-        g.rampOffset,
-      ),
-    [
-      g.stops,
-      g.rampInterpolation,
-      g.rampMirror,
-      g.opacityStops,
-      g.rampColorMode,
-      g.rampVariable,
-      g.rampRepeat,
-      g.rampOffset,
-    ],
-  );
-  const points = normalizeFreeform(g.freeform);
-  const colors = sampleFreePoints(points, ramp);
-  const selected = useGradientStore((s) => s.selectedGradientAnchors).filter((i) => !!points[i]);
-  const index = selected.at(-1) ?? -1;
-  const active = points[index];
-  const select = commands.setSelectedGradientAnchors;
-  const save = (next: FreePoint[]) => commands.setGradient({ freeform: normalizeFreeform(next) });
-  const update = (patch: Partial<FreePoint>) =>
-    save(points.map((p, i) => (selected.includes(i) ? { ...p, ...patch } : p)));
-  function add(x: number, y: number, source?: FreePoint) {
-    if (points.length >= MAX_POINTS) return;
-    save([...points, source ? { ...source, x, y } : point(x, y, '#e5b891')]);
-    select([points.length]);
-  }
-  function remove() {
-    if (selected.length && selected.length < points.length) {
-      save(points.filter((_, i) => !selected.includes(i)));
-      select([]);
-    }
-  }
-  return { colors, points, selected, index, active, select, save, update, add, remove };
-}
-
 export function FreeformPanel() {
   const { transformSelection } = useGradientTransform();
-  const { points, selected, active, update, add, remove, save } = usePoints();
+  const { points, selected, active, update, add, remove, save } = useFreeformPoints();
   const ja = useLanguage().language === 'ja';
   const fields = [
     ['rampPosition', ja ? 'ランプ位置' : 'Ramp position', 0, 1, 0.001],
-    ['x', 'X', 0, 1, 0.001],
-    ['y', 'Y', 0, 1, 0.001],
     ['radius', ja ? '半径' : 'Radius', 0.04, 2, 0.01],
     ['rotation', ja ? '回転 °' : 'Rotation °', -360, 360, 1],
     ['strength', ja ? '強さ' : 'Strength', 0.01, 4, 0.01],
@@ -123,6 +74,13 @@ export function FreeformPanel() {
               );
               save(points.map((p, i) => ({ ...p, x: next[i][0], y: next[i][1] })));
             }}
+          />
+          <PointPositionInput
+            label={ja ? '位置' : 'Position'}
+            value={[active.x, active.y]}
+            min={0}
+            max={1}
+            onChange={(patch) => save(moveSelectedPoints(points, selected, active, patch))}
           />
           {fields.map(([key, label, min, max, step]) => (
             <SliderField
@@ -179,7 +137,7 @@ export function FreeformPanel() {
 }
 
 export function FreeformEditor({ width, height }: { width: number; height: number }) {
-  const { colors, points, selected, select, save, add, remove } = usePoints();
+  const { colors, points, selected, select, save, add, remove } = useFreeformPoints();
   const svg = useRef<SVGSVGElement>(null);
   const size = Math.min(width, height);
   function local(e: { clientX: number; clientY: number }) {

@@ -130,7 +130,6 @@ export function getIceUniformValues(
       u_mfScale: field.scale,
       u_mfThickness: field.thickness,
       u_mfThicknessVariation: field.thicknessVariation,
-      u_mfCracks: field.cracks,
       u_mfWarp: field.warp,
       u_mfMorph: field.morph,
       u_mfAngle: field.angle,

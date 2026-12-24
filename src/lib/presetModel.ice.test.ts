@@ -52,7 +52,7 @@ describe('Ice persistence and stack layer', () => {
   });
 
   it('does not enable Ice when the shared structure changes', () => {
-    applicationCommands.setMaterialField({ cracks: 0.9 });
+    applicationCommands.setMaterialField({ thickness: 1.9 });
     expect(useGradientStore.getState().ice.enabled).toBe(false);
     expect(enabledKinds()).not.toContain('ice');
   });

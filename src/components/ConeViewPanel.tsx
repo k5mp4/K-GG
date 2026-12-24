@@ -1158,7 +1158,7 @@ function CameraControls({ coneView, setConeView }: { coneView: ConeViewConfig; s
 
 export function ConeViewPanel() {
   const { t } = useLanguage();
-  const { coneView } = useGradientStore();
+  const coneView = useGradientStore(state => state.coneView);
   const { setConeView } = applicationCommands;
   const isCone = coneView.shape === 'cone';
   // The classic Cone camera is fixed, so it has no Camera section.

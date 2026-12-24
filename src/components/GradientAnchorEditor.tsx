@@ -1,6 +1,7 @@
 import { GradientMarquee } from './GradientMarquee';
 import { handleTheme, pointStyle } from './gradientHandles';
 import { useRef, useEffect } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useGradientStore, GRADIENT_ANCHOR_DEFAULTS, defaultBezierControlsForAnchors } from '../store/gradientStore';
 import { applicationCommands } from '../application/commands';
 import { interpolateKeyframesWithLoop } from '../lib/loopKeyframes';
@@ -56,7 +57,13 @@ function computeAnchorColors(
 }
 
 export function GradientAnchorEditor({ width, height, visible = true }: Props) {
-  const { gradient, keyframeTracks, currentTime, animation, selectedGradientAnchors } = useGradientStore();
+  const { gradient, keyframeTracks, currentTime, animation, selectedGradientAnchors } = useGradientStore(useShallow(state => ({
+    gradient: state.gradient,
+    keyframeTracks: state.keyframeTracks,
+    currentTime: state.currentTime,
+    animation: state.animation,
+    selectedGradientAnchors: state.selectedGradientAnchors,
+  })));
   const { setKeyframeTracks, addKeyframe, setKeyframe, setGradient, setSelectedGradientAnchors, setIsGradientAnchorDragging, setBezierControl } = applicationCommands;
   const containerRef = useRef<HTMLDivElement>(null);
   const draggingRef = useRef<number | null>(null);

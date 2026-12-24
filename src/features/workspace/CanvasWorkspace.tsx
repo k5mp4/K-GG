@@ -12,12 +12,12 @@ import { PostprocessOverlay } from '../../components/PostprocessOverlay';
 import { SlitOverlay } from '../../components/SlitOverlay';
 import type { VideoExportFrameRenderer } from '../../adapters';
 import type { AnimationLoop } from '../../lib/animation';
+import { useGradientStore } from '../../store/gradientStore';
 import { undo, redo } from '../../lib/history';
 import { isPostprocessLayerEnabled } from '../../lib/postprocessStack';
 import { isEffectStackLayerEnabled } from '../../lib/effectPipeline';
 import type { KggControlProjectAdapter, KggControlUiAdapter } from '../../lib/kggControlRuntime';
-import type { ClothGradientConfig } from '../../types/clothGradient';
-import type { EffectPipelineConfig, PostprocessConfig } from '../../types/distortion';
+import type { PostprocessConfig } from '../../types/distortion';
 import type { RenderViewMode } from '../../types/renderView';
 import type { MessageKey } from '../../i18n/messages';
 import type { Replacements } from '../../i18n/language';
@@ -57,9 +57,6 @@ type CanvasWorkspaceViewProps = {
   renderViewMode: RenderViewMode;
   clothReady: boolean;
   clothUnavailable: boolean;
-  clothGradient: ClothGradientConfig;
-  postprocess: PostprocessConfig;
-  effectPipeline: EffectPipelineConfig;
   leftTab: LeftTab;
 };
 
@@ -141,11 +138,12 @@ export function CanvasWorkspace({
     renderViewMode: normalRenderViewMode,
     clothReady,
     clothUnavailable,
-    clothGradient,
-    postprocess,
-    effectPipeline,
     leftTab,
   } = view;
+  // App全体を巻き込まないよう、Overlayが使う設定はここで購読する。
+  const clothGradient = useGradientStore(state => state.clothGradient);
+  const postprocess = useGradientStore(state => state.postprocess);
+  const effectPipeline = useGradientStore(state => state.effectPipeline);
   const renderViewMode = compact ? 'canvas' : normalRenderViewMode;
   const {
     overlayImageSrc,

@@ -4,8 +4,7 @@ import type { LatestState } from '../types/latestState';
 import { DEFAULT_ICE } from '../types/ice';
 import { createDefaultEffectPipeline, updateEffectStackLayer } from './effectPipeline';
 import { evaluateSceneAtTime, hasActiveAnimation } from './sceneEvaluation';
-import { getRequiredSceneProgramKeys, getSceneNoiseProgramVariants } from './sceneRenderPlan';
-import { GENERATOR_MATERIAL_FIELD_VARIANT } from './webglShaderSources';
+import { getRequiredSceneProgramKeys } from './sceneRenderPlan';
 
 function iceState(patch: Partial<LatestState> = {}): LatestState {
   const pipeline = createDefaultEffectPipeline();
@@ -78,7 +77,5 @@ describe('Ice time evaluation and program demand', () => {
       imageGradient: { ...STORE_DEFAULTS.imageGradient, enabled: true },
       imageGradientSource: {} as HTMLCanvasElement,
     }))).not.toContain('ice');
-    // The Ice pass evaluates the field itself; it does not need the field Generator variant.
-    expect(getSceneNoiseProgramVariants(iceState()).generator).not.toBe(GENERATOR_MATERIAL_FIELD_VARIANT);
   });
 });

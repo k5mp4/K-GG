@@ -100,7 +100,7 @@ function isEditableTarget(target: EventTarget | null): boolean {
 }
 
 export function DistortOverlay({ active, width, height, canvasW, canvasH, manualDistort, setManualDistort }: Props) {
-  const { isGradientAnchorDragging } = useGradientStore();
+  const isGradientAnchorDragging = useGradientStore(state => state.isGradientAnchorDragging);
   const dragRef = useRef<{ pointerId: number; previous: Point; strokeDistance: number } | null>(null);
   const swirlRef = useRef<SwirlDrag | null>(null);
   const resizeRef = useRef<{ active: boolean; startX: number; startSize: number; center: Point | null }>({

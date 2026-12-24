@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState, useMemo, useCallback } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useGradientStore } from '../store/gradientStore';
 import { applicationCommands } from '../application/commands';
 import { buildRampTextureData } from '../lib/gradientRampUtils';
@@ -21,7 +22,10 @@ export function ColorHistogram({ sourceCanvasRef, active = true }: Props) {
   const { t } = useLanguage();
   const histogramCanvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const { histogram, gradient } = useGradientStore();
+  const { histogram, gradient } = useGradientStore(useShallow(state => ({
+    histogram: state.histogram,
+    gradient: state.gradient,
+  })));
   const { setHistogram } = applicationCommands;
   
   const [colorStats, setColorStats] = useState<{ color: string, percent: number }[]>([]);

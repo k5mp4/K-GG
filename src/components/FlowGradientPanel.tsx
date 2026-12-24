@@ -1,3 +1,4 @@
+import { useShallow } from 'zustand/react/shallow';
 import { useGradientStore } from '../store/gradientStore';
 import { applicationCommands } from '../application/commands';
 import { SliderField } from './SliderField';
@@ -5,7 +6,11 @@ import { useLanguage } from '../i18n/LanguageProvider';
 
 export function FlowGradientPanel() {
   const { t } = useLanguage();
-  const { gradient, flowGradient, animation } = useGradientStore();
+  const { gradient, flowGradient, animation } = useGradientStore(useShallow(state => ({
+    gradient: state.gradient,
+    flowGradient: state.flowGradient,
+    animation: state.animation,
+  })));
   const { setFlowGradient } = applicationCommands;
   const rampStops = [...gradient.stops].sort((a, b) => a.position - b.position);
   const rampPreview = rampStops.length > 0

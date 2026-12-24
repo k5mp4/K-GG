@@ -86,7 +86,7 @@ const PHASOR_DIRECTION_MODES = [
 
 export function NoiseDistortionPanel() {
   const { t } = useLanguage();
-  const { noiseDistortion } = useGradientStore();
+  const noiseDistortion = useGradientStore(state => state.noiseDistortion);
   const { setNoiseDistortion } = applicationCommands;
   const canReset = isNoiseDirty(noiseDistortion);
   const isDWAnim = noiseDistortion.type === 'domain_warp_anim';

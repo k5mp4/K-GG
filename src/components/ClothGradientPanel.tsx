@@ -36,7 +36,7 @@ function ClothControlGroup({ title, defaultOpen = true, children }: ControlGroup
 }
 
 export function ClothGradientPanel() {
-  const { clothGradient } = useGradientStore();
+  const clothGradient = useGradientStore(state => state.clothGradient);
   const { setClothGradient } = applicationCommands;
 
   return (

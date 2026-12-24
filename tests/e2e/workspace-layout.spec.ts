@@ -201,7 +201,7 @@ test('Effect Stack rows are operable from the keyboard with named switches', asy
 
   const list = layers.getByRole('list', { name: 'Effect Stack layers, applied from top to bottom' });
   await expect(list).toBeVisible();
-  await expect(layers.locator('[data-effect-stack-order]')).toBeVisible();
+  await expect(layers.locator('[data-effect-stack-order]')).toHaveCount(0);
   // Each switch names its layer, so the 15 switches can be told apart.
   await expect(list.getByRole('switch', { name: 'Enable Glass', exact: true })).toBeVisible();
   await expect(list.getByRole('switch', { name: /^Enable / })).toHaveCount(15);
@@ -249,4 +249,146 @@ test('Effect Stack rows are operable from the keyboard with named switches', asy
   // Solo is a real button, revealed when its row has focus.
   const solo = list.getByRole('button', { name: `Solo ${order[1]}`, exact: true });
   await expect(solo).toBeVisible();
+});
+
+test('canvas size and anchor positions use the Tweeq vector inputs', async ({ page, browserErrors: _browserErrors }) => {
+  // Headless Chromium locks the pointer synchronously, which makes Tweeq's later setPointerCapture throw.
+  await page.addInitScript(() => { Reflect.deleteProperty(Element.prototype, 'requestPointerLock'); });
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await waitForE2EBridge(page);
+  await pauseAnimation(page);
+  const settings = page.locator('#gradient-settings-panel');
+  const canvas = page.locator('#kgg-preview-canvas');
+  const size = () => canvas.evaluate((element: HTMLCanvasElement) => [element.width, element.height]);
+  const [initialW, initialH] = await size();
+  const sizeInput = settings.getByRole('group', { name: 'Canvas Size' });
+  const width = sizeInput.getByRole('textbox', { name: 'Width' });
+  const height = sizeInput.getByRole('textbox', { name: 'Height' });
+
+  // The draft follows typing with the ratio kept; the canvas changes on confirmation only.
+  await width.fill(String(initialW * 2));
+  await expect(height).toHaveValue(String(initialH * 2));
+  expect(await size()).toEqual([initialW, initialH]);
+  await width.press('Enter');
+  await expect.poll(size).toEqual([initialW * 2, initialH * 2]);
+  const lock = sizeInput.getByRole('button', { name: 'Lock aspect ratio' });
+  await expect(lock).toHaveAttribute('aria-pressed', 'true');
+  await lock.click();
+  await expect(lock).toHaveAttribute('aria-pressed', 'false');
+  await height.fill('300');
+  await height.press('Enter');
+  await expect.poll(size).toEqual([initialW * 2, 300]);
+
+  const anchors = () => page.evaluate(async () => {
+    const { useGradientStore, GRADIENT_ANCHOR_DEFAULTS } = await import(/* @vite-ignore */ '/src/store/gradientStore.ts' as string);
+    const { gradient, keyframeTracks } = useGradientStore.getState();
+    return {
+      point: (gradient.anchors ?? GRADIENT_ANCHOR_DEFAULTS[gradient.gradientType])[0] as [number, number],
+      keys: (keyframeTracks['gradientAnchor.0.x']?.keyframes ?? []).map((key: { value: number }) => key.value) as number[],
+    };
+  });
+  await settings.locator('summary', { hasText: 'Anchors' }).click();
+  await settings.getByRole('button', { name: 'Anchors A' }).click();
+  const position = settings.getByRole('group', { name: 'Position', exact: true });
+  await position.getByRole('textbox', { name: 'Position X' }).fill('40');
+  await position.getByRole('textbox', { name: 'Position X' }).press('Enter');
+  const before = (await anchors()).point;
+  expect(before[0]).toBeCloseTo(0.4);
+
+  // Dragging the pad down moves the point down on the canvas (a smaller stored Y).
+  const pad = position.getByRole('button', { name: 'Position' });
+  await pad.scrollIntoViewIfNeeded();
+  const box = (await pad.boundingBox())!;
+  await page.mouse.move(box.x + 10, box.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 20, box.y + 20, { steps: 5 });
+  await page.mouse.move(box.x + 30, box.y + 40, { steps: 5 });
+  await page.mouse.up();
+  const dragged = (await anchors()).point;
+  expect(dragged[0]).toBeGreaterThan(before[0]);
+  expect(dragged[1]).toBeLessThan(before[1]);
+
+  // A keyed axis writes its key and leaves the base position alone.
+  await position.locator('..').getByRole('combobox', { name: /X/ }).selectOption('keys');
+  await position.getByRole('textbox', { name: 'Position X' }).fill('25');
+  await position.getByRole('textbox', { name: 'Position X' }).press('Enter');
+  const keyed = await anchors();
+  expect(keyed.point).toEqual(dragged);
+  expect(keyed.keys.some(value => Math.abs(value - 0.25) < 1e-6)).toBe(true);
+});
+
+test('editing an effect keeps the running animation loop', async ({ page, browserErrors: _browserErrors }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await waitForE2EBridge(page);
+  const result = await page.evaluate(async () => {
+    const load = (path: string) => import(/* @vite-ignore */ path);
+    const [{ applicationCommands }, { getAnimationPlaybackRevision }, { renderBridge }] = await Promise.all([
+      load('/src/application/commands.ts'), load('/src/lib/animation.ts'), load('/src/lib/renderBridge.ts'),
+    ]);
+    const settle = () => new Promise(resolve => setTimeout(resolve, 500));
+    applicationCommands.setAnimation({ enabled: true });
+    await settle();
+    if (!renderBridge.isPaused()) renderBridge.togglePause();
+    renderBridge.seekTo(0.5);
+    await settle();
+    const canvas = document.querySelector<HTMLCanvasElement>('#kgg-preview-canvas')!;
+    const revision = getAnimationPlaybackRevision();
+    const image = canvas.toDataURL();
+    applicationCommands.setGradient({ rampRepeat: 5 });
+    applicationCommands.setConeView({ depth: 12 });
+    await settle();
+    const edited = { revision: getAnimationPlaybackRevision() - revision, time: renderBridge.getCurrentNormalizedTime(), redrawn: canvas.toDataURL() !== image };
+    applicationCommands.setAnimation({ duration: 7 });
+    await settle();
+    return { edited, timeAfterDuration: renderBridge.getCurrentNormalizedTime(), recreated: getAnimationPlaybackRevision() > revision };
+  });
+  expect(result.edited.revision).toBe(0);
+  expect(result.edited.redrawn).toBe(true);
+  expect(result.edited.time).toBeCloseTo(0.5, 1);
+  expect(result.recreated).toBe(true);
+  expect(result.timeAfterDuration).toBeCloseTo(0.5, 1);
+});
+
+test('Freeform points can be adjusted and added on the gradient ramp', async ({ page, browserErrors: _browserErrors }) => {
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await waitForE2EBridge(page);
+  await pauseAnimation(page);
+  await page.evaluate(async () => {
+    const { applicationCommands } = await import(/* @vite-ignore */ '/src/application/commands.ts' as string);
+    applicationCommands.setGradient({ gradientType: 'freeform', freeform: undefined });
+  });
+  const track = page.locator('#gradient-settings-panel').getByRole('group', { name: 'Freeform ramp positions' });
+  const markers = track.getByRole('slider');
+  await expect(markers).toHaveCount(4);
+  await track.scrollIntoViewIfNeeded();
+
+  // Marker 1 starts at 0%; dragging it right changes only its ramp reference.
+  const box = (await markers.nth(0).boundingBox())!;
+  const area = (await track.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(area.x + area.width / 4, box.y + box.height / 2, { steps: 5 });
+  await page.mouse.up();
+  await expect(markers.nth(0)).toHaveAttribute('data-selected', 'true');
+  const dragged = Number(await markers.nth(0).getAttribute('aria-valuenow'));
+  expect(dragged).toBeGreaterThan(18);
+  expect(dragged).toBeLessThan(28);
+  await expect(markers.nth(1)).toHaveAttribute('aria-valuenow', '33.3');
+  await markers.nth(0).press('ArrowRight');
+  await expect(markers.nth(0)).toHaveAttribute('aria-valuenow', String(Number((dragged + 0.1).toFixed(1))));
+
+  await track.click({ position: { x: area.width / 2, y: area.height - 4 } });
+  await expect(markers).toHaveCount(5);
+  await expect(markers.nth(4)).toHaveAttribute('data-selected', 'true');
+  await expect(markers.nth(4)).toHaveAttribute('aria-valuenow', /^(49|50)/);
+  const add = page.getByRole('button', { name: 'Add point' });
+  for (let count = 6; count <= 12; count += 1) {
+    await add.click();
+    await expect(markers).toHaveCount(count);
+  }
+  await expect(add).toBeDisabled();
+  await markers.nth(11).press('Delete');
+  await expect(markers).toHaveCount(11);
 });

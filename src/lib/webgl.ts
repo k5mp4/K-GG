@@ -52,7 +52,6 @@ import {
 import { isGlassTileOpticallyIdentity, normalizeGlassTileRenderParameters } from './glassTile';
 import { getActivePostprocessStackLayers } from './postprocessStack';
 import {
-  generatorNeedsMaterialFieldVariant,
   generatorNeedsNoiseVariant,
   getNoiseProgramVariants,
   getRequiredSceneProgramKeys,
@@ -63,9 +62,9 @@ import {
 } from './sceneRenderPlan';
 import { buildDiffuseBezierLut, normalizeDiffuseBezier } from './diffuseCurve';
 import { packPoints, sampleFreePoints } from './freeform';
-import { buildMeshCoordinateField, buildMeshGradientField, meshCoordinateFieldSignature, MESH_FIELD_SIZE, MESH_FIELD_SUBDIVISIONS } from './meshGradientField';
+import { buildMeshGradientField, MESH_FIELD_SIZE, MESH_FIELD_SUBDIVISIONS } from './meshGradientField';
 import { DEFAULT_MATERIAL_FIELD, normalizeMaterialFieldConfig, type MaterialFieldConfig } from '../types/materialField';
-import { getMaterialFieldUniforms, isMaterialFieldInputActive, MATERIAL_FIELD_INPUT_SOURCE_INDEX, type MaterialFieldUniforms } from './materialField';
+import { getMaterialFieldUniforms } from './materialField';
 import { DEFAULT_ICE, isIceOpticallyIdentity, normalizeIceConfig, type IceConfig } from '../types/ice';
 import { getIceUniformValues } from './ice';
 import { noiseAngleDegreesForShader, noiseAngleRadiansForShader } from './noiseAngle';
@@ -285,11 +284,6 @@ export type WebGLContext = {
   gradientRampTexture: WebGLTexture; // TEXTURE1: グラデーションランプ
   meshGradientTexture: WebGLTexture; // TEXTURE2: 前方向テッセレーション済みMeshフィールド
   meshGradientTextureSignature: string;
-  /** TEXTURE10: R32F logical-v lookup for field-driven Mesh ramps; full size on first use. */
-  meshCoordinateTexture: WebGLTexture;
-  meshCoordinateTextureSignature: string;
-  /** Number of lookup uploads, observable so color/Seed/time edits can be shown not to rebuild it. */
-  meshCoordinateUploadCount: number;
   diffuseCurveTexture: WebGLTexture; // TEXTURE8: Diffuse輝度カーブLUT
   diffuseCurveSignature: string;
   diffuseAsciiTexture: WebGLTexture; // TEXTURE9: Diffuse ASCIIグリフアトラス
@@ -698,14 +692,6 @@ export async function initWebGL(canvas: HTMLCanvasElement): Promise<WebGLContext
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  // Placeholder until a field-driven Mesh ramp needs the full lookup.
-  const meshCoordinateTexture = createOwnedTexture();
-  gl.bindTexture(gl.TEXTURE_2D, meshCoordinateTexture);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, 1, 1, 0, gl.RED, gl.FLOAT, new Float32Array([0]));
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   const diffuseCurveTexture = createOwnedTexture();
   gl.bindTexture(gl.TEXTURE_2D, diffuseCurveTexture);
   const identityCurve = new Uint8Array(256 * 4);
@@ -819,7 +805,7 @@ export async function initWebGL(canvas: HTMLCanvasElement): Promise<WebGLContext
   ownedFlowGradient = flowGradient;
   const transitionTextureFrom = ownTexture(createTexture(gl));
   const transitionTextureTo = ownTexture(createTexture(gl));
-  const ctx: WebGLContext = { gl, performanceProfiler, gpuDiagnostics, renderOptimization, program, uniforms, geometryBuffer, transitionGeometryBuffer, generatorProgram: program, generatorUniforms: uniforms, bootstrapProgram: program, bootstrapUniforms: uniforms, activeNoiseVariants: createInitialNoiseVariants(), noiseVariantPrograms: new Map([[noiseVariantId('generator', GENERATOR_WITHOUT_NOISE_VARIANT), { program, uniforms }]]), noiseVariantStates: new Map(), gradientRampTexture, meshGradientTexture, meshGradientTextureSignature: '', meshCoordinateTexture, meshCoordinateTextureSignature: '', meshCoordinateUploadCount: 0, diffuseCurveTexture, diffuseCurveSignature: '', diffuseAsciiTexture, diffuseAsciiSignature: '', diffuseAsciiCount: 1, diffuseAsciiRows: ASCII_ATLAS_MAX_ROWS, diffuseHistogramAt: 0, manualDistortMap, distortLayerMap, sourceImageTexture, sourceImageCanvas: null, imageGradientTexture, imageGradientSource: null, imageMaskTexture, imageMaskSource: null, normalMapProgram: null, normalMapUniforms: {}, datamoshProgram: null, datamoshUniforms: {}, threeDPrograms: {}, textureProgram: null, textureUniforms: {}, iceProgram: null, iceUniforms: {}, textureImageTexture, textureImageSource: null, distortChromaProgram: null, distortChromaUniforms: {}, distortChromaImageTexture, distortChromaImageSource: null, shapesProgram: null, shapesUniforms: {}, shapesMaskTexture, shapesMaskKey: null, shapesFrameTexture, shapesFrameSize: [1, 1], fieldModelTexture, fieldModelVersion: 0, videoMotionFieldTexture, datamoshHistoryFbos: [datamoshHistoryFboA, datamoshHistoryFboB], datamoshHistoryTextures: [datamoshHistoryTextureA, datamoshHistoryTextureB], datamoshInputFbos: [datamoshInputFboA, datamoshInputFboB], datamoshInputTextures: [datamoshInputTextureA, datamoshInputTextureB], datamoshHistory: createDatamoshHistoryState(), gradFbo, gradTexture, blurProgram: null, blurUniforms: {}, stretchProgram: null, stretchUniforms: {}, seamlessProgram: null, seamlessUniforms: {}, postprocessProgram: null, postprocessUniforms: {}, stackCoreProgram: null, stackCoreUniforms: {}, noiseStackProgram: null, noiseStackUniforms: {}, noiseDiffuseStackProgram: null, noiseDiffuseStackUniforms: {}, glassProgram: null, glassUniforms: {}, glassFallbackActive: false, glassV2Program: null, glassV2Uniforms: {}, glassV2FallbackActive: false, glassTileProgram: null, glassTileUniforms: {}, glassTileFallbackActive: false, prismProgram: null, prismUniforms: {}, prismCompositeProgram: null, prismCompositeUniforms: {}, particleProgram: null, particleUniforms: {}, particleVao: null, particleQuadBuffer: null, particleInstanceBuffer: null, particleInstanceCount: 0, particleInstanceSeed: Number.NaN, flowGradient, normalFbo, normalTexture, hBlurFbo, hBlurTexture, postprocessFboA, postprocessTextureA, postprocessFboB, postprocessTextureB, prismScratchFbo, prismScratchTexture, prismBlurFbo, prismBlurTexture, prismGlowFbo, prismGlowTexture, shaderCompileExt, lazyProgramState: createLazyProgramState(), lazyProgramCompileQueue: createSerialAsyncQueue(), resourceLedger, hasPresentedFrame: false, disposed: false };
+  const ctx: WebGLContext = { gl, performanceProfiler, gpuDiagnostics, renderOptimization, program, uniforms, geometryBuffer, transitionGeometryBuffer, generatorProgram: program, generatorUniforms: uniforms, bootstrapProgram: program, bootstrapUniforms: uniforms, activeNoiseVariants: createInitialNoiseVariants(), noiseVariantPrograms: new Map([[noiseVariantId('generator', GENERATOR_WITHOUT_NOISE_VARIANT), { program, uniforms }]]), noiseVariantStates: new Map(), gradientRampTexture, meshGradientTexture, meshGradientTextureSignature: '', diffuseCurveTexture, diffuseCurveSignature: '', diffuseAsciiTexture, diffuseAsciiSignature: '', diffuseAsciiCount: 1, diffuseAsciiRows: ASCII_ATLAS_MAX_ROWS, diffuseHistogramAt: 0, manualDistortMap, distortLayerMap, sourceImageTexture, sourceImageCanvas: null, imageGradientTexture, imageGradientSource: null, imageMaskTexture, imageMaskSource: null, normalMapProgram: null, normalMapUniforms: {}, datamoshProgram: null, datamoshUniforms: {}, threeDPrograms: {}, textureProgram: null, textureUniforms: {}, iceProgram: null, iceUniforms: {}, textureImageTexture, textureImageSource: null, distortChromaProgram: null, distortChromaUniforms: {}, distortChromaImageTexture, distortChromaImageSource: null, shapesProgram: null, shapesUniforms: {}, shapesMaskTexture, shapesMaskKey: null, shapesFrameTexture, shapesFrameSize: [1, 1], fieldModelTexture, fieldModelVersion: 0, videoMotionFieldTexture, datamoshHistoryFbos: [datamoshHistoryFboA, datamoshHistoryFboB], datamoshHistoryTextures: [datamoshHistoryTextureA, datamoshHistoryTextureB], datamoshInputFbos: [datamoshInputFboA, datamoshInputFboB], datamoshInputTextures: [datamoshInputTextureA, datamoshInputTextureB], datamoshHistory: createDatamoshHistoryState(), gradFbo, gradTexture, blurProgram: null, blurUniforms: {}, stretchProgram: null, stretchUniforms: {}, seamlessProgram: null, seamlessUniforms: {}, postprocessProgram: null, postprocessUniforms: {}, stackCoreProgram: null, stackCoreUniforms: {}, noiseStackProgram: null, noiseStackUniforms: {}, noiseDiffuseStackProgram: null, noiseDiffuseStackUniforms: {}, glassProgram: null, glassUniforms: {}, glassFallbackActive: false, glassV2Program: null, glassV2Uniforms: {}, glassV2FallbackActive: false, glassTileProgram: null, glassTileUniforms: {}, glassTileFallbackActive: false, prismProgram: null, prismUniforms: {}, prismCompositeProgram: null, prismCompositeUniforms: {}, particleProgram: null, particleUniforms: {}, particleVao: null, particleQuadBuffer: null, particleInstanceBuffer: null, particleInstanceCount: 0, particleInstanceSeed: Number.NaN, flowGradient, normalFbo, normalTexture, hBlurFbo, hBlurTexture, postprocessFboA, postprocessTextureA, postprocessFboB, postprocessTextureB, prismScratchFbo, prismScratchTexture, prismBlurFbo, prismBlurTexture, prismGlowFbo, prismGlowTexture, shaderCompileExt, lazyProgramState: createLazyProgramState(), lazyProgramCompileQueue: createSerialAsyncQueue(), resourceLedger, hasPresentedFrame: false, disposed: false };
   initializedContext = ctx;
   for (const key of NOISE_VARIANT_PROGRAM_KEYS) {
     ctx.lazyProgramState[key] = getNoiseVariantState(ctx, key, ctx.activeNoiseVariants[key]);
@@ -905,7 +891,6 @@ export function disposeWebGL(ctx: WebGLContext): void {
   const textures = [
     ctx.gradientRampTexture,
     ctx.meshGradientTexture,
-    ctx.meshCoordinateTexture,
     ctx.diffuseCurveTexture,
     ctx.diffuseAsciiTexture,
     ctx.manualDistortMap.texture,
@@ -1299,39 +1284,18 @@ const TEXTURE_UNIFORM_NAMES = [
   'u_diffraction', 'u_diffractionSpread',
 ] as const;
 
-const MATERIAL_FIELD_STRUCTURE_UNIFORM_NAMES = [
-  'u_mfSeedZ', 'u_mfSeedOffset', 'u_mfScale', 'u_mfThickness', 'u_mfThicknessVariation', 'u_mfCracks',
-  'u_mfWarp', 'u_mfMorph', 'u_mfAngle',
-] as const;
-
 const ICE_UNIFORM_NAMES = [
   'u_sourceTex', 'u_resolution', 'u_fullResolution', 'u_tileOffset', 'u_mix', 'u_refractionPx',
   'u_dispersionPx', 'u_roughnessPx', 'u_roughness', 'u_roughnessVariation', 'u_noiseScale', 'u_bump',
   'u_bumpCoverage', 'u_bevel', 'u_microBump', 'u_highlight', 'u_backlight', 'u_reflection', 'u_ior', 'u_absorption',
   'u_scattering', 'u_absorptionColor', 'u_scatterColor', 'u_lightAngle', 'u_surfaceAngle',
   'u_evolution', 'u_flow', 'u_flowDirection', 'u_growth',
-  ...MATERIAL_FIELD_STRUCTURE_UNIFORM_NAMES,
+  'u_mfSeedZ', 'u_mfSeedOffset', 'u_mfScale', 'u_mfThickness', 'u_mfThicknessVariation',
+  'u_mfWarp', 'u_mfMorph', 'u_mfAngle',
 ] as const;
 
 function getIceUniforms(gl: WebGL2RenderingContext, program: WebGLProgram): Record<string, WebGLUniformLocation | null> {
   return Object.fromEntries(ICE_UNIFORM_NAMES.map(name => [name, gl.getUniformLocation(program, name)]));
-}
-
-/** Shared structure constants used by both the field Generator and Ice. */
-function setMaterialFieldStructureUniforms(
-  gl: WebGL2RenderingContext,
-  uniforms: Record<string, WebGLUniformLocation | null>,
-  field: MaterialFieldUniforms,
-): void {
-  gl.uniform1f(uniforms.u_mfSeedZ, field.seedZ);
-  gl.uniform2f(uniforms.u_mfSeedOffset, field.seedOffset[0], field.seedOffset[1]);
-  gl.uniform1f(uniforms.u_mfScale, field.scale);
-  gl.uniform1f(uniforms.u_mfThickness, field.thickness);
-  gl.uniform1f(uniforms.u_mfThicknessVariation, field.thicknessVariation);
-  gl.uniform1f(uniforms.u_mfCracks, field.cracks);
-  gl.uniform1f(uniforms.u_mfWarp, field.warp);
-  gl.uniform1f(uniforms.u_mfMorph, field.morph);
-  gl.uniform1f(uniforms.u_mfAngle, field.angle);
 }
 
 function getTextureUniforms(gl: WebGL2RenderingContext, program: WebGLProgram): Record<string, WebGLUniformLocation | null> {
@@ -2268,48 +2232,6 @@ function uploadMeshGradientTexture(ctx: WebGLContext, gradient: GradientConfig, 
   gl.bindTexture(gl.TEXTURE_2D, ctx.meshGradientTexture);
   gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, MESH_FIELD_SIZE, MESH_FIELD_SIZE, gl.RGBA, gl.UNSIGNED_BYTE, field);
   ctx.meshGradientTextureSignature = signature;
-}
-
-function uploadMeshCoordinateTexture(ctx: WebGLContext, gradient: GradientConfig): void {
-  const mesh = normalizeMeshGradientConfig(gradient.mesh);
-  const signature = meshCoordinateFieldSignature(mesh, MESH_FIELD_SIZE, MESH_FIELD_SUBDIVISIONS);
-  if (ctx.meshCoordinateTextureSignature === signature) return;
-  const field = buildMeshCoordinateField(mesh, {
-    width: MESH_FIELD_SIZE,
-    height: MESH_FIELD_SIZE,
-    subdivisions: MESH_FIELD_SUBDIVISIONS,
-  });
-  const { gl } = ctx;
-  gl.activeTexture(gl.TEXTURE10);
-  gl.bindTexture(gl.TEXTURE_2D, ctx.meshCoordinateTexture);
-  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, MESH_FIELD_SIZE, MESH_FIELD_SIZE, 0, gl.RED, gl.FLOAT, field);
-  ctx.meshCoordinateTextureSignature = signature;
-  ctx.meshCoordinateUploadCount += 1;
-}
-
-/** Uploads the per-frame field constants; exported for the lookup cache test. */
-export function applyMaterialFieldUniforms(
-  ctx: WebGLContext,
-  uniforms: Record<string, WebGLUniformLocation | null>,
-  gradient: GradientConfig,
-  materialField: MaterialFieldConfig,
-  materialPhase: number,
-  active: boolean,
-): void {
-  const { gl } = ctx;
-  const input = gradient.fieldInput;
-  setUniform1i(gl, uniforms.u_mfInputSource, active && input ? MATERIAL_FIELD_INPUT_SOURCE_INDEX[input.source] : 0);
-  gl.uniform1f(uniforms.u_mfInfluence, active && input ? input.influence : 0);
-  if (!active) return;
-  setMaterialFieldStructureUniforms(gl, uniforms, getMaterialFieldUniforms(materialField, materialPhase));
-  const meshRamp = (gradient.gradientType ?? 'linear') === 'mesh';
-  if (meshRamp) uploadMeshCoordinateTexture(ctx, gradient);
-  gl.activeTexture(gl.TEXTURE10);
-  gl.bindTexture(gl.TEXTURE_2D, ctx.meshCoordinateTexture);
-  setUniform1i(gl, uniforms.u_meshCoordinate, 10);
-  const lookupSize = meshRamp ? MESH_FIELD_SIZE : 1;
-  gl.uniform2f(uniforms.u_meshCoordinateSize, lookupSize, lookupSize);
 }
 
 function uploadDiffuseCurveTexture(ctx: WebGLContext, diffuse: Pick<DiffuseConfig, 'luminanceBezier' | 'grainBezier'>): void {
@@ -4195,8 +4117,6 @@ export function render(
   if (ctx.disposed || ctx.gl.isContextLost()) return;
   const isV2Pipeline = effectPipeline?.version === 'stack-v2';
   const imageGradientProtected = imageGradient.enabled && !!imageGradientSource;
-  // The field input is a V2 Base feature; Legacy pipelines keep their path.
-  const materialFieldActive = isV2Pipeline && isMaterialFieldInputActive(gradient, imageGradientProtected);
   const flowRequested = effectPipeline?.flowGradientEnabled === true && flowGradient != null;
   if (!flowRequested && ctx.flowGradient.hasTrail) resetFlowGradientResources(ctx.gl, ctx.flowGradient);
   const normalizedFlowGradient = flowRequested ? normalizeFlowGradientConfig(flowGradient) : null;
@@ -4328,12 +4248,6 @@ export function render(
       renderPlan: plan,
       noiseEnabled: noiseDistortion.enabled,
       manualDistortEnabled: manualDistort.enabled,
-    }),
-    generatorNeedsMaterialFieldVariant({
-      isV2Pipeline,
-      imageGradientProtected,
-      renderPlan: plan,
-      materialFieldInputActive: materialFieldActive,
     }),
   );
   let renderPlan = isV2Pipeline && effectPipeline
@@ -4529,7 +4443,6 @@ export function render(
   gl.bindTexture(gl.TEXTURE_2D, meshGradientTexture);
   setUniform1i(gl, uniforms.u_meshGradient, 2);
   gl.uniform1f(uniforms.u_rampRepeat, Math.max(1, Math.min(20, Math.round(gradient.rampRepeat ?? 1))));
-  applyMaterialFieldUniforms(ctx, uniforms, gradient, materialField, materialPhase, materialFieldActive);
   gl.activeTexture(gl.TEXTURE4);
   gl.bindTexture(gl.TEXTURE_2D, sourceImageTexture);
   if (sourceImageCanvas && ctx.sourceImageCanvas !== sourceImageCanvas) {
@@ -4697,9 +4610,7 @@ export function render(
       && !protectedCone
       && !protectedTexture
       && !datamoshActive;
-    // The field Generator variant must be compiled before the field-driven
-    // Base is presented; until then the bootstrap Base keeps the frame live.
-    const generatorReady = !(analyticPrefixEnabled || materialFieldActive) || requestLazyProgram(ctx, 'generator');
+    const generatorReady = !analyticPrefixEnabled || requestLazyProgram(ctx, 'generator');
     if ((renderPlan.framebufferAllocationMode === 'direct' || protectedDirect) && !flowActive && !datamoshActive && generatorReady) {
       if (imageGradientProtected) {
         setUniform1i(gl, uniforms.u_noiseEnabled, protectedLayerEnabled('noise') && noiseDistortion.enabled ? 1 : 0);

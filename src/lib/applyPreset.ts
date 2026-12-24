@@ -15,7 +15,7 @@ import { normalizeImageGradientConfig } from '../types/imageGradient';
 import { normalizeSeamlessConfig } from '../types/seamless';
 import { normalizeShapesConfig } from '../types/shapes';
 import { normalizeMaterialFieldConfig } from '../types/materialField';
-import { normalizeGradientFieldInput } from '../types/gradient';
+import { omitRetiredGradientFields } from '../types/gradient';
 import { normalizeTextureConfig } from '../types/texture';
 import { keepLoopTimingOnPresetLoad } from './animationConfig';
 import { mergeUserColorPalettes } from './colorPalettes';
@@ -61,7 +61,7 @@ export function preparePresetToDocument(preset: Preset): PreparedPreset {
     ...createDocumentActions(stage, STORE_DEFAULTS),
     setPresetName: (presetName: string) => stage({ presetName }),
   };
-  if (s.gradient) commands.setGradient({ ...s.gradient, fieldInput: normalizeGradientFieldInput(s.gradient.fieldInput) });
+  if (s.gradient) commands.setGradient(omitRetiredGradientFields(s.gradient));
   if (s.noiseDistortion) commands.setNoiseDistortion(normalizeNoiseDistortionConfig(s.noiseDistortion));
   const loadedDiffuse = {
     ...STORE_DEFAULTS.diffuse,

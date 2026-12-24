@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { EFFECT_STACK_LABELS } from '../features/effectStack/effectStackLabels';
 import { createEmptyManualDistortMap, createEmptyManualSmoothMask, STORE_DEFAULTS, useGradientStore } from '../store/gradientStore';
 import { applicationCommands } from '../application/commands';
@@ -394,7 +395,11 @@ export function PostprocessPanel({
   onDistortChromaImageClear = noop,
 }: PostprocessPanelProps = {}) {
   const { t } = useLanguage();
-  const { gradient, postprocess, effectPipeline } = useGradientStore();
+  const { gradient, postprocess, effectPipeline } = useGradientStore(useShallow(state => ({
+    gradient: state.gradient,
+    postprocess: state.postprocess,
+    effectPipeline: state.effectPipeline,
+  })));
   const { setPostprocess } = applicationCommands;
   const selectedCone = !sandboxMode && effectPipeline.selectedKind === 'cone';
   const selectedStretch = !sandboxMode

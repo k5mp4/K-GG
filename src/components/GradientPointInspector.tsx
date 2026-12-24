@@ -17,14 +17,14 @@ import {
   normalizeMeshGradientConfig,
   type GradientConfig,
 } from '../types/gradient';
-import { getTrackMode } from '../types/keyframe';
-import { SliderField } from './SliderField';
+import { applyPositionPatch, type PositionPatch } from '../lib/pointPositionInput';
+import { PointPositionInput } from './PointPositionInput';
 
 function changeCoordinate(point: [number, number], axis: Axis, value: number): [number, number] {
   return axis === 0 ? [value, point[1]] : [point[0], value];
 }
 
-function updateAnchor(g: GradientConfig, index: number, axis: Axis, value: number) {
+function updateAnchor(g: GradientConfig, index: number, patch: PositionPatch) {
   const anchors = [...(g.anchors ?? GRADIENT_ANCHOR_DEFAULTS[g.gradientType])] as NonNullable<
     GradientConfig['anchors']
   >;
@@ -34,11 +34,13 @@ function updateAnchor(g: GradientConfig, index: number, axis: Axis, value: numbe
           GradientConfig['bezierControls']
         >)
       : undefined;
+  const previous = anchors[index];
+  const next = applyPositionPatch(previous, patch);
   if (controls) {
-    const delta = value - anchors[index][axis];
-    controls[index] = changeCoordinate(controls[index], axis, controls[index][axis] + delta);
+    const [x, y] = controls[index];
+    controls[index] = [x + next[0] - previous[0], y + next[1] - previous[1]];
   }
-  anchors[index] = changeCoordinate(anchors[index], axis, value);
+  anchors[index] = next;
   applicationCommands.setGradient(controls ? { anchors, bezierControls: controls } : { anchors });
 }
 
@@ -79,39 +81,30 @@ export function GradientPointInspector() {
   function fields(i: number, control: boolean) {
     const prefix = control ? 'bezierControl' : mesh ? 'mesh.point' : 'gradientAnchor';
     const position = control && controls ? controls[i] : mesh ? mesh.points[i] : anchors[i];
-    return ([0, 1] as const).map((axis) => {
-      const name = axis === 0 ? 'x' : 'y';
-      const trackId = [prefix, i, name].join('.');
-      return (
-        <SliderField
-          key={trackId}
-          compact
-          label={name.toUpperCase()}
-          trackId={trackId}
-          value={position[axis]}
-          min={mesh ? MESH_COORDINATE_MIN : -2}
-          max={mesh ? MESH_COORDINATE_MAX : 3}
-          step={0.001}
-          format={(v) => (v * 100).toFixed(1) + '%'}
-          onChange={(value) => {
-            const state = useGradientStore.getState();
-            if (getTrackMode(state.keyframeTracks[trackId]) === 'keys') return;
-            const g = state.gradient;
-            if (mesh) {
-              const current = normalizeMeshGradientConfig(g.mesh).points[i];
-              applicationCommands.setMeshGridPoint(i, changeCoordinate(current, axis, value));
-            } else if (control) {
-              const current =
-                g.bezierControls ??
-                defaultBezierControlsForAnchors(g.anchors ?? GRADIENT_ANCHOR_DEFAULTS.bezier);
-              applicationCommands.setBezierControl(i as 0 | 1, changeCoordinate(current[i], axis, value));
-            } else {
-              updateAnchor(g, i, axis, value);
-            }
-          }}
-        />
-      );
-    });
+    return (
+      <PointPositionInput
+        key={prefix + i}
+        label={control ? (ja ? '制御点の位置' : 'Control position') : ja ? '位置' : 'Position'}
+        value={position}
+        min={mesh ? MESH_COORDINATE_MIN : -2}
+        max={mesh ? MESH_COORDINATE_MAX : 3}
+        trackIds={[prefix + '.' + i + '.x', prefix + '.' + i + '.y']}
+        onChange={(patch) => {
+          const g = useGradientStore.getState().gradient;
+          if (mesh) {
+            const current = normalizeMeshGradientConfig(g.mesh).points[i];
+            applicationCommands.setMeshGridPoint(i, applyPositionPatch(current, patch));
+          } else if (control) {
+            const current =
+              g.bezierControls ??
+              defaultBezierControlsForAnchors(g.anchors ?? GRADIENT_ANCHOR_DEFAULTS.bezier);
+            applicationCommands.setBezierControl(i as 0 | 1, applyPositionPatch(current[i], patch));
+          } else {
+            updateAnchor(g, i, patch);
+          }
+        }}
+      />
+    );
   }
 
   return (
@@ -297,12 +290,7 @@ export function GradientPointInspector() {
         ) : (
           <>
             {fields(index, false)}
-            {controls && (
-              <>
-                <div className="text-tab-inactive">{ja ? '制御点' : 'Control point'}</div>
-                {fields(index, true)}
-              </>
-            )}
+            {controls && fields(index, true)}
           </>
         )}
       </div>

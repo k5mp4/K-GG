@@ -143,7 +143,7 @@ describe('Effect Stack accessibility', () => {
     expect(html).toContain('role="list" aria-label="Effect Stack layers, applied from top to bottom"');
     expect(html.match(/class="effect-stack-row__select" tabindex="0"/g)?.length).toBe(1);
     expect(html).toMatch(/class="effect-stack-row__select" tabindex="0" aria-current="true"/);
-    expect(html).toContain('Applied from top to bottom');
+    expect(html).not.toContain('Applied from top to bottom');
   });
 });
 

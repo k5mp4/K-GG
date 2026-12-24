@@ -2,7 +2,6 @@ import { DEFAULT_CLOTH_GRADIENT } from '../types/clothGradient';
 import { DEFAULT_CONE_VIEW } from '../types/coneView';
 import { DEFAULT_SEAMLESS } from '../types/seamless';
 import { DEFAULT_MATERIAL_FIELD } from '../types/materialField';
-import { DEFAULT_GRADIENT_FIELD_INPUT } from '../types/gradient';
 import { DEFAULT_TEXTURE } from '../types/texture';
 import { DEFAULT_DISTORT_CHROMA } from '../types/distortChroma';
 import { DEFAULT_ICE } from '../types/ice';
@@ -86,7 +85,6 @@ export const createEmptyManualSmoothMask = (resolution = MANUAL_DISTORT_MAP_RESO
 
 export const STORE_DEFAULTS = {
   gradient: {
-    fieldInput: { ...DEFAULT_GRADIENT_FIELD_INPUT },
     angle: getParameterDefault('gradient.angle'),
     stops: [...gradientRampPresets.Kagaribi_15_BG],
     opacityStops: [

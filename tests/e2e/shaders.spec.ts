@@ -24,7 +24,6 @@ test('every WebGL program compiles and links in a real WebGL2 context', async ({
       getInitialProgramSource,
       NOISE_TYPE_MAP,
       NOISE_VARIANT_PROGRAM_KEYS,
-      GENERATOR_MATERIAL_FIELD_VARIANT,
     } = await import(sourcesPath);
     type Source = { vertex: string; fragment: string };
     const programs: Array<[string, Source]> = [
@@ -45,8 +44,6 @@ test('every WebGL program compiles and links in a real WebGL2 context', async ({
           [`${key}:${noiseVariant}`, getProgramSource(key, { noiseVariant })] as [string, Source]
         ))
       )),
-      // The Gradient reading the shared Material Field uses its own Generator variant.
-      ['generator:materialField', getProgramSource('generator', { noiseVariant: GENERATOR_MATERIAL_FIELD_VARIANT })],
     ];
 
     const gl = document.createElement('canvas').getContext('webgl2');
@@ -86,6 +83,6 @@ test('every WebGL program compiles and links in a real WebGL2 context', async ({
   const failures = results.filter(result => !result.ok);
   expect(failures, JSON.stringify(failures, null, 2)).toEqual([]);
   // 33 base programs (3D has one per shape), 13 Noise types for each of the 3
-  // Noise-dependent programs, and the Material Field Generator variant.
-  expect(results).toHaveLength(34 + 13 * 3 + 1);
+  // Noise-dependent programs.
+  expect(results).toHaveLength(34 + 13 * 3);
 });

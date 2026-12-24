@@ -2,6 +2,7 @@ import { stabilizeMesh } from '../lib/meshGradientField';
 import { GradientMarquee } from './GradientMarquee';
 import { handleTheme, pointStyle } from './gradientHandles';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { getKeyframeEditTime, interpolateKeyframesWithLoop } from '../lib/loopKeyframes';
 import { getTrackMode } from '../types/keyframe';
 import { cloneEdgeHandles, legacyProjection, MESH_GRID_MAX, MESH_GRID_MIN, normalizeMeshGradientConfig, type ColorStop, type GradientConfig, type MeshGradientConfig, type Vec2Tuple } from '../types/gradient';
@@ -142,7 +143,14 @@ export function MeshGradientEditor({ width, height, visible = true }: Props) {
     currentTime,
     selectedGradientAnchors,
     selectedStops,
-  } = useGradientStore();
+  } = useGradientStore(useShallow(state => ({
+    gradient: state.gradient,
+    keyframeTracks: state.keyframeTracks,
+    animation: state.animation,
+    currentTime: state.currentTime,
+    selectedGradientAnchors: state.selectedGradientAnchors,
+    selectedStops: state.selectedStops,
+  })));
   const {
     setGradient,
     setMeshGridPoint,

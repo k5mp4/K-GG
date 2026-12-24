@@ -27,7 +27,7 @@ import { normalizeSeamlessConfig } from '../types/seamless';
 import type { MaterialFieldConfig } from '../types/materialField';
 import type { TextureConfig } from '../types/texture';
 import { normalizeMaterialFieldConfig } from '../types/materialField';
-import { normalizeGradientFieldInput } from '../types/gradient';
+import { omitRetiredGradientFields } from '../types/gradient';
 import { normalizeTextureConfig } from '../types/texture';
 import type { DistortChromaConfig } from '../types/distortChroma';
 import { normalizeDistortChromaConfig } from '../types/distortChroma';
@@ -257,7 +257,7 @@ export function makePreset(
     ...(metadata.thumbnail ? { thumbnail: metadata.thumbnail } : {}),
     state: compactPresetState({
       ...state,
-      gradient: gradient ? { ...gradient, fieldInput: normalizeGradientFieldInput(gradient.fieldInput) } : gradient,
+      gradient: gradient ? omitRetiredGradientFields(gradient) : gradient,
       diffuse,
       slitScan,
       keyframeTracks,

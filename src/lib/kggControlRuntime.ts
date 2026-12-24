@@ -284,9 +284,6 @@ function makeSnapshot(state: StoreState): ControlSnapshot {
 function getStoreValue(store: SerializableStore, definition: ParameterDefinition): ParameterValue | undefined {
   const target = store[definition.target];
   if (!isRecord(target)) return undefined;
-  if (definition.target === 'gradient' && definition.property.startsWith('fieldInput.')) {
-    return isRecord(target.fieldInput) ? target.fieldInput[definition.property.slice('fieldInput.'.length)] as ParameterValue : undefined;
-  }
   return target[definition.property] as ParameterValue;
 }
 
@@ -516,12 +513,9 @@ export class KggControlRuntime {
     const validated = validateParameterValue(definition, rawValue);
     if (!validated.ok) return error('invalid_parameter', validated.message);
 
-    const patch = (definition.target === 'gradient' && definition.property.startsWith('fieldInput.')
-      ? { fieldInput: { [definition.property.slice('fieldInput.'.length)]: validated.value } }
-      : { [definition.property]: validated.value }) as never;
+    const patch = { [definition.property]: validated.value } as never;
     const setter = {
       gradient: applicationCommands.setGradient,
-      materialField: applicationCommands.setMaterialField,
       ice: applicationCommands.setIce,
       noiseDistortion: applicationCommands.setNoiseDistortion,
       diffuse: applicationCommands.setDiffuse,
@@ -588,7 +582,6 @@ export class KggControlRuntime {
     if (!validatedPatch.ok) return validatedPatch;
     const setters: Partial<Record<Exclude<ControlGroup, 'ui' | 'keyframeTracks'>, (value: never) => void>> = {
       gradient: applicationCommands.setGradient,
-      materialField: applicationCommands.setMaterialField,
       ice: applicationCommands.setIce,
       noiseDistortion: applicationCommands.setNoiseDistortion,
       diffuse: applicationCommands.setDiffuse,

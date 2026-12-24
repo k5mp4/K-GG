@@ -5,7 +5,7 @@ import { SliderField } from './SliderField';
 
 export function SeamlessPanel() {
   const { t } = useLanguage();
-  const { seamless } = useGradientStore();
+  const seamless = useGradientStore(state => state.seamless);
   const { setSeamless } = applicationCommands;
 
   return (

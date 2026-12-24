@@ -10,6 +10,8 @@ supersedes: []
 
 # ADR-20261019-ice-material-field: 共有Material Fieldを一つの保存値として持ち、解析評価してGradientとIceから参照する
 
+> 決定1のうちGradientとの共有、決定4〜6（場付きGenerator variant、Mesh lookup、適用除外）は[ADR-20261223](./20261223-retire-structure-input.md)で廃止した。Iceに関する決定は引き続き有効。
+
 ## コンテキスト
 
 画面全体の氷（厚み、亀裂、白濁、反射）を作り、その構造をグラデーションの配色にも使いたい。既存のGlassは屈折とFresnel風ハイライトを持つが、厚みに依存する吸収や内部の白濁を持たず、その模様を配色へ渡す経路もない。模様をIce shaderの中に閉じると、厚みや亀裂を配色へ使うたびに別実装が必要になる。

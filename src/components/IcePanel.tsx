@@ -6,7 +6,6 @@ import { useLanguage } from '../i18n/LanguageProvider';
 import type { MessageKey } from '../i18n/messages';
 import { useGradientStore } from '../store/gradientStore';
 import { ICE_COLOR_KEYS, ICE_LIMIT_KEYS, normalizeIceConfig, type IceConfig } from '../types/ice';
-import { MaterialFieldStructureEditor } from './MaterialFieldControls';
 import { SliderField } from './SliderField';
 
 const COLOR_INPUT_CLASS = 'tq-color-input w-[132px] min-w-0 flex-none border border-panel-border bg-k-bg/50';
@@ -65,8 +64,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 /**
  * Ice settings grouped as Surface (the noise-driven bump and roughness maps),
- * Optics, inner Structure (the shared Material Field), and Motion. ON/OFF
- * lives in the Effect Stack like the other layers.
+ * Optics, and Motion. ON/OFF lives in the Effect Stack like the other layers.
  */
 export function IcePanel() {
   const { t } = useLanguage();
@@ -120,9 +118,6 @@ export function IcePanel() {
             </div>
           </div>
         ))}
-      </Section>
-      <Section title={t('ice.structure')}>
-        <MaterialFieldStructureEditor showCracks={false} />
       </Section>
       <Section title={t('ice.motion')}>
         <p className="text-[10px] text-tab-inactive">{t('ice.motionHint')}</p>
