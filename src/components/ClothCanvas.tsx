@@ -81,7 +81,7 @@ export function ClothCanvas({
         };
         outputCanvas.addEventListener('webglcontextlost', handleContextLost, false);
         if (exportFrameRendererRef) {
-          exportFrameRendererRef.current = ({ session, time, normalizedTime }) => {
+          exportFrameRendererRef.current = async ({ session, time, normalizedTime, aeTiming }) => {
             const currentSourceCanvas = sourceCanvasRef.current;
             if (!currentSourceCanvas || !renderer) {
               throw new Error('3D cloth export renderer is not ready');
@@ -92,6 +92,8 @@ export function ClothCanvas({
             // used by the preview before the output canvas is captured.
             const sequence = renderBridge.renderExportFrame(session, time, normalizedTime);
             renderBridge.finishExportFrame(session, sequence);
+            await renderBridge.applyExportAeEffects(session, sequence, aeTiming);
+            if (disposed) throw new Error('3D cloth export renderer is not ready');
             renderer.renderMappedTexture(
               currentSourceCanvas,
               clothGradientRef.current,

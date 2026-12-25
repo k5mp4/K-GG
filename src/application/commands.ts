@@ -37,6 +37,7 @@ export type ApplicationCommands = Pick<GradientStore,
   | 'setDistortChroma'
   | 'setIce'
   | 'setShapes'
+  | 'setAeEffects'
   | 'setFlowGradient'
   | 'setDatamosh'
   | 'setManualDistort'
@@ -89,6 +90,7 @@ const APPLICATION_COMMAND_KEYS = [
   'setDistortChroma',
   'setIce',
   'setShapes',
+  'setAeEffects',
   'setFlowGradient',
   'setDatamosh',
   'setManualDistort',
@@ -152,6 +154,7 @@ export function createApplicationCommands(
     setDistortChroma: value => getState().setDistortChroma(value),
     setIce: value => getState().setIce(value),
     setShapes: value => getState().setShapes(value),
+    setAeEffects: value => getState().setAeEffects(value),
     setFlowGradient: value => getState().setFlowGradient(value),
     setDatamosh: value => getState().setDatamosh(value),
     setManualDistort: value => getState().setManualDistort(value),

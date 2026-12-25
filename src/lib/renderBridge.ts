@@ -5,6 +5,7 @@
  */
 
 import type { TileRenderOptions } from '../types/rendering';
+import type { AeFrameTiming } from './aeEffectsRuntime';
 import {
   beginExportDiagnostics,
   endExportDiagnostics,
@@ -27,6 +28,8 @@ export type ExportSessionToken = Readonly<{ id: number }>;
 export type PreparedExportRenderer = {
   renderAtTime: RenderAtTimeFn;
   finishGpu: VoidFn;
+  /** Runs the After Effects effects on the frame just drawn. */
+  applyAeEffects?: (timing: AeFrameTiming) => Promise<void>;
   restorePreview: VoidFn;
   tilePadding: number;
   /** Padding tiled output must honour exactly, and why tiling is impossible (Ice). */
@@ -187,6 +190,11 @@ export const renderBridge = {
     if (sequence !== active.lastRenderSequence) {
       throw new Error(`Export render sequence changed during GPU completion: expected ${sequence}, got ${active.lastRenderSequence}`);
     }
+  },
+  /** After `finishExportFrame`: runs the After Effects effects on that frame. */
+  async applyExportAeEffects(token: ExportSessionToken, sequence: number, timing: AeFrameTiming): Promise<void> {
+    await assertActiveExportSession(token).renderer.applyAeEffects?.(timing);
+    this.assertExportFrameCurrent(token, sequence);
   },
   assertExportFrameCurrent(token: ExportSessionToken, sequence: number): void {
     const active = assertActiveExportSession(token);

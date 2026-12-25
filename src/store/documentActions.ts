@@ -21,6 +21,7 @@ import { normalizeTextureConfig } from '../types/texture';
 import { normalizeDistortChromaConfig } from '../types/distortChroma';
 import { normalizeIceConfig } from '../types/ice';
 import { normalizeShapesConfig } from '../types/shapes';
+import { normalizeAeEffectsConfig } from '../types/aeEffects';
 import { normalizeImageGradientConfig } from '../types/imageGradient';
 import {
   MAX_COLOR_REGIONS,
@@ -483,6 +484,7 @@ export function createDocumentActions(set: DocumentStoreSet, defaults: DocumentD
   setConeView: (v) => set((s) => ({ coneView: normalizeConeViewConfig({ ...s.coneView, ...v }) })),
   setSeamless: (v) => set((s) => ({ seamless: normalizeSeamlessConfig({ ...s.seamless, ...v }) })),
   setShapes: (v) => set((s) => ({ shapes: normalizeShapesConfig({ ...s.shapes, ...v }) })),
+  setAeEffects: (v) => set((s) => ({ aeEffects: normalizeAeEffectsConfig({ ...s.aeEffects, ...v }) })),
   setMaterialField: (v) => set((s) => ({ materialField: normalizeMaterialFieldConfig({ ...s.materialField, ...v }) })),
   setTexture: (v) => set((s) => {
     const texture = normalizeTextureConfig({ ...s.texture, ...v });

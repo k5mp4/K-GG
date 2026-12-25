@@ -15,6 +15,7 @@ import { normalizeImageGradientConfig } from '../types/imageGradient';
 import { normalizeColorRegionsConfig } from '../types/colorRegions';
 import { normalizeSeamlessConfig } from '../types/seamless';
 import { normalizeShapesConfig } from '../types/shapes';
+import { normalizeAeEffectsConfig } from '../types/aeEffects';
 import { normalizeMaterialFieldConfig } from '../types/materialField';
 import { omitRetiredGradientFields } from '../types/gradient';
 import { normalizeTextureConfig } from '../types/texture';
@@ -102,6 +103,7 @@ export function preparePresetToDocument(preset: Preset): PreparedPreset {
   commands.setDistortChroma(normalizeDistortChromaConfig(s.distortChroma));
   commands.setIce(normalizeIceConfig(s.ice));
   commands.setShapes(normalizeShapesConfig(s.shapes));
+  commands.setAeEffects(normalizeAeEffectsConfig(s.aeEffects));
   commands.setFlowGradient(normalizeFlowGradientConfig(s.flowGradient));
   commands.setDatamosh(resolvePersistedDatamosh(s));
   // Presets predating Effect Pipeline use the current default Stack v2.

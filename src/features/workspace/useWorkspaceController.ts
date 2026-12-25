@@ -45,7 +45,7 @@ type StoreSnapshot = ReturnType<typeof useGradientStore.getState>;
 
 /** ON/OFF sub-labels of the TOP bar modes; Export and Preset have none. */
 const isSandboxEnabled = (state: StoreSnapshot) => (
-  state.normalMap.enabled || state.effectPipeline.prismEnabled || state.effectPipeline.particlesEnabled || state.seamless.enabled || state.shapes.enabled
+  state.normalMap.enabled || state.effectPipeline.prismEnabled || state.effectPipeline.particlesEnabled || state.seamless.enabled || state.shapes.enabled || state.aeEffects.enabled
 );
 
 function formatGpuBytes(bytes: number | null | undefined): string | null {

@@ -56,6 +56,12 @@ def rust_supplement(package, directory):
         header = (directory / 'lib.rs').read_text(encoding='utf-8').split('\n\n', 1)[0]
         result = [{'file': 'lib.rs (source notice)', 'text': header, 'url': base + 'selectors/lib.rs'},
                   {'file': 'MPL-2.0', 'text': fetch(url).strip(), 'url': url}]
+    if package['name'] == 'after-effects-sys' and package['license'].startswith('Apache-2.0 OR '):
+        # Upstream names its licenses only in the README and ships no license text.
+        url = 'https://www.apache.org/licenses/LICENSE-2.0.txt'
+        readme = (directory / 'README.md').read_text(encoding='utf-8')
+        result = [{'file': 'README.md (license notice)', 'text': readme[readme.index('## License'):].strip(), 'url': base + 'after-effects-sys/README.md'},
+                  {'file': 'Apache-2.0', 'text': fetch(url).strip(), 'url': url}]
     for filename in ([] if result else ['LICENSE', 'LICENSE.txt', 'LICENSE.md', 'LICENSE_MIT', 'LICENSE_APACHE-2.0', 'LICENSE-MIT', 'LICENSE-APACHE', 'LICENSE-MIT.txt', 'LICENSE-APACHE.txt', 'COPYING', 'LICENSE-MPL-2.0']):
         try:
             text = fetch(base + filename).strip()

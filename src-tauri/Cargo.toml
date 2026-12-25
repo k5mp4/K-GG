@@ -29,3 +29,5 @@ tauri-plugin-opener = "2"
 # Versions match the ones Tauri's wry runtime already uses.
 webview2-com = "0.38"
 windows-core = "0.61"
+# Hosts After Effects effect plugins (.aex) in the plugin worker process.
+aexlo = "0.4.0"

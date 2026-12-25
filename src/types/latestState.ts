@@ -24,6 +24,7 @@ import type { IceConfig } from './ice';
 import type { FlowGradientConfig } from './flowGradient';
 import type { DatamoshConfig } from './datamosh';
 import type { ShapesConfig } from './shapes';
+import type { AeEffectsConfig } from './aeEffects';
 import type { ShapesMask } from '../lib/shapesLibrary';
 
 export type LatestState = {
@@ -45,6 +46,7 @@ export type LatestState = {
   flowGradient?: FlowGradientConfig;
   datamosh?: DatamoshConfig;
   shapes?: ShapesConfig;
+  aeEffects?: AeEffectsConfig;
   manualDistort: ManualDistortConfig;
   postprocess: PostprocessConfig;
   effectPipeline: EffectPipelineConfig;

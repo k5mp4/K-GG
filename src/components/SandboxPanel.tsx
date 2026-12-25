@@ -4,6 +4,8 @@ import { gradientRampPresets } from '../lib/gradientRampUtils';
 import { useGradientStore } from '../store/gradientStore';
 import { applicationCommands } from '../application/commands';
 import { useLanguage } from '../i18n/LanguageProvider';
+import { AeEffectsPanel } from './AeEffectsPanel';
+import { aeEffectsRuntime } from '../lib/aeEffectsRuntime';
 import { ClothGradientPanel } from './ClothGradientPanel';
 import { ControllerPanel } from './ControllerPanel';
 import { useOscReceiverStatus } from '../features/native/controllerReceiver';
@@ -20,7 +22,7 @@ import type { RenderViewMode } from '../types/renderView';
 
 type SandboxProgramKey = 'normalMap' | 'prism' | 'particles' | 'flowGradient' | 'flowSplat' | 'flowTrail' | 'flowComposite' | 'cloth' | 'seamless' | 'shapes';
 type SandboxProgramStatus = 'loading' | 'ready' | 'failed' | 'fallback';
-type SandboxModuleKey = 'cloth' | 'normal' | 'prism' | 'particles' | 'flowGradient' | 'fluidParticles' | 'seamless' | 'shapes' | 'controller';
+type SandboxModuleKey = 'cloth' | 'normal' | 'prism' | 'particles' | 'flowGradient' | 'fluidParticles' | 'seamless' | 'shapes' | 'aeEffects' | 'controller';
 
 type SandboxModuleProps = {
   id: SandboxModuleKey;
@@ -130,14 +132,16 @@ export function SandboxPanel({ onRenderViewModeChange }: SandboxPanelProps) {
     effectPipeline,
     seamless,
     shapes,
+    aeEffects,
   } = useGradientStore(useShallow(state => ({
     normalMap: state.normalMap,
     clothGradient: state.clothGradient,
     effectPipeline: state.effectPipeline,
     seamless: state.seamless,
     shapes: state.shapes,
+    aeEffects: state.aeEffects,
   })));
-  const { setNormalMap, setClothGradient, setGradient, setEffectPipeline, setSeamless, setShapes } = applicationCommands;
+  const { setNormalMap, setClothGradient, setGradient, setEffectPipeline, setSeamless, setShapes, setAeEffects } = applicationCommands;
   const controllerSettings = useSyncExternalStore(subscribeControllerSettings, getControllerSettings, getControllerSettings);
   const oscReceiver = useOscReceiverStatus();
   const [openModule, setOpenModule] = useState<SandboxModuleKey | null>('cloth');
@@ -166,6 +170,14 @@ export function SandboxPanel({ onRenderViewModeChange }: SandboxPanelProps) {
   const flowStatus = moduleStatus('flowGradient', Boolean(effectPipeline.flowGradientEnabled), programStatus, t);
   const seamlessStatus = moduleStatus('seamless', seamless.enabled, programStatus, t);
   const shapesStatus = moduleStatus('shapes', shapes.enabled, programStatus, t);
+
+  const aeReport = useSyncExternalStore(aeEffectsRuntime.subscribe, aeEffectsRuntime.getReport, aeEffectsRuntime.getReport);
+  const aeEffectsUnavailable = !aeEffectsRuntime.service.supported || aeReport.error !== null || aeReport.statuses.some(status => status.state !== 'ok');
+  const aeEffectsStatus: SandboxModuleProps['status'] = !aeEffects.enabled
+    ? { label: t('stack.status.off'), className: 'text-cream/40', quiet: true }
+    : aeEffectsUnavailable
+      ? { label: t('stack.status.unavailable'), className: 'text-red-300' }
+      : { label: t('stack.status.applied'), className: 'text-emerald-300', quiet: true };
 
   const controllerStatus: SandboxModuleProps['status'] = !oscReceiver.supported
     ? { label: t('stack.status.unavailable'), className: 'text-cream/40' }
@@ -291,6 +303,21 @@ export function SandboxPanel({ onRenderViewModeChange }: SandboxPanelProps) {
           badge={betaBadge}
         >
           <ShapesPanel />
+        </SandboxModule>
+        <SandboxModule
+          id="aeEffects"
+          label="AE Effects"
+          {...moduleOpenProps('aeEffects')}
+          description={t('sandbox.aeEffectsDescription')}
+          enabled={aeEffects.enabled}
+          status={aeEffectsStatus}
+          onToggleEnabled={(enabled) => {
+            setAeEffects({ enabled });
+            if (enabled) setOpenModule('aeEffects');
+          }}
+          badge={betaBadge}
+        >
+          <AeEffectsPanel />
         </SandboxModule>
         <SandboxModule
           id="controller"

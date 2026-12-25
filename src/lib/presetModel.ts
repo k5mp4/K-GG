@@ -36,6 +36,8 @@ import { normalizeDistortChromaConfig } from '../types/distortChroma';
 import { normalizeIceConfig, type IceConfig } from '../types/ice';
 import type { ShapesConfig } from '../types/shapes';
 import { normalizeShapesConfig } from '../types/shapes';
+import type { AeEffectsConfig } from '../types/aeEffects';
+import { normalizeAeEffectsConfig } from '../types/aeEffects';
 import type { FlowGradientConfig } from '../types/flowGradient';
 import { normalizeFlowGradientConfig } from '../types/flowGradient';
 import { isRemovedAnimationProperty } from './animationRegistry';
@@ -60,6 +62,7 @@ export type StoreSnapshot = {
   distortChroma?: DistortChromaConfig;
   ice?: IceConfig;
   shapes?: ShapesConfig;
+  aeEffects?: AeEffectsConfig;
   flowGradient?: FlowGradientConfig;
   datamosh?: DatamoshConfig;
   /**
@@ -277,6 +280,7 @@ export function makePreset(
       distortChroma: normalizeDistortChromaConfig(state.distortChroma),
       ice: normalizeIceConfig(state.ice),
       shapes: normalizeShapesConfig(state.shapes),
+      aeEffects: normalizeAeEffectsConfig(state.aeEffects),
       flowGradient: normalizeFlowGradientConfig(state.flowGradient),
       datamosh: resolvePersistedDatamosh(sourceState),
       effectPipeline: state.effectPipeline

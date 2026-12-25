@@ -1,3 +1,4 @@
+import { getActiveAeEffects } from '../types/aeEffects';
 import { editMeshPoints } from './gradientLayout';
 import { animateFreeform, hasFreeformMotion } from './freeform';
 import type { LatestState } from '../types/latestState';
@@ -331,6 +332,8 @@ export function hasActiveAnimation(state: LatestState): boolean {
     (state.diffuse.enabled && Boolean(state.diffuse.seedAnimEnabled)) ||
     isPostprocessTimeAnimationActive(state.postprocess, state.effectPipeline) ||
     (state.shapes?.enabled === true && (state.shapes.reveal !== 'none' || state.shapes.fillCycles !== 0)) ||
+    // A plugin may change over time without telling K-GG.
+    getActiveAeEffects(state.aeEffects).length > 0 ||
     isIceMotionActive(state)
   );
 }

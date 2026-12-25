@@ -41,6 +41,7 @@ export const selectDocumentState = (state: GradientStore): DocumentState => ({
   distortChroma: state.distortChroma,
   ice: state.ice,
   shapes: state.shapes,
+  aeEffects: state.aeEffects,
   flowGradient: state.flowGradient,
   datamosh: state.datamosh,
   manualDistort: state.manualDistort,

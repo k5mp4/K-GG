@@ -6,6 +6,7 @@ import { DEFAULT_TEXTURE } from '../types/texture';
 import { DEFAULT_DISTORT_CHROMA } from '../types/distortChroma';
 import { DEFAULT_ICE } from '../types/ice';
 import { DEFAULT_SHAPES } from '../types/shapes';
+import { DEFAULT_AE_EFFECTS } from '../types/aeEffects';
 import { DEFAULT_DIFFUSE_ASCII_CHARSET, DEFAULT_DIFFUSE_BACKGROUND_COLOR } from '../types/distortion';
 import type { DiffuseAdaptiveChannel, DiffuseApplyMode, DiffuseConfig, DiffuseHalftoneShape, ManualDistortConfig, NoiseDistortionConfig, PostprocessConfig } from '../types/distortion';
 import { IMAGE_GRADIENT_DEFAULTS } from '../types/imageGradient';
@@ -285,6 +286,7 @@ export const STORE_DEFAULTS = {
   distortChroma: { ...DEFAULT_DISTORT_CHROMA },
   ice: { ...DEFAULT_ICE },
   shapes: { ...DEFAULT_SHAPES },
+  aeEffects: { ...DEFAULT_AE_EFFECTS },
   flowGradient: { ...FLOW_GRADIENT_DEFAULTS },
   datamosh: { ...DATAMOSH_DEFAULTS },
   manualDistort: {

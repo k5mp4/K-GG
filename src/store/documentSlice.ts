@@ -21,6 +21,7 @@ import type { TextureConfig } from '../types/texture';
 import type { DistortChromaConfig } from '../types/distortChroma';
 import type { IceConfig } from '../types/ice';
 import type { ShapesConfig } from '../types/shapes';
+import type { AeEffectsConfig } from '../types/aeEffects';
 import type { DatamoshConfig } from '../types/datamosh';
 import type { WorkspaceSlice } from './workspaceSlice';
 
@@ -47,6 +48,7 @@ export type DocumentState = {
   distortChroma: DistortChromaConfig;
   ice: IceConfig;
   shapes: ShapesConfig;
+  aeEffects: AeEffectsConfig;
   flowGradient: FlowGradientConfig;
   datamosh: DatamoshConfig;
   manualDistort: ManualDistortConfig;
@@ -93,6 +95,7 @@ export type DocumentActions = {
   setDistortChroma: (value: Partial<DistortChromaConfig>) => void;
   setIce: (value: Partial<IceConfig>) => void;
   setShapes: (value: Partial<ShapesConfig>) => void;
+  setAeEffects: (value: Partial<AeEffectsConfig>) => void;
   setFlowGradient: (value: Partial<FlowGradientConfig>) => void;
   setDatamosh: (value: Partial<DatamoshConfig>) => void;
   setManualDistort: (value: Partial<ManualDistortConfig>) => void;
@@ -138,6 +141,7 @@ export function createDocumentState(defaults: DocumentDefaults): DocumentState {
     distortChroma: { ...defaults.distortChroma },
     ice: { ...defaults.ice },
     shapes: { ...defaults.shapes },
+    aeEffects: { ...defaults.aeEffects },
     flowGradient: { ...defaults.flowGradient },
     datamosh: { ...defaults.datamosh },
     manualDistort: {
