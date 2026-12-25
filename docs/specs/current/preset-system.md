@@ -6,7 +6,7 @@ status: current
 owners: [maintainer]
 created: 2026-07-27
 updated: 2026-12-25
-requirement_ids: [PRESET-001, PRESET-002, PRESET-003, PRESET-004, PRESET-005, PRESET-006, PRESET-007, PRESET-008, PRESET-009, PRESET-011, PRESET-012, PRESET-013, PRESET-014, PRESET-016, PRESET-017, PRESET-018, PRESET-019, PRESET-020, PRESET-021, PRESET-022, PRESET-023, PRESET-024, PRESET-025, PRESET-026, PRESET-027]
+requirement_ids: [PRESET-001, PRESET-002, PRESET-003, PRESET-004, PRESET-005, PRESET-006, PRESET-007, PRESET-008, PRESET-009, PRESET-011, PRESET-012, PRESET-013, PRESET-014, PRESET-016, PRESET-017, PRESET-018, PRESET-019, PRESET-020, PRESET-021, PRESET-022, PRESET-023, PRESET-024, PRESET-025, PRESET-026, PRESET-027, PRESET-028, PRESET-029, PRESET-030, PRESET-031, PRESET-032]
 related_adrs: [ADR-0007, ADR-0008, ADR-20260927-datamosh-feedback-layer, ADR-20260929-sandbox-texture-material-stage, ADR-20260930-sandbox-shapes-final-stage, ADR-20261019-ice-material-field, ADR-20261223-retire-structure-input, ADR-20261224-ae-plugin-worker]
 related_changes: [CHANGE-001, CHANGE-012, CHANGE-013, CHANGE-018, CHANGE-024, CHANGE-025, CHANGE-026, CHANGE-027, CHANGE-030, CHANGE-031, CHANGE-032, CHANGE-034, CHANGE-037, CHANGE-039, CHANGE-046, CHANGE-048, CHANGE-051]
 related_code: [src/types/colorRegions.ts, src/lib/applyPreset.ts, src/lib/presetModel.ts, src/lib/presetLibrary.ts, src/lib/presetLibraryActions.ts, src/lib/history.ts, src/lib/presets.ts, src/lib/presetPreview.ts, src/lib/presetThumbnail.ts, src/lib/presetLibraryCache.ts, src/lib/panelLayout.ts, src/lib/flowGradientRenderer.ts, src/types/flowGradient.ts, src/types/datamosh.ts, src/lib/effectPipeline.ts, src/lib/glass.ts, src/lib/postprocessStack.ts, src/store/gradientStore.ts, src/components/PresetPanel.tsx, src/components/PresetContextMenu.tsx, src/components/FlowGradientPanel.tsx, src/components/DatamoshPanel.tsx, src/components/PresetPreview.tsx, src/components/ClothCanvas.tsx, src/types/coneView.ts, src/adapters/types.ts, src/adapters/browser/presetRepository.ts, src/adapters/tauri/presetRepository.ts, src/lib/kggControlRuntime.ts, src-tauri/src/lib.rs, src/types/texture.ts, src/types/shapes.ts, src/types/aeEffects.ts]
@@ -151,6 +151,28 @@ rootの`ice`と、`effectPipeline.effectStack`内の`ice`レイヤー（有効�
 ### PRESET-027 Color Regions設定の保存互換
 
 `colorRegions`（有効状態、配置モード、選択中色域ID、各色域の種色・除外色・許容値・色差フェザー・境界スムース・連結指定・合成モード・不透明度・グラデーション設定）はPreset、履歴（undo／redo）、storeの永続化対象です。読み込んだ元画像やSVGデータ本体はPortableなPresetへ保存せず（PRESET-002）、読込後に画像がない場合とThumbnail生成時は通常のグラデーション描画へ安全にフォールバックします。保存時と読み込み時に`normalizeColorRegionsConfig`で色域数上限（16）、範囲、列挙値を正規化し、旧Presetにない場合は無効の既定値で読み込みます。
+
+### PRESET-028 流れの線とShapesの色の付け方の保存互換
+
+`noiseDistortion.type: 'flowLines'`の設定は`noiseDistortion.flowLines`へ保存し、保存時と読込時に`normalizeFlowLines`で範囲と既定値へそろえます。`shapes.colorMode`がない旧Presetは`ramp`で読み込み、描画は変わりません。GRAD-032に対応しない旧版のK-GGは`flowLines`を認識できません。線が追従する輪郭のうち読み込んだSVGは保存されず、未読込の間は星の輪郭を使います（SHAPES-002）。
+
+模様は一時期、グラデーション形式（`gradientType`）として保存していました。そのPresetは、読込時にグラデーションを`linear`、Noiseを同じ設定の模様へ置き換え、Noiseを有効にします。元の画のうち模様は維持しますが、同時に使っていた従来のNoiseは失われます。Color Regionsの色域に保存された模様の形式は、その色域の既定の形式で読み込みます。これはPRESET-028〜031のすべての種類に共通です。
+
+### PRESET-029 瑪瑙の縞と積層の保存互換
+
+`noiseDistortion.type: 'agate'`の設定は`noiseDistortion.agate`へ、`'strata'`の設定は`noiseDistortion.strata`へ保存し、保存時と読込時に範囲と既定値へそろえます。既存のPresetの描画は変わりません。GRAD-033、GRAD-034に対応しない旧版のK-GGはこれらの種類を認識できません。
+
+### PRESET-030 反応拡散の保存互換
+
+`noiseDistortion.type: 'reactionDiffusion'`の設定は`noiseDistortion.reactionDiffusion`へ保存し、保存時と読込時に範囲、列挙値、既定値をそろえます。計算結果は保存せず、読込後に同じ設定から計算し直します。既存のPresetの描画は変わりません。GRAD-035に対応しない旧版のK-GGはこの種類を認識できません。
+
+### PRESET-031 干渉の帯とひだの保存互換
+
+`noiseDistortion.type: 'interference'`の設定は`noiseDistortion.interference`へ、`'folds'`の設定は`noiseDistortion.folds`へ保存し、保存時と読込時に範囲と既定値へそろえます。既存のPresetの描画は変わりません。GRAD-036、GRAD-037に対応しない旧版のK-GGはこれらの種類を認識できません。
+
+### PRESET-032 光のヴェール、鱗と羽、準結晶、特色の版ずれ、薄膜の干渉色の保存互換
+
+`noiseDistortion.type`が`veil`、`scales`、`quasicrystal`、`misregistration`、`thinFilm`のとき、設定は`noiseDistortion`の同じ名前のフィールドへ保存し、保存時と読込時に範囲と既定値へそろえます。既存のPresetの描画は変わりません。GRAD-038〜042に対応しない旧版のK-GGはこれらの種類を認識できません。
 
 ### PRESET-020 保存データの最小化
 

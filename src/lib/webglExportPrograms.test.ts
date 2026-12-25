@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { LatestState } from '../types/latestState';
 import { createDefaultEffectPipeline, updateEffectStackLayer } from './effectPipeline';
 import { getRequiredExportProgramKeys, getShapesPlacement } from './webgl';
-import { GENERATOR_WITHOUT_NOISE_VARIANT, getProgramSource, NOISE_TYPE_MAP } from './webglShaderSources';
+import { GENERATOR_WITHOUT_NOISE_VARIANT, getGeneratorVariant, getInitialProgramSource, getProgramSource, NOISE_TYPE_MAP } from './webglShaderSources';
 import { getSceneNoiseProgramVariants } from './sceneRenderPlan';
 import { DATAMOSH_DEFAULTS } from '../types/datamosh';
 import { DEFAULT_SHAPES } from '../types/shapes';
@@ -369,6 +369,34 @@ describe('Noise program variants', () => {
 
     legacy.manualDistort = { enabled: true } as LatestState['manualDistort'];
     expect(getSceneNoiseProgramVariants(legacy).generator).toBe(NOISE_TYPE_MAP.perlin);
+  });
+
+  it('gives every surface pattern its own Generator and leaves the others free of patterns', () => {
+    const state = stateWithAnalyticNoise('folds');
+    // The pattern is not a stack pass: only its Generator is required, as light as the bootstrap program.
+    const { generator } = getSceneNoiseProgramVariants(state);
+    expect(generator).toBe(getGeneratorVariant(GENERATOR_WITHOUT_NOISE_VARIANT, 'folds'));
+    expect(getRequiredExportProgramKeys(state)).toEqual(['generator']);
+    expect(getProgramSource('generator', { noiseVariant: generator }).fragment)
+      .toBe(`#define KGG_PATTERN 6\n${getInitialProgramSource().fragment}`);
+
+    // The same holds after another layer, and for gradients without a Ramp position.
+    state.effectPipeline.effectStack = [{ kind: 'glass', enabled: true }, ...state.effectPipeline.effectStack.filter(layer => layer.kind !== 'glass')];
+    state.gradient = { ...state.gradient, gradientType: 'mesh' };
+    expect(getSceneNoiseProgramVariants(state).generator).toBe(generator);
+    expect(getRequiredExportProgramKeys(state)).toContain('generator');
+    expect(getRequiredExportProgramKeys(state)).not.toContain('noiseStack');
+
+    // Manual Distort of a Legacy scene needs the full Generator.
+    state.effectPipeline = { ...state.effectPipeline, version: 'legacy-v1' };
+    state.manualDistort = { enabled: true } as LatestState['manualDistort'];
+    const full = getSceneNoiseProgramVariants(state).generator;
+    expect(getProgramSource('generator', { noiseVariant: full }).fragment).toMatch(/^#define KGG_PATTERN 6\n#define KGG_NOISE_VARIANT 0\n/);
+
+    state.effectPipeline = { ...stateWithAnalyticNoise('folds').effectPipeline };
+    state.effectPipeline.effectStack = state.effectPipeline.effectStack.map(layer => ({ ...layer, enabled: false }));
+    expect(getSceneNoiseProgramVariants(state).generator).toBe(GENERATOR_WITHOUT_NOISE_VARIANT);
+    expect(getInitialProgramSource().fragment).not.toMatch(/#define KGG_PATTERN [1-9]/);
   });
 
   it('defines the variant only for Noise-dependent programs', () => {

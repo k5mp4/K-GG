@@ -1,3 +1,4 @@
+import type { SurfacePatternType } from './surfacePatterns';
 import noiseGLSL from '../shaders/noise.glsl?raw';
 import vertexGLSL from '../shaders/vertex.vert.glsl?raw';
 import gradientGLSL from '../shaders/gradient.frag.glsl?raw';
@@ -392,8 +393,31 @@ export function isNoiseVariantProgramKey(key: LazyProgramKey): key is NoiseVaria
  */
 export const GENERATOR_WITHOUT_NOISE_VARIANT = -1;
 
+/** Shader-side index of a Noise type. Surface patterns do not reach the Noise dispatcher and read as Simplex. */
+export function getNoiseTypeIndex(type: string | undefined): number {
+  return NOISE_TYPE_MAP[type as keyof typeof NOISE_TYPE_MAP] ?? NOISE_TYPE_MAP.simplex;
+}
+
+/** `KGG_PATTERN` of the Noise types that draw a surface pattern in the Generator. */
+export const SURFACE_PATTERN_TYPE_MAP: Record<SurfacePatternType, number> = {
+  flowLines: 1, agate: 2, strata: 3, reactionDiffusion: 4, interference: 5, folds: 6,
+  veil: 7, scales: 8, quasicrystal: 9, misregistration: 10, thinFilm: 11,
+};
+
+/** Leaves room for every Noise variant, including GENERATOR_WITHOUT_NOISE_VARIANT, below the next pattern. */
+const PATTERN_VARIANT_STEP = 100;
+
+/**
+ * Generator variant for a Noise variant and a surface pattern. The Generator
+ * holds at most one surface pattern: with all of them it takes more than two
+ * minutes to compile on ANGLE/Direct3D.
+ */
+export function getGeneratorVariant(noiseVariant: number, pattern: SurfacePatternType | null): number {
+  return (pattern ? SURFACE_PATTERN_TYPE_MAP[pattern] : 0) * PATTERN_VARIANT_STEP + noiseVariant;
+}
+
 export type ProgramSourceOptions = {
-  /** NOISE_TYPE_MAP index for a program in NOISE_VARIANT_PROGRAM_KEYS. Omitted keeps every Noise type. */
+  /** NOISE_TYPE_MAP index for a program in NOISE_VARIANT_PROGRAM_KEYS, or `getGeneratorVariant` for the Generator. Omitted keeps every Noise type. */
   noiseVariant?: number;
 };
 
@@ -410,6 +434,12 @@ function withNoiseVariant(fragment: string, noiseVariant: number | undefined): s
 export function getProgramSource(key: LazyProgramKey, options: ProgramSourceOptions = {}): ProgramSource {
   const source = getBaseProgramSource(key);
   if (!isNoiseVariantProgramKey(key)) return source;
+  const pattern = key === 'generator' ? Math.floor(((options.noiseVariant ?? 0) + 1) / PATTERN_VARIANT_STEP) : 0;
+  if (pattern > 0) {
+    const noiseVariant = options.noiseVariant! - pattern * PATTERN_VARIANT_STEP;
+    const base = noiseVariant < 0 ? getInitialProgramSource() : source;
+    return { vertex: base.vertex, fragment: `#define KGG_PATTERN ${pattern}\n${withNoiseVariant(base.fragment, noiseVariant)}` };
+  }
   return { vertex: source.vertex, fragment: withNoiseVariant(source.fragment, options.noiseVariant) };
 }
 

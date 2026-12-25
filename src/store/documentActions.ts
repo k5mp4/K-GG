@@ -1,3 +1,4 @@
+import { isSurfacePatternType } from '../lib/surfacePatterns';
 import {
   DEFAULT_MESH_GRADIENT,
   MESH_GRID_MAX,
@@ -264,7 +265,7 @@ export function createDocumentActions(set: DocumentStoreSet, defaults: DocumentD
       nextNoiseDistortion = { ...s.noiseDistortion, ...v };
     }
     const noiseDistortion = normalizeNoiseDistortionConfig(nextNoiseDistortion);
-    const keyframeTracks = s.animation.enabled && noiseDistortion.enabled
+    const keyframeTracks = s.animation.enabled && noiseDistortion.enabled && !isSurfacePatternType(noiseDistortion.type)
       ? ensureAutoTrack(s.keyframeTracks, 'noiseDistortion.evolution')
       : s.keyframeTracks;
     const effectPipeline = v.enabled !== undefined && s.effectPipeline.version === 'stack-v2'

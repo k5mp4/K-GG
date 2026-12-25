@@ -76,6 +76,7 @@ describe('renderFrame compatibility adapter', () => {
       ice: { enabled: true, mix: 0.5 },
       iceLightPhase: 0.6,
       iceSurfacePhase: 0.3,
+      patternTime: 0.2,
     } as unknown as RenderFrameRequest;
 
     renderFrame({} as WebGLContext, request);
@@ -125,6 +126,7 @@ describe('renderFrame compatibility adapter', () => {
       request.ice,
       request.iceLightPhase,
       request.iceSurfacePhase,
+      { time: 0.2, shapes: null, mask: null, live: false },
     );
     expect(vi.mocked(renderShapesPass)).not.toHaveBeenCalled();
   });

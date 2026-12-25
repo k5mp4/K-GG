@@ -26,6 +26,7 @@ import { GLASS_TILE_DEFAULTS, normalizeGlassTileRenderParameters } from '../lib/
 import { FLOW_GRADIENT_DEFAULTS } from '../types/flowGradient';
 import { DATAMOSH_DEFAULTS } from '../types/datamosh';
 import type { DocumentState } from './documentSlice';
+import { getSurfacePatternPatch, isSurfacePatternType } from '../lib/surfacePatterns';
 
 /** グラデーションタイプ別のデフォルトアンカーポイント（UV空間: y=0が底辺） */
 export const GRADIENT_ANCHOR_DEFAULTS: Record<import('../types/gradient').GradientType, [[number,number],[number,number],[number,number],[number,number]]> = {
@@ -75,6 +76,18 @@ export const NOISE_TYPE_PRESETS: Record<NoiseDistortionConfig['type'], Partial<N
   phasor: { amount: 0.24, scale: 2.8, octaves: 3, speed: 0.5, noiseLoopMode: 'seamless', noiseLoopBlend: 0.75, phasorFrequency: 5.0, phasorBandwidth: 0.8, phasorDirection: 28, phasorDirectionSpread: 0.35, phasorSharpness: 3.0, phasorWarpStrength: 0.18, phasorTangentMix: 0.65, phasorKernelDensity: 1.0, phasorDirectionMode: 'directional' },
   perlin: { amount: 0.3, scale: 1.2, octaves: 2, perlinRoughness: getParameterDefault('noise.perlinRoughness'), perlinSharpness: getParameterDefault('noise.perlinSharpness'), perlinLayerMix: getParameterDefault('noise.perlinLayerMix'), perlinAngle: getParameterDefault('noise.perlinAngle'), perlinDimension: getEnumParameterDefault('noise.perlinDimension'), perlinLoopWobble: getParameterDefault('noise.perlinLoopWobble') },
   chladni: { amount: 0.3, scale: 1.0, chladniPatternCount: getParameterDefault('noise.chladniPatternCount'), chladniComplexity: getParameterDefault('noise.chladniComplexity'), chladniLineWidth: getParameterDefault('noise.chladniLineWidth'), chladniSharpness: getParameterDefault('noise.chladniSharpness'), chladniWarpStrength: getParameterDefault('noise.chladniWarpStrength'), chladniRotation: getParameterDefault('noise.chladniRotation'), chladniMode: getEnumParameterDefault('noise.chladniMode'), chladniMapProfile: getEnumParameterDefault('noise.chladniMapProfile'), chladniMapAngle: getParameterDefault('noise.chladniMapAngle'), chladniModeMix: getParameterDefault('noise.chladniModeMix'), chladniEdge: getParameterDefault('noise.chladniEdge'), chladniDetune: getParameterDefault('noise.chladniDetune') },
+  // Surface patterns keep their own settings; `normalizeNoiseDistortionConfig` fills them in.
+  flowLines: {},
+  agate: {},
+  strata: {},
+  reactionDiffusion: {},
+  interference: {},
+  folds: {},
+  veil: {},
+  scales: {},
+  quasicrystal: {},
+  misregistration: {},
+  thinFilm: {},
 };
 
 const MANUAL_DISTORT_MAP_RESOLUTION = 64;
@@ -533,7 +546,7 @@ export function normalizeNoiseDistortionConfig(
   if (normalized.phasorDirectionMode !== 'radial' && normalized.phasorDirectionMode !== 'swirl') {
     normalized.phasorDirectionMode = 'directional';
   }
-  return normalized;
+  return { ...normalized, ...getSurfacePatternPatch(normalized.type, normalized) };
 }
 
 export function normalizeDiffuseBackgroundColor(value: unknown, fallback: string): string {
@@ -741,7 +754,7 @@ export function ensureDefaultAutoTracks(
   source: Record<string, PropertyTrack>,
 ): Record<string, PropertyTrack> {
   let tracks = source;
-  if (state.noiseDistortion.enabled) tracks = ensureAutoTrack(tracks, 'noiseDistortion.evolution');
+  if (state.noiseDistortion.enabled && !isSurfacePatternType(state.noiseDistortion.type)) tracks = ensureAutoTrack(tracks, 'noiseDistortion.evolution');
   if (state.slitScan.enabled && state.animation.affectSlit) {
     tracks = ensureAutoTrack(tracks, 'slitScan.offset');
   }

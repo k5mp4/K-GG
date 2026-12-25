@@ -28,6 +28,7 @@ import {
   getProgramSource,
   getThreeDProgramKey,
   isNoiseVariantProgramKey,
+  getNoiseTypeIndex,
   isThreeDProgramKey,
   NOISE_TYPE_MAP,
   NOISE_VARIANT_PROGRAM_KEYS,
@@ -71,6 +72,21 @@ import {
   type ColorRegionsRenderer,
 } from './colorRegionsRenderer';
 import { packPoints, sampleFreePoints } from './freeform';
+import { normalizeAgate } from './agate';
+import { getContourField } from './contourField';
+import { normalizeFlowLines } from './flowLines';
+import { normalizeStrata } from './strata';
+import { normalizeFolds } from './folds';
+import { normalizeMisregistration } from './misregistration';
+import { normalizeQuasicrystal } from './quasicrystal';
+import { normalizeScales } from './scales';
+import { normalizeThinFilm } from './thinFilm';
+import { normalizeVeil } from './veil';
+import { normalizeInterference } from './interference';
+import { resolvePatternPhase, type PatternBase } from './surfacePattern';
+import { getActiveSurfacePattern, isSurfacePatternType, withoutNoiseLayer, type SurfacePatternSettings, type SurfacePatternType } from './surfacePatterns';
+import { normalizeReactionDiffusion } from './reactionDiffusion';
+import { createReactionDiffusionRenderer, type ReactionDiffusionRenderer, type ReactionField } from './reactionDiffusionRenderer';
 import { buildMeshGradientField, MESH_FIELD_SIZE, MESH_FIELD_SUBDIVISIONS } from './meshGradientField';
 import { DEFAULT_MATERIAL_FIELD, normalizeMaterialFieldConfig, type MaterialFieldConfig } from '../types/materialField';
 import { getMaterialFieldUniforms } from './materialField';
@@ -141,6 +157,8 @@ type LazyProgramState = {
   failed: boolean;
   timedOut: boolean;
   fallback: boolean;
+  /** Last status sent when this variant was selected. */
+  reported?: 'ready' | 'failed' | 'loading';
 };
 
 /**
@@ -296,6 +314,8 @@ export type WebGLContext = {
   meshGradientTextureSignature: string;
   /** Smooth Mesh and bounded Freeform fields. Created on first use; null when unsupported. */
   colorField?: ColorFieldRenderer | null;
+  /** Reaction-Diffusion simulations. Created on first use; null when unsupported. */
+  reactionDiffusion?: ReactionDiffusionRenderer | null;
   /** Per-region composited gradient renderer for loaded images/SVGs. */
   colorRegionsRenderer?: ColorRegionsRenderer | null;
   diffuseCurveTexture: WebGLTexture; // TEXTURE8: Diffuse輝度カーブLUT
@@ -374,6 +394,9 @@ export type WebGLContext = {
   shapesUniforms: Record<string, WebGLUniformLocation | null>;
   shapesMaskTexture: WebGLTexture;
   shapesMaskKey: string | null;
+  /** Signed distance to the Shapes outline, followed by Flow Lines. */
+  contourTexture: WebGLTexture;
+  contourMask: ShapesMask | null;
   shapesFrameTexture: WebGLTexture;
   shapesFrameSize: [number, number];
   /** Geometry Field model atlas (unit 13) and the model version it holds, 0 when none. */
@@ -775,6 +798,13 @@ export async function initWebGL(canvas: HTMLCanvasElement): Promise<WebGLContext
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const contourTexture = createOwnedTexture();
+  gl.bindTexture(gl.TEXTURE_2D, contourTexture);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, 1, 1, 0, gl.RED, gl.FLOAT, new Float32Array([1]));
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   const shapesFrameTexture = createOwnedTexture();
   gl.bindTexture(gl.TEXTURE_2D, shapesFrameTexture);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 0]));
@@ -819,7 +849,7 @@ export async function initWebGL(canvas: HTMLCanvasElement): Promise<WebGLContext
   ownedFlowGradient = flowGradient;
   const transitionTextureFrom = ownTexture(createTexture(gl));
   const transitionTextureTo = ownTexture(createTexture(gl));
-  const ctx: WebGLContext = { gl, performanceProfiler, gpuDiagnostics, renderOptimization, program, uniforms, geometryBuffer, transitionGeometryBuffer, generatorProgram: program, generatorUniforms: uniforms, bootstrapProgram: program, bootstrapUniforms: uniforms, activeNoiseVariants: createInitialNoiseVariants(), noiseVariantPrograms: new Map([[noiseVariantId('generator', GENERATOR_WITHOUT_NOISE_VARIANT), { program, uniforms }]]), noiseVariantStates: new Map(), gradientRampTexture, meshGradientTexture, meshGradientTextureSignature: '', diffuseCurveTexture, diffuseCurveSignature: '', diffuseAsciiTexture, diffuseAsciiSignature: '', diffuseAsciiCount: 1, diffuseAsciiRows: ASCII_ATLAS_MAX_ROWS, diffuseHistogramAt: 0, manualDistortMap, distortLayerMap, sourceImageTexture, sourceImageCanvas: null, imageGradientTexture, imageGradientSource: null, imageMaskTexture, imageMaskSource: null, normalMapProgram: null, normalMapUniforms: {}, datamoshProgram: null, datamoshUniforms: {}, threeDPrograms: {}, textureProgram: null, textureUniforms: {}, iceProgram: null, iceUniforms: {}, textureImageTexture, textureImageSource: null, distortChromaProgram: null, distortChromaUniforms: {}, distortChromaImageTexture, distortChromaImageSource: null, shapesProgram: null, shapesUniforms: {}, shapesMaskTexture, shapesMaskKey: null, shapesFrameTexture, shapesFrameSize: [1, 1], fieldModelTexture, fieldModelVersion: 0, videoMotionFieldTexture, datamoshHistoryFbos: [datamoshHistoryFboA, datamoshHistoryFboB], datamoshHistoryTextures: [datamoshHistoryTextureA, datamoshHistoryTextureB], datamoshInputFbos: [datamoshInputFboA, datamoshInputFboB], datamoshInputTextures: [datamoshInputTextureA, datamoshInputTextureB], datamoshHistory: createDatamoshHistoryState(), gradFbo, gradTexture, blurProgram: null, blurUniforms: {}, stretchProgram: null, stretchUniforms: {}, seamlessProgram: null, seamlessUniforms: {}, postprocessProgram: null, postprocessUniforms: {}, stackCoreProgram: null, stackCoreUniforms: {}, noiseStackProgram: null, noiseStackUniforms: {}, noiseDiffuseStackProgram: null, noiseDiffuseStackUniforms: {}, glassProgram: null, glassUniforms: {}, glassFallbackActive: false, glassV2Program: null, glassV2Uniforms: {}, glassV2FallbackActive: false, glassTileProgram: null, glassTileUniforms: {}, glassTileFallbackActive: false, prismProgram: null, prismUniforms: {}, prismCompositeProgram: null, prismCompositeUniforms: {}, particleProgram: null, particleUniforms: {}, particleVao: null, particleQuadBuffer: null, particleInstanceBuffer: null, particleInstanceCount: 0, particleInstanceSeed: Number.NaN, flowGradient, normalFbo, normalTexture, hBlurFbo, hBlurTexture, postprocessFboA, postprocessTextureA, postprocessFboB, postprocessTextureB, prismScratchFbo, prismScratchTexture, prismBlurFbo, prismBlurTexture, prismGlowFbo, prismGlowTexture, shaderCompileExt, lazyProgramState: createLazyProgramState(), lazyProgramCompileQueue: createSerialAsyncQueue(), resourceLedger, hasPresentedFrame: false, disposed: false };
+  const ctx: WebGLContext = { gl, performanceProfiler, gpuDiagnostics, renderOptimization, program, uniforms, geometryBuffer, transitionGeometryBuffer, generatorProgram: program, generatorUniforms: uniforms, bootstrapProgram: program, bootstrapUniforms: uniforms, activeNoiseVariants: createInitialNoiseVariants(), noiseVariantPrograms: new Map([[noiseVariantId('generator', GENERATOR_WITHOUT_NOISE_VARIANT), { program, uniforms }]]), noiseVariantStates: new Map(), gradientRampTexture, meshGradientTexture, meshGradientTextureSignature: '', diffuseCurveTexture, diffuseCurveSignature: '', diffuseAsciiTexture, diffuseAsciiSignature: '', diffuseAsciiCount: 1, diffuseAsciiRows: ASCII_ATLAS_MAX_ROWS, diffuseHistogramAt: 0, manualDistortMap, distortLayerMap, sourceImageTexture, sourceImageCanvas: null, imageGradientTexture, imageGradientSource: null, imageMaskTexture, imageMaskSource: null, normalMapProgram: null, normalMapUniforms: {}, datamoshProgram: null, datamoshUniforms: {}, threeDPrograms: {}, textureProgram: null, textureUniforms: {}, iceProgram: null, iceUniforms: {}, textureImageTexture, textureImageSource: null, distortChromaProgram: null, distortChromaUniforms: {}, distortChromaImageTexture, distortChromaImageSource: null, shapesProgram: null, shapesUniforms: {}, shapesMaskTexture, shapesMaskKey: null, contourTexture, contourMask: null, shapesFrameTexture, shapesFrameSize: [1, 1], fieldModelTexture, fieldModelVersion: 0, videoMotionFieldTexture, datamoshHistoryFbos: [datamoshHistoryFboA, datamoshHistoryFboB], datamoshHistoryTextures: [datamoshHistoryTextureA, datamoshHistoryTextureB], datamoshInputFbos: [datamoshInputFboA, datamoshInputFboB], datamoshInputTextures: [datamoshInputTextureA, datamoshInputTextureB], datamoshHistory: createDatamoshHistoryState(), gradFbo, gradTexture, blurProgram: null, blurUniforms: {}, stretchProgram: null, stretchUniforms: {}, seamlessProgram: null, seamlessUniforms: {}, postprocessProgram: null, postprocessUniforms: {}, stackCoreProgram: null, stackCoreUniforms: {}, noiseStackProgram: null, noiseStackUniforms: {}, noiseDiffuseStackProgram: null, noiseDiffuseStackUniforms: {}, glassProgram: null, glassUniforms: {}, glassFallbackActive: false, glassV2Program: null, glassV2Uniforms: {}, glassV2FallbackActive: false, glassTileProgram: null, glassTileUniforms: {}, glassTileFallbackActive: false, prismProgram: null, prismUniforms: {}, prismCompositeProgram: null, prismCompositeUniforms: {}, particleProgram: null, particleUniforms: {}, particleVao: null, particleQuadBuffer: null, particleInstanceBuffer: null, particleInstanceCount: 0, particleInstanceSeed: Number.NaN, flowGradient, normalFbo, normalTexture, hBlurFbo, hBlurTexture, postprocessFboA, postprocessTextureA, postprocessFboB, postprocessTextureB, prismScratchFbo, prismScratchTexture, prismBlurFbo, prismBlurTexture, prismGlowFbo, prismGlowTexture, shaderCompileExt, lazyProgramState: createLazyProgramState(), lazyProgramCompileQueue: createSerialAsyncQueue(), resourceLedger, hasPresentedFrame: false, disposed: false };
   initializedContext = ctx;
   for (const key of NOISE_VARIANT_PROGRAM_KEYS) {
     ctx.lazyProgramState[key] = getNoiseVariantState(ctx, key, ctx.activeNoiseVariants[key]);
@@ -868,6 +898,8 @@ export function disposeWebGL(ctx: WebGLContext): void {
   gradientRampCache.delete(ctx);
   ctx.colorField?.dispose();
   ctx.colorField = null;
+  ctx.reactionDiffusion?.dispose();
+  ctx.reactionDiffusion = null;
   ctx.colorRegionsRenderer?.dispose();
   ctx.colorRegionsRenderer = null;
 
@@ -921,6 +953,7 @@ export function disposeWebGL(ctx: WebGLContext): void {
     ctx.textureImageTexture,
     ctx.distortChromaImageTexture,
     ctx.shapesMaskTexture,
+    ctx.contourTexture,
     ctx.shapesFrameTexture,
     ctx.fieldModelTexture,
     ctx.videoMotionFieldTexture,
@@ -1326,11 +1359,12 @@ const SHAPES_UNIFORM_NAMES = [
   'u_frameTex', 'u_maskTex', 'u_rampTex', 'u_resolution', 'u_tileOffset', 'u_maskSize',
   'u_shapeCenter', 'u_shapeExtent', 'u_contentHalf', 'u_shapeUnit', 'u_rotation',
   'u_softness', 'u_innerShadow', 'u_innerShadowSize', 'u_shadowOffset', 'u_lightAngle',
-  'u_fillSource', 'u_fillAmount', 'u_fillScale', 'u_fillWarp', 'u_fillAngle', 'u_fillPhase',
+  'u_colorMode', 'u_fillSource', 'u_fillAmount', 'u_fillScale', 'u_fillWarp', 'u_fillAngle', 'u_fillPhase',
   'u_glowRadius', 'u_glowIntensity', 'u_contrast', 'u_grain', 'u_transparentBackground',
   'u_revealOpacity', 'u_revealGlowScale', 'u_wipeAngle', 'u_wipeRange', 'u_wipeSoftness',
 ] as const;
 
+const SHAPES_COLOR_MODE_INDEX = { ramp: 0, original: 1 } as const;
 const SHAPES_FILL_SOURCE_INDEX = { flow: 0, ripple: 1, stripes: 2, render: 3 } as const;
 
 function getShapesUniforms(gl: WebGL2RenderingContext, program: WebGLProgram): Record<string, WebGLUniformLocation | null> {
@@ -1684,9 +1718,12 @@ export function selectNoiseProgramVariants(ctx: WebGLContext, variants: NoisePro
     ctx.lazyProgramState[key] = state;
     applyActiveNoiseVariantProgram(ctx, key);
     touchNoiseVariantProgram(ctx, key, noiseVariant);
-    if (ctx.noiseVariantPrograms.has(noiseVariantId(key, noiseVariant))) dispatchLazyProgramState(key, 'ready');
-    else if (state.failed) dispatchLazyProgramState(key, 'failed');
-    else if (state.promise) dispatchLazyProgramState(key, 'loading');
+    const status = ctx.noiseVariantPrograms.has(noiseVariantId(key, noiseVariant)) ? 'ready'
+      : state.failed ? 'failed' : state.promise ? 'loading' : null;
+    // Color Regions can switch the Generator several times in one frame, and
+    // 'ready' redraws the preview: report each variant only when it changes.
+    if (status && (key !== 'generator' || state.reported !== status)) dispatchLazyProgramState(key, status);
+    if (status) state.reported = status;
     if (state.fallback) dispatchLazyProgramState(key, 'fallback');
   }
 }
@@ -1857,10 +1894,15 @@ export async function prepareExportPrograms(
   state: LatestState,
   signal?: AbortSignal,
 ): Promise<void> {
-  const required = getRequiredSceneProgramKeys(state);
-  const variants = getSceneNoiseProgramVariants(state);
-  for (const key of required) {
-    await waitForLazyProgram(ctx, key, signal, isNoiseVariantProgramKey(key) ? variants[key] : undefined);
+  // Each color region draws its own gradient, which can need another Generator.
+  const regions = state.colorRegions?.enabled && state.colorRegionsSource ? state.colorRegions.regions : [];
+  const scenes = [state, ...regions.filter(region => region.enabled)
+    .map(region => ({ ...state, gradient: region.gradient, sourceImageCanvas: null, imageGradientSource: null }))];
+  for (const scene of scenes) {
+    const variants = getSceneNoiseProgramVariants(scene);
+    for (const key of getRequiredSceneProgramKeys(scene)) {
+      await waitForLazyProgram(ctx, key, signal, isNoiseVariantProgramKey(key) ? variants[key] : undefined);
+    }
   }
 }
 
@@ -2951,7 +2993,7 @@ function drawPostprocessPass(
       setUniform1i(gl, ctx.postprocessUniforms.u_stackSlitDiffuseAfter, diffuseAfterSlit ? 1 : 0);
     }
   setUniform1i(gl, ctx.postprocessUniforms.u_noiseEnabled, noiseDistortion.enabled ? 1 : 0);
-  setUniform1i(gl, ctx.postprocessUniforms.u_noiseType, NOISE_TYPE_MAP[noiseDistortion.type]);
+  setUniform1i(gl, ctx.postprocessUniforms.u_noiseType, getNoiseTypeIndex(noiseDistortion.type));
   gl.uniform1f(ctx.postprocessUniforms.u_noiseAmount, noiseDistortion.amount ?? 0);
   gl.uniform1f(ctx.postprocessUniforms.u_noiseScale, noiseDistortion.scale ?? 1);
   setUniform1i(gl, ctx.postprocessUniforms.u_noiseOctaves, noiseDistortion.octaves ?? 3);
@@ -4259,6 +4301,153 @@ function presentClothGradTextureToScreen(
   ctx.hasPresentedFrame = true;
 }
 
+export type PatternFrame = {
+  /** Loop phase; 0 while Animation is off. */
+  time: number;
+  /** The Shapes stage whose outline the pattern follows, or null when it is off. */
+  shapes: ShapesConfig | null;
+  mask: ShapesMask | null;
+  /** The interactive preview, where a simulated pattern may still be growing. */
+  live?: boolean;
+};
+
+type ReactionFrame = ReactionField & {
+  /** Centre and extent (pixels) and rotation (degrees) of the shape the grid is attached to. */
+  box: { center: [number, number]; extent: [number, number]; rotation: number } | null;
+};
+
+/** Runs the simulation of the Reaction-Diffusion pattern; null draws the plain gradient. */
+function renderReactionDiffusion(ctx: WebGLContext, settings: SurfacePatternSettings, frame: PatternFrame, width: number, height: number): ReactionFrame | null {
+  if (ctx.reactionDiffusion === undefined) ctx.reactionDiffusion = createReactionDiffusionRenderer(ctx.gl);
+  if (!ctx.reactionDiffusion) return null;
+  const config = normalizeReactionDiffusion(settings.reactionDiffusion);
+  const { shapes, mask } = frame;
+  const field = shapes && mask && config.contourFollow > 0 ? getContourField(mask) : null;
+  try {
+    if (!shapes || !mask || !field) {
+      const result = ctx.reactionDiffusion.render(config, frame.time, width / height, null, frame.live === true);
+      return result && { ...result, box: null };
+    }
+    // The grid is attached to the shape, so moving, scaling or turning it needs no new simulation.
+    const { contentScale } = mask;
+    const placement = getShapesPlacement(normalizeShapesConfig(shapes), mask, width, height);
+    const content = [placement.extent[0] * contentScale[0], placement.extent[1] * contentScale[1]];
+    const aspect = mask.aspect > 0 && Number.isFinite(mask.aspect) ? mask.aspect : 1;
+    const result = ctx.reactionDiffusion.render(config, frame.time, aspect, { field, contentScale }, frame.live === true);
+    return result && {
+      ...result,
+      box: {
+        center: placement.center,
+        extent: [content[0] * result.grid.overscan[0], content[1] * result.grid.overscan[1]],
+        rotation: normalizeShapesConfig(shapes).rotation,
+      },
+    };
+  } catch (error) {
+    if (!ctx.gl.isContextLost()) console.warn('Reaction-diffusion simulation failed:', error);
+    ctx.reactionDiffusion.dispose();
+    ctx.reactionDiffusion = null;
+    return null;
+  }
+}
+
+/** Uploads the uniforms of a surface pattern and returns the texture that holds the outline distance. */
+function applySurfacePattern(
+  ctx: WebGLContext,
+  uniforms: Record<string, WebGLUniformLocation | null>,
+  pattern: SurfacePatternType,
+  settings: SurfacePatternSettings,
+  frame: PatternFrame,
+  width: number,
+  height: number,
+  reaction: ReactionFrame | null = null,
+): WebGLTexture {
+  const { gl } = ctx;
+  if (pattern === 'reactionDiffusion') {
+    // Strength 0 leaves the plain gradient while there is no simulation.
+    const strength = reaction ? normalizeReactionDiffusion(settings.reactionDiffusion).contrast : 0;
+    gl.uniform4f(uniforms.u_patternA, strength, reaction?.grid.width ?? 1, reaction?.grid.height ?? 1, 0);
+    gl.uniform2f(uniforms.u_contour, reaction?.box ? 1 : 0, 1);
+    if (reaction?.box) {
+      const angle = reaction.box.rotation * Math.PI / 180;
+      gl.uniform4f(uniforms.u_contourBox, ...reaction.box.center, ...reaction.box.extent);
+      gl.uniform2f(uniforms.u_contourRotation, Math.cos(angle), Math.sin(angle));
+    }
+    return reaction?.texture ?? ctx.contourTexture;
+  }
+  let config: PatternBase;
+  if (pattern === 'agate') {
+    const agate = normalizeAgate(settings.agate);
+    gl.uniform4f(uniforms.u_patternA, agate.bands, agate.scale, agate.contrast, agate.fine);
+    gl.uniform4f(uniforms.u_patternB, agate.warp, 0, 0, 0);
+    config = agate;
+  } else if (pattern === 'strata') {
+    const strata = normalizeStrata(settings.strata);
+    const light = strata.lightAngle * Math.PI / 180;
+    gl.uniform4f(uniforms.u_patternA, strata.layers, strata.scale, strata.relief, strata.blend);
+    gl.uniform4f(uniforms.u_patternB, strata.shadow, strata.shadowLength, Math.cos(light), Math.sin(light));
+    config = strata;
+  } else if (pattern === 'interference') {
+    const interference = normalizeInterference(settings.interference);
+    gl.uniform4f(uniforms.u_patternA, interference.lines, interference.bands, interference.contrast, interference.fine);
+    gl.uniform4f(uniforms.u_patternB, interference.warp, 0, 0, 0);
+    config = interference;
+  } else if (pattern === 'folds') {
+    const folds = normalizeFolds(settings.folds);
+    const light = folds.lightAngle * Math.PI / 180;
+    gl.uniform4f(uniforms.u_patternA, folds.density, folds.scale, folds.contrast, folds.spread);
+    gl.uniform4f(uniforms.u_patternB, folds.shading, 0, Math.cos(light), Math.sin(light));
+    config = folds;
+  } else if (pattern === 'veil') {
+    const veil = normalizeVeil(settings.veil);
+    const across = (veil.angle - 90) * Math.PI / 180;
+    gl.uniform4f(uniforms.u_patternA, veil.fold, veil.scale, veil.contrast, veil.softness);
+    gl.uniform4f(uniforms.u_patternB, Math.cos(across), Math.sin(across), 0, 0);
+    config = veil;
+  } else if (pattern === 'scales') {
+    const scales = normalizeScales(settings.scales);
+    gl.uniform4f(uniforms.u_patternA, scales.ribs, scales.scale, scales.contrast, scales.shadow);
+    gl.uniform4f(uniforms.u_patternB, scales.sway, scales.variation, 0, 0);
+    config = scales;
+  } else if (pattern === 'quasicrystal') {
+    const quasicrystal = normalizeQuasicrystal(settings.quasicrystal);
+    gl.uniform4f(uniforms.u_patternA, quasicrystal.symmetry, quasicrystal.scale, quasicrystal.contrast, quasicrystal.bands);
+    config = quasicrystal;
+  } else if (pattern === 'misregistration') {
+    const print = normalizeMisregistration(settings.misregistration);
+    gl.uniform4f(uniforms.u_patternA, print.dots, 1, print.contrast, print.shift);
+    gl.uniform4f(uniforms.u_patternB, print.unevenness, print.paper, print.grain, 0);
+    config = print;
+  } else if (pattern === 'thinFilm') {
+    const film = normalizeThinFilm(settings.thinFilm);
+    gl.uniform4f(uniforms.u_patternA, film.thickness, film.scale, film.contrast, film.range);
+    gl.uniform4f(uniforms.u_patternB, film.iridescence, film.gloss, 0, 0);
+    config = film;
+  } else {
+    const flowLines = normalizeFlowLines(settings.flowLines);
+    gl.uniform4f(uniforms.u_patternA, flowLines.density, flowLines.scale, flowLines.contrast, 0);
+    config = flowLines;
+  }
+  gl.uniform2f(uniforms.u_patternSeedPhase, config.seed, resolvePatternPhase(config, frame.time));
+  const field = frame.shapes && frame.mask && config.contourFollow > 0 ? getContourField(frame.mask) : null;
+  if (!frame.shapes || !frame.mask || !field) {
+    gl.uniform2f(uniforms.u_contour, 0, 1);
+    return ctx.contourTexture;
+  }
+  const shapes = normalizeShapesConfig(frame.shapes);
+  const placement = getShapesPlacement(shapes, frame.mask, width, height);
+  const angle = shapes.rotation * Math.PI / 180;
+  gl.uniform2f(uniforms.u_contour, config.contourFollow, config.contourReach * placement.unit * 2 / Math.min(width, height));
+  gl.uniform4f(uniforms.u_contourBox, ...placement.center, ...placement.extent);
+  gl.uniform2f(uniforms.u_contourRotation, Math.cos(angle), Math.sin(angle));
+  if (ctx.contourMask !== frame.mask) {
+    gl.bindTexture(gl.TEXTURE_2D, ctx.contourTexture);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, field.width, field.height, 0, gl.RED, gl.FLOAT, field.data);
+    ctx.contourMask = frame.mask;
+  }
+  return ctx.contourTexture;
+}
+
 export function render(
   ctx: WebGLContext,
   gradient: GradientConfig,
@@ -4304,6 +4493,7 @@ export function render(
   ice: IceConfig = DEFAULT_ICE,
   iceLightPhase = 0,
   iceSurfacePhase = 0,
+  patternFrame: PatternFrame = { time: 0, shapes: null, mask: null },
 ): void {
   seamless = normalizeSeamlessConfig(seamless);
   materialField = normalizeMaterialFieldConfig(materialField);
@@ -4312,6 +4502,13 @@ export function render(
   distortChroma = normalizeDistortChromaConfig(distortChroma);
   coneView = normalizeConeViewConfig(coneView);
   if (ctx.disposed || ctx.gl.isContextLost()) return;
+  // A surface pattern belongs to the Generator. Everything below sees a scene without Noise.
+  const pattern = getActiveSurfacePattern({ noiseDistortion, effectPipeline });
+  const patternSettings: SurfacePatternSettings = noiseDistortion;
+  if (isSurfacePatternType(noiseDistortion.type)) {
+    noiseDistortion = { ...noiseDistortion, type: 'simplex', enabled: false };
+    if (effectPipeline) effectPipeline = withoutNoiseLayer(effectPipeline);
+  }
   const isV2Pipeline = effectPipeline?.version === 'stack-v2';
   const imageGradientProtected = imageGradient.enabled && !!imageGradientSource;
   const flowRequested = effectPipeline?.flowGradientEnabled === true && flowGradient != null;
@@ -4446,6 +4643,7 @@ export function render(
       noiseEnabled: noiseDistortion.enabled,
       manualDistortEnabled: manualDistort.enabled,
     }),
+    pattern,
   );
   let renderPlan = isV2Pipeline && effectPipeline
     ? getSceneRenderPlan(getSceneRenderPlanInput(planScene, planOverrides))
@@ -4477,7 +4675,8 @@ export function render(
   // Legacy and protected Image Gradient rendering still use the full
   // generator. V2 requests it only when the Render Plan can safely consume a
   // leading Noise/Diffuse prefix in one analytic pass.
-  if (!renderPlan || renderPlan.programs.generator) requestLazyProgram(ctx, 'generator');
+  // Until the program of a surface pattern is ready, the plain gradient is drawn.
+  if (!renderPlan || renderPlan.programs.generator || pattern) requestLazyProgram(ctx, 'generator');
   if (flowActive) {
     resizeFlowGradientResources(
       gl,
@@ -4505,6 +4704,7 @@ export function render(
   }
 
   const colorField = renderColorField(ctx, gradient, width, height);
+  const reaction = pattern === 'reactionDiffusion' ? renderReactionDiffusion(ctx, patternSettings, patternFrame, width, height) : null;
   gl.useProgram(program);
   gl.viewport(0, 0, vpW, vpH);
   gl.uniform2f(uniforms.u_tileOffset, tileOx, tileOy);
@@ -4530,7 +4730,7 @@ export function render(
     ? analyticNoiseConsumed
     : noiseDistortion.enabled;
   setUniform1i(gl, uniforms.u_noiseEnabled, generatorColorFieldEnabled && generatorNoiseEnabled ? 1 : 0);
-  setUniform1i(gl, uniforms.u_noiseType, NOISE_TYPE_MAP[noiseDistortion.type]);
+  setUniform1i(gl, uniforms.u_noiseType, getNoiseTypeIndex(noiseDistortion.type));
   gl.uniform1f(uniforms.u_noiseAmount, noiseDistortion.amount);
   gl.uniform1f(uniforms.u_noiseScale, noiseDistortion.scale);
   setUniform1i(gl, uniforms.u_noiseOctaves, noiseDistortion.octaves);
@@ -4640,6 +4840,11 @@ export function render(
   gl.activeTexture(gl.TEXTURE2);
   gl.bindTexture(gl.TEXTURE_2D, colorField ?? meshGradientTexture);
   setUniform1i(gl, uniforms.u_meshGradient, 2);
+  if (pattern) {
+    gl.activeTexture(gl.TEXTURE3);
+    gl.bindTexture(gl.TEXTURE_2D, applySurfacePattern(ctx, uniforms, pattern, patternSettings, patternFrame, width, height, reaction));
+    setUniform1i(gl, uniforms.u_patternField, 3);
+  }
   gl.uniform1f(uniforms.u_rampRepeat, Math.max(1, Math.min(20, Math.round(gradient.rampRepeat ?? 1))));
   gl.activeTexture(gl.TEXTURE4);
   gl.bindTexture(gl.TEXTURE_2D, sourceImageTexture);
@@ -5522,6 +5727,7 @@ export function renderShapesPass(ctx: WebGLContext, input: ShapesPassInput): boo
   gl.uniform1f(uniforms.u_innerShadowSize, config.innerShadowSize);
   gl.uniform1f(uniforms.u_shadowOffset, config.shadowOffset);
   gl.uniform1f(uniforms.u_lightAngle, config.lightAngle * degrees);
+  setUniform1i(gl, uniforms.u_colorMode, SHAPES_COLOR_MODE_INDEX[config.colorMode]);
   setUniform1i(gl, uniforms.u_fillSource, SHAPES_FILL_SOURCE_INDEX[config.fillSource]);
   gl.uniform1f(uniforms.u_fillAmount, config.fillAmount);
   gl.uniform1f(uniforms.u_fillScale, config.fillScale);

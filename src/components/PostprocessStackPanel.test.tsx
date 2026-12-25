@@ -75,6 +75,18 @@ describe('Effect Stack terminology', () => {
     ...overrides,
   });
 
+  it('takes the status of a pattern Noise from the Generator, which draws it', () => {
+    const effectPipeline = {
+      ...STORE_DEFAULTS.effectPipeline,
+      effectStack: STORE_DEFAULTS.effectPipeline.effectStack.map(layer => ({ ...layer, enabled: layer.kind === 'noise' || layer.kind === 'diffuse' })),
+    };
+    const status = (noiseIsPattern: boolean) => Object.fromEntries(
+      view({ effectPipeline, noiseIsPattern, programStatus: { generator: 'ready' } }).layers.map(layer => [layer.kind, layer.status.labelKey]),
+    );
+    expect(status(true)).toMatchObject({ noise: 'stack.status.applied', diffuse: 'stack.status.applied' });
+    expect(status(false)).toMatchObject({ noise: 'stack.status.preparing' });
+  });
+
   it('shows the on/off state only in the switch, not as a status word', () => {
     const allReady = view({ programStatus: Object.fromEntries(['stackCore', 'noiseStack', 'glassV2', 'glassTile', 'datamosh', 'texture', 'distortChroma', 'ice', 'threeD', 'stretch'].map(key => [key, 'ready'])) });
     const markup = renderToStaticMarkup(

@@ -24,11 +24,16 @@ test('every WebGL program compiles and links in a real WebGL2 context', async ({
       getInitialProgramSource,
       NOISE_TYPE_MAP,
       NOISE_VARIANT_PROGRAM_KEYS,
+      SURFACE_PATTERN_TYPE_MAP,
+      GENERATOR_WITHOUT_NOISE_VARIANT,
+      getGeneratorVariant,
     } = await import(sourcesPath);
     const colorFieldPath = '/src/lib/colorFieldRenderer.ts';
     const { COLOR_FIELD_PROGRAMS } = await import(colorFieldPath);
     const colorRegionsPath = '/src/lib/colorRegionsRenderer.ts';
     const { COLOR_REGIONS_PROGRAMS } = await import(colorRegionsPath);
+    const reactionDiffusionPath = '/src/lib/reactionDiffusionRenderer.ts';
+    const { REACTION_DIFFUSION_PROGRAMS } = await import(reactionDiffusionPath);
     type Source = { vertex: string; fragment: string };
     const programs: Array<[string, Source]> = [
       ['initial', getInitialProgramSource()],
@@ -48,10 +53,18 @@ test('every WebGL program compiles and links in a real WebGL2 context', async ({
           [`${key}:${noiseVariant}`, getProgramSource(key, { noiseVariant })] as [string, Source]
         ))
       )),
+      // One Generator per surface pattern, without and with Noise.
+      ...Object.keys(SURFACE_PATTERN_TYPE_MAP).flatMap(type => (
+        [GENERATOR_WITHOUT_NOISE_VARIANT, NOISE_TYPE_MAP.simplex].map(noise => (
+          [`generator:${type}:${noise}`, getProgramSource('generator', { noiseVariant: getGeneratorVariant(noise, type) })] as [string, Source]
+        ))
+      )),
       ...Object.entries(COLOR_FIELD_PROGRAMS as Record<string, [string, string]>)
         .map(([key, [vertex, fragment]]): [string, Source] => [`colorField:${key}`, { vertex, fragment }]),
       ...Object.entries(COLOR_REGIONS_PROGRAMS as Record<string, [string, string]>)
         .map(([key, [vertex, fragment]]): [string, Source] => [`colorRegions:${key}`, { vertex, fragment }]),
+      ...Object.entries(REACTION_DIFFUSION_PROGRAMS as Record<string, [string, string]>)
+        .map(([key, [vertex, fragment]]): [string, Source] => [`reactionDiffusion:${key}`, { vertex, fragment }]),
     ];
 
     const gl = document.createElement('canvas').getContext('webgl2');
@@ -91,7 +104,8 @@ test('every WebGL program compiles and links in a real WebGL2 context', async ({
   const failures = results.filter(result => !result.ok);
   expect(failures, JSON.stringify(failures, null, 2)).toEqual([]);
   // 34 base programs (3D has one per shape), 13 Noise types for each of the 3
-  // Noise-dependent programs, 4 programs for the smooth Mesh and Freeform boundaries,
-  // and 5 programs for Color Regions compositing (base, mask, blurMask, composite, present).
-  expect(results).toHaveLength(34 + 13 * 3 + 4 + 5);
+  // Noise-dependent programs, 2 Generators for each of the 11 surface patterns, 4 programs for the smooth Mesh and Freeform boundaries,
+  // 5 programs for Color Regions compositing (base, mask, blurMask, composite, present),
+  // and 3 programs for the Reaction-Diffusion simulation (step, store, resolve).
+  expect(results).toHaveLength(34 + 13 * 3 + 2 * 11 + 4 + 5 + 3);
 });

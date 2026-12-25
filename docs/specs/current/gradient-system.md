@@ -6,11 +6,11 @@ status: current
 owners: [maintainer]
 created: 2026-07-27
 updated: 2026-12-25
-requirement_ids: [GRAD-001, GRAD-002, GRAD-003, GRAD-004, GRAD-005, GRAD-006, GRAD-007, GRAD-008, GRAD-009, GRAD-010, GRAD-011, GRAD-012, GRAD-013, GRAD-014, GRAD-015, GRAD-016, GRAD-017, GRAD-018, GRAD-019, GRAD-020, GRAD-021, GRAD-022, GRAD-023, GRAD-024, GRAD-025, GRAD-026, GRAD-027, GRAD-028, GRAD-029, GRAD-030, GRAD-031]
+requirement_ids: [GRAD-001, GRAD-002, GRAD-003, GRAD-004, GRAD-005, GRAD-006, GRAD-007, GRAD-008, GRAD-009, GRAD-010, GRAD-011, GRAD-012, GRAD-013, GRAD-014, GRAD-015, GRAD-016, GRAD-017, GRAD-018, GRAD-019, GRAD-020, GRAD-021, GRAD-022, GRAD-023, GRAD-024, GRAD-025, GRAD-026, GRAD-027, GRAD-028, GRAD-029, GRAD-030, GRAD-031, GRAD-032, GRAD-033, GRAD-034, GRAD-035, GRAD-036, GRAD-037, GRAD-038, GRAD-039, GRAD-040, GRAD-041, GRAD-042]
 related_adrs: [ADR-0001, ADR-0003, ADR-0010, ADR-0013, ADR-20261019-ice-material-field, ADR-20261223-retire-structure-input, ADR-20261224-gradient-color-field-pass]
 related_changes: [CHANGE-001, CHANGE-010, CHANGE-024, CHANGE-025, CHANGE-030, CHANGE-031, CHANGE-032, CHANGE-037, CHANGE-039, CHANGE-040, CHANGE-045, CHANGE-048, CHANGE-049]
-related_code: [src/types/colorRegions.ts, src/lib/colorRegions.ts, src/lib/colorRegionsRenderer.ts, src/features/colorRegions/colorRegionsSourceStore.ts, src/components/ColorRegionsPanel.tsx, src/components/ColorRegionsOverlay.tsx, src/lib/meshSurface.ts, src/lib/boundaryCurve.ts, src/lib/colorFieldRenderer.ts, src/lib/colorSourceHandles.ts, src/components/ColorSourceHandles.tsx, src/components/HandleLabel.tsx, src/components/BoundaryCurveEditor.tsx, src/components/FreeformEditor.tsx, src/types/gradient.ts, src/components/FreeformRampTrack.tsx, src/types/materialField.ts, src/lib/materialField.ts, src/shaders/material-field.glsl, src/types/flowGradient.ts, src/types/imageGradient.ts, src/types/renderView.ts, src/types/coneView.ts, src/store/gradientStore.ts, src/lib/gradientRampUtils.ts, src/lib/flowGradientRenderer.ts, src/lib/flowSimulation.ts, src/lib/gradientPreview.ts, src/lib/meshGradientField.ts, src/lib/meshCanvasEditing.ts, src/components/MeshGradientEditor.tsx, src/lib/sceneEvaluation.ts, src/lib/webgl.ts, src/lib/webglCapability.ts, src/lib/webglShaderSources.ts, src/lib/clothGradientRenderer.ts, src/lib/coneView.ts, src/lib/coneSeam.ts, src/lib/processedCanvasClock.ts, src/lib/presetModel.ts, src/components/GradientRamp.tsx, src/components/CustomSelect.tsx, src/components/ColorPicker.tsx, src/components/ColorPaletteGenerator.tsx, src/components/GradientCanvas.tsx, src/components/SandboxPanel.tsx, src/components/FlowGradientPanel.tsx, src/components/ClothGradientPanel.tsx, src/components/ClothCanvas.tsx, src/components/ConeApexEditor.tsx, src/components/ConeViewPanel.tsx, src/components/ExportPanel.tsx, src/lib/videoExportFrames.ts, src/adapters/types.ts, src/lib/colorSpace.ts, src/lib/cubehelix.ts, src/lib/perceptualGradient.ts, src/lib/gradientGenerator.ts, src/i18n/uiLabels.ts, src/i18n/messages.ts]
-related_tests: [src/types/colorRegions.test.ts, src/lib/colorRegions.test.ts, src/store/gradientStore.colorRegions.test.ts, src/lib/meshSurface.test.ts, src/lib/boundaryCurve.test.ts, src/lib/colorSourceHandles.test.ts, tests/e2e/gradient-editing.spec.ts, src/types/gradient.test.ts, src/types/materialField.test.ts, src/lib/materialField.test.ts, src/lib/meshDeformation.test.ts, tests/e2e/ice.spec.ts, src/types/coneView.test.ts, src/lib/flowSimulation.test.ts, src/lib/flowGradientPreset.test.ts, src/lib/meshGradient.test.ts, src/lib/meshCanvasEditing.test.ts, src/lib/proportionalRampEdit.test.ts, src/lib/sceneEvaluation.glass.test.ts, src/lib/gradientPreview.test.ts, src/lib/gradientRampOffset.test.ts, src/lib/webglTextureUpdates.test.ts, src/lib/videoExportFrames.test.ts, src/lib/coneView.test.ts, src/lib/coneSeam.test.ts, src/lib/webglCapability.test.ts, src/lib/processedCanvasClock.test.ts, src/components/ConeApexEditor.test.tsx, src/components/CustomSelect.test.tsx, src/lib/cubehelix.test.ts, src/lib/perceptualGradient.test.ts, src/lib/gradientGenerator.test.ts, src/lib/effectPipeline.test.ts, src/components/PostprocessStackPanel.test.tsx]
+related_code: [src/lib/surfacePattern.ts, src/lib/surfacePatterns.ts, src/lib/contourField.ts, src/lib/flowLines.ts, src/lib/agate.ts, src/lib/strata.ts, src/lib/interference.ts, src/lib/folds.ts, src/lib/veil.ts, src/lib/scales.ts, src/lib/quasicrystal.ts, src/lib/misregistration.ts, src/lib/thinFilm.ts, src/lib/reactionDiffusion.ts, src/lib/reactionDiffusionRenderer.ts, src/components/SurfacePatternPanel.tsx, src/types/colorRegions.ts, src/lib/colorRegions.ts, src/lib/colorRegionsRenderer.ts, src/features/colorRegions/colorRegionsSourceStore.ts, src/components/ColorRegionsPanel.tsx, src/components/ColorRegionsOverlay.tsx, src/lib/meshSurface.ts, src/lib/boundaryCurve.ts, src/lib/colorFieldRenderer.ts, src/lib/colorSourceHandles.ts, src/components/ColorSourceHandles.tsx, src/components/HandleLabel.tsx, src/components/BoundaryCurveEditor.tsx, src/components/FreeformEditor.tsx, src/types/gradient.ts, src/components/FreeformRampTrack.tsx, src/types/materialField.ts, src/lib/materialField.ts, src/shaders/material-field.glsl, src/types/flowGradient.ts, src/types/imageGradient.ts, src/types/renderView.ts, src/types/coneView.ts, src/store/gradientStore.ts, src/lib/gradientRampUtils.ts, src/lib/flowGradientRenderer.ts, src/lib/flowSimulation.ts, src/lib/gradientPreview.ts, src/lib/meshGradientField.ts, src/lib/meshCanvasEditing.ts, src/components/MeshGradientEditor.tsx, src/lib/sceneEvaluation.ts, src/lib/webgl.ts, src/lib/webglCapability.ts, src/lib/webglShaderSources.ts, src/lib/clothGradientRenderer.ts, src/lib/coneView.ts, src/lib/coneSeam.ts, src/lib/processedCanvasClock.ts, src/lib/presetModel.ts, src/components/GradientRamp.tsx, src/components/CustomSelect.tsx, src/components/ColorPicker.tsx, src/components/ColorPaletteGenerator.tsx, src/components/GradientCanvas.tsx, src/components/SandboxPanel.tsx, src/components/FlowGradientPanel.tsx, src/components/ClothGradientPanel.tsx, src/components/ClothCanvas.tsx, src/components/ConeApexEditor.tsx, src/components/ConeViewPanel.tsx, src/components/ExportPanel.tsx, src/lib/videoExportFrames.ts, src/adapters/types.ts, src/lib/colorSpace.ts, src/lib/cubehelix.ts, src/lib/perceptualGradient.ts, src/lib/gradientGenerator.ts, src/i18n/uiLabels.ts, src/i18n/messages.ts]
+related_tests: [src/lib/reactionDiffusion.test.ts, tests/e2e/reaction-diffusion.spec.ts, src/types/colorRegions.test.ts, src/lib/colorRegions.test.ts, src/store/gradientStore.colorRegions.test.ts, src/lib/meshSurface.test.ts, src/lib/boundaryCurve.test.ts, src/lib/colorSourceHandles.test.ts, tests/e2e/gradient-editing.spec.ts, src/types/gradient.test.ts, src/types/materialField.test.ts, src/lib/materialField.test.ts, src/lib/meshDeformation.test.ts, tests/e2e/ice.spec.ts, src/types/coneView.test.ts, src/lib/flowSimulation.test.ts, src/lib/flowGradientPreset.test.ts, src/lib/meshGradient.test.ts, src/lib/meshCanvasEditing.test.ts, src/lib/proportionalRampEdit.test.ts, src/lib/sceneEvaluation.glass.test.ts, src/lib/gradientPreview.test.ts, src/lib/gradientRampOffset.test.ts, src/lib/webglTextureUpdates.test.ts, src/lib/videoExportFrames.test.ts, src/lib/coneView.test.ts, src/lib/coneSeam.test.ts, src/lib/webglCapability.test.ts, src/lib/processedCanvasClock.test.ts, src/components/ConeApexEditor.test.tsx, src/components/CustomSelect.test.tsx, src/lib/cubehelix.test.ts, src/lib/perceptualGradient.test.ts, src/lib/gradientGenerator.test.ts, src/lib/effectPipeline.test.ts, src/components/PostprocessStackPanel.test.tsx]
 ---
 
 # Gradient System
@@ -23,7 +23,7 @@ Gradient Systemは、色と透明度のRamp、空間的な配置、画像由来�
 
 ### GRAD-001 対応するグラデーションとRamp
 
-現在は `linear`、`radial`、`diamond`、`angle`、`bezier`、`mesh`、`freeform` の7種類を選択できます。各グラデーションは色ストップを持ち、必要に応じて透明度ストップを持ちます。色の補間方式、色空間、変数、繰り返し、ミラーはRampの設定として保存されます。
+現在は `linear`、`radial`、`diamond`、`angle`、`bezier`、`mesh`、`freeform`の7種類を選択できます。面に模様を描く流れの線や瑪瑙の縞などはグラデーション形式ではなく、Noiseの種類です（GRAD-032〜037）。各グラデーションは色ストップを持ち、必要に応じて透明度ストップを持ちます。色の補間方式、色空間、変数、繰り返し、ミラーはRampの設定として保存されます。
 
 色ストップの位置は0〜1の範囲、色はHex値として扱います。編集後や外部データ読込後も、描画へ渡す前に安全な値へ正規化します。
 
@@ -226,6 +226,87 @@ PNG／JPG／WebP／SVGを読み込み、元画像のOKLab知覚色空間にお�
 
 各色域のグラデーションは既存のEffect Stack（Noise、Slit、Diffuse、Glass等）を通して評価した上で、WebGL2専用合成パス（`ColorRegionsRenderer`）により元の画像・SVGの鮮明な輪郭とマスクの内側だけへ合成する。これによりSVGの輪郭や元画像のディテールを崩さず、グラデーション側だけにエフェクトを適用できる。Preview・静止画／連番／動画Export・タイル出力で同一経路を共有し、画像未読込時やThumbnail生成時は通常のグラデーション描画へ安全にフォールバックする。
 
+### 模様を描くNoise（GRAD-032〜042の共通事項）
+
+流れの線、瑪瑙の縞、積層、反応拡散、干渉の帯、ひだ、光のヴェール、鱗と羽、準結晶、特色の版ずれ、薄膜の干渉色は、Noiseの種類（`noiseDistortion.type`）として選びます。画を動かす従来の種類と違い、選択中のグラデーションが各画素で参照するRampの位置を模様で置き換えます。色はグラデーションから取ります。特色の版ずれと薄膜の干渉色だけは、描いた色を加工します（GRAD-041、GRAD-042）。設定は`noiseDistortion`の種類名のフィールドに持ち、NoiseのAmount、Scale、Seed、Evolutionは使いません。動きは種類ごとの`cycles`だけで決まります。
+
+- `linear`、`radial`、`diamond`、`angle`、`bezier`では、その形式のRamp位置を下地にします。`mesh`、`freeform`はRamp位置を1つに決められないため、模様で画を縦方向にずらします。どちらも`contrast`が0（積層を除く）のとき、元のグラデーションと同じ描画です。
+- 模様はグラデーションへ直接描くため、Effect StackでNoiseを並べ替えても結果は変わりません。Noiseレイヤーの表示とSoloは、従来の種類と同じように模様にも効きます。
+- Noiseは1つなので、模様と従来のNoise、または2種類の模様は同時に使えません。Color Regionsでは全色域が同じ模様を使い、色は色域ごとのグラデーションから取ります。
+- 画像を入力にしたグラデーションとClothは、模様のRamp位置を使いません。
+
+### GRAD-032 流れの線（Flow Lines）とShapes輪郭への追従
+
+`flowLines`は、滑らかな流れの場の等値線をRampの明暗として描くNoiseの種類です。グラデーションのRamp位置を大きな色の流れとして使い、その上へ線を重ねます。設定は`noiseDistortion.flowLines`に持ち、`density`（線の密度）、`scale`（うねりの大きさ）、`contrast`（線の強さ。0では元のグラデーションと同じ描画）、`seed`、`cycles`（Animation 1ループの移動回数。整数で、負の値は逆向き）、`contourFollow`（輪郭に沿わせる強さ）、`contourReach`（沿わせる範囲。形状の短辺に対する割合）です。長さは出力の短辺の半分を単位とし、出力解像度によらず同じ模様になります。
+
+場は画素位置とループ位相だけの関数で、前フレームの状態を持ちません。場が広がる所では線の本数を2倍ずつ増やして間隔をそろえ、画素より細かくなる線は平均の濃さへ弱めます。位相は線の本数を掛ける前の場へ加え、本数を偶数に保つため、位相0と1は同じ画になります。位相はLoop Timing適用後の時刻×`cycles`で、AnimationがOFFのときは0です。タイル書き出しはフル描画と一致します。Rampの繰り返し・Mirror・Offsetは模様にも掛かります。
+
+Shapes（SHAPES-001）が有効で`contourFollow`が0より大きいとき、線は形状の輪郭の近くで輪郭と平行になり、`contourReach`の範囲で元の流れへなだらかに戻ります。形状のアルファから符号付き距離（長辺512px以下、`contourTexture`、R16F）をマスクごとに一度だけ求め、Shapesと同じ配置で参照します。この距離と重み（輪郭で最大、`contourReach`で0）はGRAD-033、GRAD-034、GRAD-036〜042と共有します。Shapesが無効のとき、または輪郭のないマスクでは追従しません。Shapesの既定の`ramp`は画を塗り直すため、線をそのまま見せるにはSHAPES-005の`original`を使います。設定欄の「この色のまま形に載せる」は、Shapesの有効化と`original`への変更を一度に行います。
+
+WebGLを使えない間の2Dプレビューは模様を省き、元のグラデーションを描きます。
+
+### GRAD-033 瑪瑙の縞（Agate）
+
+`agate`は、滑らかな場の等高線に沿って、幅と色が不規則な層をRampの色で描くNoiseの種類です。設定は`noiseDistortion.agate`に持ち、`bands`（縞の密度）、`scale`（模様の大きさ）、`contrast`（縞の強さ。0では元のグラデーションと同じ描画）、`fine`（細い縞の強さ）、`warp`（揺らぎ）と、GRAD-032と同じ意味の`seed`、`cycles`、`contourFollow`、`contourReach`です。`cycles`は1回につき縞を12本ぶん動かします。縞の色は12本周期（細い縞は48本周期）のため、位相0と1は同じ画になります。画素より細かくなる縞は中間の色へ弱めます。
+
+Shapesが有効で`contourFollow`が0より大きいとき、場は輪郭の近くで輪郭からの距離に変わり、縞が輪郭に沿って並びます。動きは輪郭から内側へ向かいます。`contourReach`より内側の画は変わりません。
+
+### GRAD-034 積層（Strata）
+
+`strata`は、グラデーションのRamp位置を高さとみなし、`layers`枚の段に切り分けて重ねるNoiseの種類です。Rampの始点側が最下段、終点側が最上段です。設定は`noiseDistortion.strata`に持ち、`layers`（2〜24）、`scale`と`relief`（段の境界を動かす起伏の大きさと強さ。`relief`が0では等間隔のまっすぐな段）、`blend`（0では1段1色、1では段をまたいで連続した色）、`shadow`と`shadowLength`（上の段が下の段へ落とす影の濃さと長さ）、`lightAngle`（光の来る向き。0度が右、90度が上）と、GRAD-032と同じ意味の`seed`、`cycles`、`contourFollow`、`contourReach`です。
+
+影はRampから取った色を暗くするだけで、明るくはしません。Diffuseの粒子は模様のない画と同じように掛かります。Shapesが有効で`contourFollow`が0より大きいとき、段は輪郭に沿って入れ子になり、輪郭では下から2段目まで下がります。最下段はShapesの背景と同じ色なので、輪郭を最下段にすると形が小さく見えるためです。影は`shadowLength`の範囲を参照するため、`contourReach`のすぐ内側にも輪郭の影響した段の影が届くことがあります。
+
+GRAD-032〜034、GRAD-036〜042は同じ仕組みを使い、画素位置とループ位相だけで決まるため、タイル書き出しとフル描画、ループの両端が一致します。
+
+### GRAD-035 反応拡散（Reaction-Diffusion）
+
+`reactionDiffusion`は、2つの物質の反応と拡散（Gray-Scottモデル）を計算し、育った模様をRampの位置として描くNoiseの種類です。設定は`noiseDistortion.reactionDiffusion`に持ち、`pattern`（`maze`迷路、`coral`珊瑚、`spots`斑点、`holes`穴）、`cells`（細かさ。短辺に並ぶ模様の数の目安）、`contrast`（模様の強さ。0では元のグラデーションと同じ描画）、`growth`（育ち具合。0で模様なし、1で仕上がり）、`seed`、`cycles`（Animation 1ループで縮んで育ち直す回数。0以上の整数）、`contourFollow`（輪郭に沿わせる深さ）です。
+
+計算は出力解像度によらない格子（模様1つにつき14セル、長辺は最大1536セルで、超える場合は模様が大きくなる）で、`seed`から決まる初期状態から毎回同じ手順で行います。育つ過程を24〜48枚のスナップショットに残し、時刻に応じた2枚を混ぜて表示するため、シークやループで計算をやり直しません。位相0と1はどちらも仕上がった状態（`growth`の値）で、間で縮んで育ち直します。
+
+Shapesが有効で`contourFollow`が0より大きいとき、格子は形状の箱に固定され、模様は形状の中だけに、輪郭から内側へ育ちます。`contourFollow`は輪郭だけから育つ深さで、形状の短辺の半分に対する割合です。それより内側には独立した種も置きます。`cells`は形状の短辺に対する数になります。形状の移動・拡大・回転では計算をやり直さず、模様は形状と一緒に動きます。`contourFollow`が0のとき、Shapesが無効のとき、輪郭のないマスクでは、格子はキャンバス全体です。模様より細い部分には模様が育たないことがあります。
+
+プレビューでは計算を複数フレームに分け、育つ様子を表示します。静止画の書き出しは仕上がりまで進めてから読み取り、動画・連番・タイル書き出しとThumbnailは仕上がった結果だけを使います。色、`contrast`、`growth`、`cycles`の変更では計算をやり直しません。浮動小数点の描画先（`EXT_color_buffer_float`）がない環境では、模様のないグラデーションを描きます。
+
+### GRAD-036 干渉の帯（Interference）
+
+`interference`は、中心の異なる2組の細い同心円を重ね、そのずれが生む大きな帯をRampの色で描くNoiseの種類です。設定は`noiseDistortion.interference`に持ち、`lines`（細い線の密度）、`bands`（帯の数）、`contrast`（模様の強さ。0では元のグラデーションと同じ描画）、`fine`（帯の中の細い線の強さ）、`warp`（帯の揺らぎ）と、GRAD-032と同じ意味の`seed`、`cycles`、`contourFollow`、`contourReach`です。`cycles`は1回につき一方の円を線1本ぶん、帯を1本ぶん動かします。2組の線が打ち消し合う帯はRampの始点側、強め合う帯は終点側の色になります。画素より細かくなる線と帯は中間の濃さへ弱めます。
+
+Shapesが有効で`contourFollow`が0より大きいとき、2組のずれは輪郭の近くで輪郭からの距離に変わり、帯が輪郭に沿って並びます。`contourReach`より内側の画は変わりません。
+
+### GRAD-037 ひだ（Folds）
+
+`folds`は、波長が同じで向きの異なる20の波を足し合わせ、枝分かれする柔らかい起伏をRampの色で描くNoiseの種類です。設定は`noiseDistortion.folds`に持ち、`density`（ひだの密度）、`scale`（ひだの向きを変える大きな流れの大きさ）、`contrast`（ひだの強さ。0では元のグラデーションと同じ描画）、`spread`（ひだが覆う広さ）、`shading`（斜面の陰影の強さ）、`lightAngle`（光の来る向き。0度が右、90度が上）と、GRAD-032と同じ意味の`seed`、`cycles`、`contourFollow`、`contourReach`です。陰影は黒や白を混ぜず、Rampの位置をずらして表します。Rampの終点側ほどひだが広がり、明るい側の色になります。
+
+Shapesが有効で`contourFollow`が0より大きいとき、輪郭の近くのひだは同じ幅のまま輪郭と平行になります。輪郭では`spread`によらずひだを出し、背景と同じ色に沈んで形が小さく見えることを防ぎます。`contourReach`より内側の画は変わりません。
+
+### GRAD-038 光のヴェール（Light Veil）
+
+`veil`は、折り重なった薄い膜を光に透かした様子を描くNoiseの種類です。膜が重なる所ほどRampの終点側の色になります。設定は`noiseDistortion.veil`に持ち、`scale`（ひだの大きさ）、`contrast`（ヴェールの強さ。0では元のグラデーションと同じ描画）、`fold`（膜の重なり）、`softness`（膜の縁の柔らかさ）、`angle`（ひだが走る向き。90度が縦）と、GRAD-032と同じ意味の`seed`、`cycles`、`contourFollow`、`contourReach`です。Shapesの輪郭の近くではひだが輪郭に沿って走ります。`contourReach`より内側の画は変わりません。
+
+### GRAD-039 鱗と羽（Scales）
+
+`scales`は、重なり合う鱗を1枚ずつグラデーションで塗るNoiseの種類です。1枚の色は、その中心にある下地のRamp位置から取ります。設定は`noiseDistortion.scales`に持ち、`scale`（鱗の大きさ）、`contrast`（模様の強さ。0では元のグラデーションと同じ描画）、`ribs`（羽のような細い筋）、`shadow`（下の鱗へ落とす影。色を暗くするだけで明るくはしません）、`sway`（列のうねり）、`variation`（1枚ごとの色のばらつき）と、GRAD-032と同じ意味の`seed`、`cycles`、`contourFollow`、`contourReach`です。Shapesの輪郭の近くでは、色が輪郭から内側へ変わります。`contourReach`より内側の画は変わりません。
+
+### GRAD-040 準結晶（Quasicrystal）
+
+`quasicrystal`は、等しい角度で並べた波を足し合わせ、対称でありながら繰り返さない模様を描くNoiseの種類です。設定は`noiseDistortion.quasicrystal`に持ち、`symmetry`（波の向きの数。4〜12の整数）、`scale`（模様の大きさ）、`contrast`（模様の強さ。0では元のグラデーションと同じ描画）、`bands`（輪の数）と、GRAD-032と同じ意味の`seed`、`cycles`、`contourFollow`、`contourReach`です。Shapesの輪郭の近くでは輪が輪郭に沿って並びます。`contourReach`より内側の画は変わりません。
+
+### GRAD-041 特色の版ずれ（Misregistration）
+
+`misregistration`は、画を3色の網点の版に分け、少しずつずらして紙へ刷った様子にするNoiseの種類です。インクはRampの25%、50%、75%の位置の色で、暗い所、中間、明るい所をそれぞれ受け持ちます。設定は`noiseDistortion.misregistration`に持ち、`dots`（網点の密度）、`contrast`（印刷の強さ。0では元の画と同じ描画）、`shift`（版のずれ）、`unevenness`（版ごとのインクのむら）、`paper`（紙の色。0で白、1で生成り）、`grain`（紙のざらつき）と、GRAD-032と同じ意味の`seed`、`cycles`、`contourFollow`、`contourReach`です。`cycles`はむらを動かし、網点は動きません。Shapesの輪郭の近くでは暗い版が濃くなります。画素より細かくなる網点は平らな濃さへ変わります。
+
+### GRAD-042 薄膜の干渉色（Thin Film）
+
+`thinFilm`は、画の上に油膜やシャボン玉のような薄い膜を重ねるNoiseの種類です。膜の厚みから3つの波長域の干渉を求め、虹色と光沢として加えます。設定は`noiseDistortion.thinFilm`に持ち、`scale`（膜の波の大きさ）、`contrast`（膜の強さ。0では元の画と同じ描画）、`thickness`と`range`（膜の厚みと厚みの差。nm）、`iridescence`（虹色の量）、`gloss`（光沢）と、GRAD-032と同じ意味の`seed`、`cycles`、`contourFollow`、`contourReach`です。Shapesの輪郭の近くでは膜が厚くなります。
+
+GRAD-041とGRAD-042は、Rampの位置ではなく描いた後の色を加工します。GRAD-041の紙の色とGRAD-042の虹色はRampにない色を含みます。Mesh、Freeform、画像でも画の位置を動かさず、アルファは変えません。DiffuseのDitherを使うときは、Ditherの後の色を加工します。HalftoneとASCIIを使うとき、画像をそのまま描くときは、先に加工します。
+
+### 模様の描画準備
+
+GRAD-032〜042の模様は、種類ごとの専用Generatorで描きます（PERF-010）。準備が終わるまでPreviewは模様のないグラデーションを表示し、終わりしだい模様に切り替えます。静止画の保存、書き出し、Thumbnailは準備の完了を待ちます。
+
 ## 他領域との関係
 
 - Preset Systemは、Gradientの設定、キーフレーム、関連するエフェクト設定を状態スナップショットとして保存します。
@@ -234,6 +315,12 @@ PNG／JPG／WebP／SVGを読み込み、元画像のOKLab知覚色空間にお�
 
 ## 変更履歴
 
+- 2026-12-25: 光のヴェール（GRAD-038）、鱗と羽（GRAD-039）、準結晶（GRAD-040）、特色の版ずれ（GRAD-041）、薄膜の干渉色（GRAD-042）をNoiseの種類として追加。
+- 2026-12-25: 面に模様を描く6種類（GRAD-032〜037）を、グラデーション形式からNoiseの種類へ移動。すべてのグラデーション形式と組み合わせられるように変更。
+- 2026-12-25: 流れの線（GRAD-032）を追加。
+- 2026-12-25: 瑪瑙の縞（GRAD-033）と積層（GRAD-034）を追加し、Shapes輪郭の距離を3形式で共有。
+- 2026-12-25: 反応拡散（GRAD-035）を追加。
+- 2026-12-25: 干渉の帯（GRAD-036）とひだ（GRAD-037）を追加し、模様を形式ごとの専用Generatorに分離。
 - 2026-12-23: 構造入力（GRAD-028）を廃止。
 - 2026-10-19: 共有Material Fieldの厚み・亀裂をRamp入力に使うGRAD-028を現行仕様化。
 - 2026-10-20: 同じ場を使うIceレイヤーをEffect StackのICE-001〜003として現行仕様化。

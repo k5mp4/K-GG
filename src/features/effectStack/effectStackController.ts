@@ -16,6 +16,7 @@ import {
   isEffectStackTransitionActive,
 } from '../../lib/effectStackTransition';
 import { renderBridge } from '../../lib/renderBridge';
+import { isSurfacePatternType } from '../../lib/surfacePatterns';
 import { prefetchEffectStackLayer } from '../../lib/shaderWarmup';
 import { useGradientStore, type GradientStore } from '../../store/gradientStore';
 import type { EffectStackKind, PostprocessStackKind } from '../../types/distortion';
@@ -56,6 +57,7 @@ const controllerStore = createStore<ControllerState>(() => ({
 function viewInput(document: GradientStore, controller: ControllerState) {
   return {
     effectPipeline: document.effectPipeline,
+    noiseIsPattern: isSurfacePatternType(document.noiseDistortion.type),
     normalMapEnabled: document.normalMap.enabled,
     imageGradientEnabled: document.imageGradient.enabled,
     ...controller,
@@ -93,6 +95,7 @@ export function getEffectStackViewStore(): StoreApi<EffectStackViewState> {
     // The document store changes every frame during playback; rebuild only
     // when an input of the view changed.
     if (document.effectPipeline === lastDocument.effectPipeline
+      && document.noiseDistortion.type === lastDocument.noiseDistortion.type
       && document.normalMap.enabled === lastDocument.normalMap.enabled
       && document.imageGradient.enabled === lastDocument.imageGradient.enabled) return;
     lastDocument = document;

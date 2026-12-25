@@ -72,4 +72,6 @@ export type RenderFrameRequest = {
   shapesMask?: ShapesMask | null;
   shapesNormalizedTime?: number;
   shapesAnimated?: boolean;
+  /** Loop phase that moves the surface patterns (Flow Lines, Agate, Strata, Interference, Folds and the others in surfacePatterns.ts); 0 while Animation is off. */
+  patternTime?: number;
 };

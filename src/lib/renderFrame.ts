@@ -60,6 +60,12 @@ function invokeBaseRender(
     request.ice,
     request.iceLightPhase ?? 0,
     request.iceSurfacePhase ?? 0,
+    {
+      time: request.patternTime ?? 0,
+      shapes: request.shapes?.enabled ? request.shapes : null,
+      mask: request.shapes?.enabled ? request.shapesMask ?? null : null,
+      live: !request.tile && (request.flowSessionId ?? 'preview') === 'preview',
+    },
   );
 }
 
@@ -112,6 +118,9 @@ export function renderFrame(ctx: WebGLContext, request: RenderFrameRequest): voi
   } else {
     invokeBaseRender(ctx, request);
   }
+
+  // Tiles of one picture share their simulations, so only a whole frame ends their use.
+  if (!request.tile) ctx.reactionDiffusion?.endFrame();
 
   if (!request.tile && request.flowSessionId === 'preview') ctx.simulation?.draw();
   // Shapes consumes the finished frame, so it runs after every other stage.

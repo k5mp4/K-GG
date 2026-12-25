@@ -43,6 +43,7 @@ uniform float u_innerShadowSize;
 uniform float u_shadowOffset;
 uniform float u_lightAngle;
 
+uniform int u_colorMode; // 0 = Gradient Ramp, 1 = original frame colours
 uniform int u_fillSource;
 uniform float u_fillAmount;
 uniform float u_fillScale;
@@ -222,6 +223,22 @@ void main() {
   // The aura may reach past the padded mask; samples there read the
   // transparent border texels, so only pixels far outside are skipped.
   bool nearShape = all(greaterThanEqual(maskUv, vec2(-0.5))) && all(lessThanEqual(maskUv, vec2(1.5)));
+
+  // Original colours: the finished frame is cut out along the softened
+  // outline. Nothing is recoloured, so depth, fill, aura and grain do not apply.
+  if (u_colorMode == 1) {
+    if (nearShape) {
+      coverage = blurMask(maskUv, max(u_softness * u_shapeUnit, 0.75))
+        * wipeMask(shapePos, u_wipeSoftness) * u_revealOpacity;
+    }
+    vec4 frame = texture(u_frameTex, frameUv);
+    float visible = clamp(coverage, 0.0, 1.0) * frame.a;
+    vec3 background = texture(u_rampTex, vec2(0.0, 0.5)).rgb;
+    fragColor = u_transparentBackground == 1
+      ? vec4(frame.rgb, visible)
+      : vec4(mix(background, frame.rgb, visible), 1.0);
+    return;
+  }
 
   if (nearShape && u_revealOpacity > 0.001) {
     float bodyWipe = wipeMask(shapePos, u_wipeSoftness);

@@ -27,6 +27,12 @@ export type ShapesSource = 'circle' | 'star' | 'text' | 'custom';
  */
 export type ShapesFillSource = 'flow' | 'ripple' | 'stripes' | 'render';
 
+/**
+ * `ramp` recolours the shape's luminance field through the Gradient Ramp;
+ * `original` keeps the finished K-GG frame as it is and only cuts it out.
+ */
+export type ShapesColorMode = 'ramp' | 'original';
+
 /** How the shape appears and disappears within each show/hide cycle. */
 export type ShapesReveal = 'none' | 'fadeGlow' | 'wipe' | 'flicker';
 
@@ -53,6 +59,7 @@ export type ShapesConfig = {
   shadowOffset: number;
   /** Direction the light comes from, in degrees (0 = right, 90 = up). */
   lightAngle: number;
+  colorMode: ShapesColorMode;
   fillSource: ShapesFillSource;
   /** How strongly the moving fill modulates the interior luminance. */
   fillAmount: number;
@@ -119,6 +126,7 @@ export const DEFAULT_SHAPES: ShapesConfig = {
   enabled: false,
   transparentBackground: false,
   source: getEnumParameterDefault('shapes.source'),
+  colorMode: getEnumParameterDefault('shapes.colorMode'),
   fillSource: getEnumParameterDefault('shapes.fillSource'),
   reveal: getEnumParameterDefault('shapes.reveal'),
   ...Object.fromEntries(SHAPES_NUMERIC_KEYS.map(key => [key, getParameterDefault(SHAPES_LIMIT_KEYS[key])])) as Record<ShapesNumericKey, number>,
@@ -135,6 +143,7 @@ export function normalizeShapesConfig(value: unknown): ShapesConfig {
       ? raw.transparentBackground
       : DEFAULT_SHAPES.transparentBackground,
     source: normalizeEnumParameter('shapes.source', raw.source),
+    colorMode: normalizeEnumParameter('shapes.colorMode', raw.colorMode),
     fillSource: normalizeEnumParameter('shapes.fillSource', raw.fillSource),
     reveal: normalizeEnumParameter('shapes.reveal', raw.reveal),
   };

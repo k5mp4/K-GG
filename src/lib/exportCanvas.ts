@@ -1,5 +1,8 @@
 import { pngInjectSrgb } from './pngIcc';
+import { finishReactionDiffusionPreview } from './reactionDiffusionRenderer';
 import { renderBridge } from './renderBridge';
+import { settleSurfacePatternProgram } from './shaderWarmup';
+import { getActiveSurfacePattern } from './surfacePatterns';
 import { useGradientStore } from '../store/gradientStore';
 import { aeEffectsRuntime, getAePreviewTiming } from './aeEffectsRuntime';
 import {
@@ -52,8 +55,12 @@ export async function getExportSourceCanvas(
   }
 
   // 通常パス: 既存の WebGL canvas をそのまま使用
+  // 模様の専用シェーダーが準備中なら、下地だけの画を保存しないように待つ
+  await settleSurfacePatternProgram(getActiveSurfacePattern(useGradientStore.getState()));
   // GPU→CPU 同期のため複数フレーム待機
   await waitForAnimationFrames(3);
+  // 反応拡散の模様が育つ途中なら、仕上がりまで進めてから読み取る
+  if (finishReactionDiffusionPreview()) await waitForAnimationFrames(2);
   // 3D表示のCanvasは、エフェクト適用後のフレームを次の描画で取り込む
   if (await aeEffectsRuntime.settlePreview()) await waitForAnimationFrames(2);
   await new Promise<void>((resolve) => setTimeout(resolve, 50));

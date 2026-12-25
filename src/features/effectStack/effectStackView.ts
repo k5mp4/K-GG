@@ -6,6 +6,7 @@ import {
   type EffectStackEnabledState,
 } from '../../lib/effectPipeline';
 import type { MessageKey } from '../../i18n/messages';
+import { withoutNoiseLayer } from '../../lib/surfacePatterns';
 import type { EffectPipelineConfig, EffectStackKind } from '../../types/distortion';
 
 /**
@@ -14,7 +15,7 @@ import type { EffectPipelineConfig, EffectStackKind } from '../../types/distorti
  * receives it as-is and renders the same panel from it.
  */
 
-export type LazyProgramKey = 'stackCore' | 'noiseStack' | 'glassV2' | 'glassTile' | 'datamosh' | 'texture' | 'distortChroma' | 'ice' | 'threeD' | 'stretch' | 'prism' | 'prismComposite' | 'normalMap' | 'blur' | 'particles';
+export type LazyProgramKey = 'generator' | 'stackCore' | 'noiseStack' | 'glassV2' | 'glassTile' | 'datamosh' | 'texture' | 'distortChroma' | 'ice' | 'threeD' | 'stretch' | 'prism' | 'prismComposite' | 'normalMap' | 'blur' | 'particles';
 export type LazyProgramStatus = 'loading' | 'ready' | 'failed' | 'fallback';
 
 /**
@@ -54,6 +55,8 @@ export type SoloSnapshot = {
 
 export type EffectStackViewInput = {
   effectPipeline: EffectPipelineConfig;
+  /** The Noise type draws a surface pattern: the Generator draws it, and the stack runs without Noise. */
+  noiseIsPattern?: boolean;
   normalMapEnabled: boolean;
   imageGradientEnabled: boolean;
   programStatus: Partial<Record<LazyProgramKey, LazyProgramStatus>>;
@@ -105,10 +108,12 @@ function layerStatus(kind: EffectStackKind, enabled: boolean, input: EffectStack
   // Diffuse-only V2 is drawn directly by the Bootstrap generator and never
   // requests stackCore, so it is genuinely applied without a lazy-program
   // ready event.
-  if (enabled && kind === 'diffuse' && canRenderV2Direct(input.effectPipeline, input.normalMapEnabled)) {
+  const stackPipeline = input.noiseIsPattern ? withoutNoiseLayer(input.effectPipeline) : input.effectPipeline;
+  if (enabled && kind === 'diffuse' && canRenderV2Direct(stackPipeline, input.normalMapEnabled)) {
     return { labelKey: 'stack.status.applied', className: 'text-emerald-300', notice: false };
   }
-  return programStatusLabel(input.programStatus[programKeyForEffect(kind)], enabled);
+  const programKey = kind === 'noise' && input.noiseIsPattern ? 'generator' : programKeyForEffect(kind);
+  return programStatusLabel(input.programStatus[programKey], enabled);
 }
 
 export function buildEffectStackView(input: EffectStackViewInput): EffectStackView {

@@ -15,7 +15,7 @@ function shapes(patch: Partial<ShapesConfig> = {}): ShapesConfig {
 describe('normalizeShapesConfig', () => {
   it('uses disabled defaults for missing or invalid values', () => {
     expect(normalizeShapesConfig(undefined)).toEqual(DEFAULT_SHAPES);
-    expect(DEFAULT_SHAPES).toMatchObject({ enabled: false, source: 'star', fillSource: 'flow', reveal: 'fadeGlow', transparentBackground: false });
+    expect(DEFAULT_SHAPES).toMatchObject({ enabled: false, source: 'star', colorMode: 'ramp', fillSource: 'flow', reveal: 'fadeGlow', transparentBackground: false });
     expect(normalizeShapesConfig({ source: 'hexagon', fillSource: 'lava', reveal: 'spin', transparentBackground: 'yes' })).toMatchObject({
       source: 'star',
       fillSource: 'flow',
