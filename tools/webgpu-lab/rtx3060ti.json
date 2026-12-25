@@ -1,0 +1,436 @@
+{
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/151.0.0.0 Safari/537.36",
+  "init": 184.2000000178814,
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "ampere",
+    "description": "",
+    "isFallbackAdapter": false,
+    "features": [
+      "depth32float-stencil8",
+      "rg11b10ufloat-renderable",
+      "texture-formats-tier1",
+      "bgra8unorm-storage",
+      "texture-compression-bc",
+      "dual-source-blending",
+      "core-features-and-limits",
+      "float32-filterable",
+      "indirect-first-instance",
+      "float32-blendable",
+      "depth-clip-control",
+      "texture-compression-bc-sliced-3d",
+      "timestamp-query",
+      "texture-formats-tier2",
+      "clip-distances",
+      "shader-f16",
+      "primitive-index",
+      "texture-component-swizzle",
+      "subgroups"
+    ],
+    "adapterLimits": {
+      "maxTextureDimension1D": 16384,
+      "maxTextureDimension2D": 16384,
+      "maxTextureDimension3D": 2048,
+      "maxTextureArrayLayers": 2048,
+      "maxBindGroups": 4,
+      "maxBindGroupsPlusVertexBuffers": 24,
+      "maxBindingsPerBindGroup": 1000,
+      "maxDynamicUniformBuffersPerPipelineLayout": 10,
+      "maxDynamicStorageBuffersPerPipelineLayout": 8,
+      "maxSampledTexturesPerShaderStage": 48,
+      "maxSamplersPerShaderStage": 16,
+      "maxStorageBuffersPerShaderStage": 16,
+      "maxStorageTexturesPerShaderStage": 8,
+      "maxUniformBuffersPerShaderStage": 12,
+      "maxUniformBufferBindingSize": 65536,
+      "maxStorageBufferBindingSize": 2147483644,
+      "minUniformBufferOffsetAlignment": 256,
+      "minStorageBufferOffsetAlignment": 256,
+      "maxVertexBuffers": 8,
+      "maxBufferSize": 2147483648,
+      "maxVertexAttributes": 30,
+      "maxVertexBufferArrayStride": 2048,
+      "maxInterStageShaderVariables": 28,
+      "maxColorAttachments": 8,
+      "maxColorAttachmentBytesPerSample": 128,
+      "maxComputeWorkgroupStorageSize": 32768,
+      "maxComputeInvocationsPerWorkgroup": 1024,
+      "maxComputeWorkgroupSizeX": 1024,
+      "maxComputeWorkgroupSizeY": 1024,
+      "maxComputeWorkgroupSizeZ": 64,
+      "maxComputeWorkgroupsPerDimension": 65535,
+      "maxImmediateSize": 64,
+      "maxStorageBuffersInFragmentStage": 16,
+      "maxStorageTexturesInFragmentStage": 8,
+      "maxStorageBuffersInVertexStage": 16,
+      "maxStorageTexturesInVertexStage": 8
+    },
+    "deviceLimits": {
+      "maxTextureDimension1D": 8192,
+      "maxTextureDimension2D": 8192,
+      "maxTextureDimension3D": 2048,
+      "maxTextureArrayLayers": 256,
+      "maxBindGroups": 4,
+      "maxBindGroupsPlusVertexBuffers": 24,
+      "maxBindingsPerBindGroup": 1000,
+      "maxDynamicUniformBuffersPerPipelineLayout": 8,
+      "maxDynamicStorageBuffersPerPipelineLayout": 4,
+      "maxSampledTexturesPerShaderStage": 16,
+      "maxSamplersPerShaderStage": 16,
+      "maxStorageBuffersPerShaderStage": 8,
+      "maxStorageTexturesPerShaderStage": 4,
+      "maxUniformBuffersPerShaderStage": 12,
+      "maxUniformBufferBindingSize": 65536,
+      "maxStorageBufferBindingSize": 134217728,
+      "minUniformBufferOffsetAlignment": 256,
+      "minStorageBufferOffsetAlignment": 256,
+      "maxVertexBuffers": 8,
+      "maxBufferSize": 268435456,
+      "maxVertexAttributes": 16,
+      "maxVertexBufferArrayStride": 2048,
+      "maxInterStageShaderVariables": 16,
+      "maxColorAttachments": 8,
+      "maxColorAttachmentBytesPerSample": 32,
+      "maxComputeWorkgroupStorageSize": 16384,
+      "maxComputeInvocationsPerWorkgroup": 256,
+      "maxComputeWorkgroupSizeX": 256,
+      "maxComputeWorkgroupSizeY": 256,
+      "maxComputeWorkgroupSizeZ": 64,
+      "maxComputeWorkgroupsPerDimension": 65535,
+      "maxImmediateSize": 64,
+      "maxStorageBuffersInFragmentStage": 8,
+      "maxStorageTexturesInFragmentStage": 4,
+      "maxStorageBuffersInVertexStage": 8,
+      "maxStorageTexturesInVertexStage": 4
+    },
+    "preferred": "bgra8unorm",
+    "timer": true
+  },
+  "tests": [
+    {
+      "w": 321,
+      "h": 181,
+      "targetBytes": 697212,
+      "glSetup": 39.5,
+      "gpuSetup": 55.19999998807907,
+      "gl": {
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Ti (0x00002489) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "compile": 27.19999998807907,
+        "timer": true
+      },
+      "compile": 53.900000005960464,
+      "gradient": {
+        "max": 0,
+        "mae": 0
+      },
+      "feedback": {
+        "max": 1,
+        "mae": 0.000005737135907012501
+      },
+      "change": {
+        "max": 24,
+        "mae": 8.376562652392673
+      },
+      "webgl": {
+        "cpu": {
+          "n": 60,
+          "mean": 0.023333333432674408,
+          "median": 0,
+          "p95": 0.09999999403953552
+        },
+        "wall": {
+          "n": 60,
+          "mean": 5.104999999205272,
+          "median": 5.0999999940395355,
+          "p95": 6.0999999940395355
+        },
+        "batches": {
+          "n": 6,
+          "mean": 0.08916666665010982,
+          "median": 0.08499999990065893,
+          "p95": 0.10999999990065892
+        },
+        "batchFps": 11214.953273110477,
+        "gpu": {
+          "n": 30,
+          "mean": 0.008902400000000003,
+          "median": 0.009216,
+          "p95": 0.01024
+        },
+        "upload": {
+          "n": 5,
+          "mean": 5.219999992847443,
+          "median": 4.9000000059604645,
+          "p95": 6.199999988079071
+        },
+        "read": {
+          "n": 5,
+          "mean": 0.8200000107288361,
+          "median": 0.800000011920929,
+          "p95": 1.100000023841858
+        }
+      },
+      "webgpu": {
+        "cpu": {
+          "n": 60,
+          "mean": 0.0766666665673256,
+          "median": 0.09999999403953552,
+          "p95": 0.19999998807907104
+        },
+        "wall": {
+          "n": 60,
+          "mean": 2.2166666661699614,
+          "median": 2.899999976158142,
+          "p95": 4.600000023841858
+        },
+        "batches": {
+          "n": 6,
+          "mean": 0.23611111111111108,
+          "median": 0.24499999980131784,
+          "p95": 0.2599999999006589
+        },
+        "batchFps": 4235.2941176470595,
+        "gpu": {
+          "n": 30,
+          "mean": 0.008738133333333334,
+          "median": 0,
+          "p95": 0.065536
+        },
+        "upload": {
+          "n": 5,
+          "mean": 0.5200000047683716,
+          "median": 0.5,
+          "p95": 0.800000011920929
+        },
+        "read": {
+          "n": 5,
+          "mean": 3.0799999952316286,
+          "median": 3.699999988079071,
+          "p95": 4.0999999940395355
+        }
+      }
+    },
+    {
+      "w": 1920,
+      "h": 1080,
+      "targetBytes": 24883200,
+      "glSetup": 14.700000017881393,
+      "gpuSetup": 4.5999999940395355,
+      "gl": {
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Ti (0x00002489) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "compile": 4.5999999940395355,
+        "timer": true
+      },
+      "compile": 4.100000023841858,
+      "gradient": {
+        "max": 1,
+        "mae": 0.000005465534979423868
+      },
+      "feedback": {
+        "max": 2,
+        "mae": 0.00001141332304526749
+      },
+      "change": {
+        "max": 24,
+        "mae": 8.376075102880659
+      },
+      "webgl": {
+        "cpu": {
+          "n": 60,
+          "mean": 0.034999998410542806,
+          "median": 0,
+          "p95": 0.09999999403953552
+        },
+        "wall": {
+          "n": 60,
+          "mean": 5.341666666666667,
+          "median": 5.300000011920929,
+          "p95": 6.200000017881393
+        },
+        "batches": {
+          "n": 6,
+          "mean": 0.15083333336644703,
+          "median": 0.1733333334326744,
+          "p95": 0.18499999990065893
+        },
+        "batchFps": 6629.834252688144,
+        "gpu": {
+          "n": 30,
+          "mean": 0.06038933333333334,
+          "median": 0.060416,
+          "p95": 0.061344
+        },
+        "upload": {
+          "n": 5,
+          "mean": 266.8400000035763,
+          "median": 270.39999997615814,
+          "p95": 272.30000001192093
+        },
+        "read": {
+          "n": 5,
+          "mean": 6.739999997615814,
+          "median": 6.4000000059604645,
+          "p95": 8.400000005960464
+        }
+      },
+      "webgpu": {
+        "cpu": {
+          "n": 60,
+          "mean": 0.10333333313465118,
+          "median": 0.09999999403953552,
+          "p95": 0.19999998807907104
+        },
+        "wall": {
+          "n": 60,
+          "mean": 3.5099999994039535,
+          "median": 3.5,
+          "p95": 4.199999988079071
+        },
+        "batches": {
+          "n": 6,
+          "mean": 0.39388888892200263,
+          "median": 0.28166666626930237,
+          "p95": 0.6633333335320155
+        },
+        "batchFps": 2538.7870237640004,
+        "gpu": {
+          "n": 30,
+          "mean": 0.07427413333333337,
+          "median": 0.065536,
+          "p95": 0.131072
+        },
+        "upload": {
+          "n": 5,
+          "mean": 4.8599999964237215,
+          "median": 4.699999988079071,
+          "p95": 5.5999999940395355
+        },
+        "read": {
+          "n": 5,
+          "mean": 9.64000000357628,
+          "median": 9.400000005960464,
+          "p95": 11.5
+        }
+      }
+    },
+    {
+      "w": 3840,
+      "h": 2160,
+      "targetBytes": 99532800,
+      "glSetup": 12.900000005960464,
+      "gpuSetup": 7.399999976158142,
+      "gl": {
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Ti (0x00002489) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "compile": 4.5999999940395355,
+        "timer": true
+      },
+      "compile": 6.700000017881393,
+      "gradient": {
+        "max": 1,
+        "mae": 0.000006590792181069959
+      },
+      "feedback": {
+        "max": 2,
+        "mae": 0.000012618955761316873
+      },
+      "change": {
+        "max": 24,
+        "mae": 8.376047333140432
+      },
+      "webgl": {
+        "cpu": {
+          "n": 60,
+          "mean": 0.025000000496705373,
+          "median": 0,
+          "p95": 0.10000002384185791
+        },
+        "wall": {
+          "n": 60,
+          "mean": 5.076666666567325,
+          "median": 5,
+          "p95": 5.9000000059604645
+        },
+        "batches": {
+          "n": 6,
+          "mean": 0.3627777777612209,
+          "median": 0.36999999980131787,
+          "p95": 0.40500000019868215
+        },
+        "batchFps": 2756.5084227904294,
+        "gpu": {
+          "n": 30,
+          "mean": 0.1872416,
+          "median": 0.18736,
+          "p95": 0.188416
+        },
+        "upload": {
+          "n": 5,
+          "mean": 256.4399999916553,
+          "median": 257,
+          "p95": 267.09999999403954
+        },
+        "read": {
+          "n": 5,
+          "mean": 17.180000007152557,
+          "median": 16.80000001192093,
+          "p95": 20.80000001192093
+        }
+      },
+      "webgpu": {
+        "cpu": {
+          "n": 60,
+          "mean": 0.06999999831120172,
+          "median": 0.09999999403953552,
+          "p95": 0.19999998807907104
+        },
+        "wall": {
+          "n": 60,
+          "mean": 3.4583333333333335,
+          "median": 3.4000000059604645,
+          "p95": 4.4000000059604645
+        },
+        "batches": {
+          "n": 6,
+          "mean": 0.5047222221891084,
+          "median": 0.4666666666666667,
+          "p95": 0.6649999996026357
+        },
+        "batchFps": 1981.2878372240993,
+        "gpu": {
+          "n": 30,
+          "mean": 0.20097706666666673,
+          "median": 0.196608,
+          "p95": 0.262144
+        },
+        "upload": {
+          "n": 5,
+          "mean": 17.019999992847442,
+          "median": 17,
+          "p95": 17.5
+        },
+        "read": {
+          "n": 5,
+          "mean": 26.680000007152557,
+          "median": 25.80000001192093,
+          "p95": 31.80000001192093
+        }
+      }
+    }
+  ],
+  "fluid": {
+    "controls": {
+      "size": 128,
+      "viscosity": 0.09,
+      "diffusion": 0.04,
+      "retention": 0.992,
+      "speed": 1.2,
+      "vorticity": 0.12,
+      "dye": 0.28,
+      "iterations": 20
+    },
+    "replayMs": 18.400000005960464,
+    "velocity": 15764,
+    "active": 2116,
+    "replay": true
+  }
+}

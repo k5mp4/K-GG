@@ -12,6 +12,7 @@ import { PostprocessOverlay } from '../../components/PostprocessOverlay';
 import { SlitOverlay } from '../../components/SlitOverlay';
 import type { VideoExportFrameRenderer } from '../../adapters';
 import type { AnimationLoop } from '../../lib/animation';
+import { useSimulationStore } from '../../store/simulationStore';
 import { useGradientStore } from '../../store/gradientStore';
 import { undo, redo } from '../../lib/history';
 import { isPostprocessLayerEnabled } from '../../lib/postprocessStack';
@@ -141,6 +142,7 @@ export function CanvasWorkspace({
     leftTab,
   } = view;
   // App全体を巻き込まないよう、Overlayが使う設定はここで購読する。
+  const editingFluid = useSimulationStore(state => state.editing);
   const clothGradient = useGradientStore(state => state.clothGradient);
   const postprocess = useGradientStore(state => state.postprocess);
   const effectPipeline = useGradientStore(state => state.effectPipeline);
@@ -337,7 +339,7 @@ export function CanvasWorkspace({
             && effectPipeline.version === 'stack-v2'
             && effectPipeline.selectedKind === 'cone'
             && isEffectStackLayerEnabled(effectPipeline, 'cone') && (
-              <ConeApexEditor width={displayW} height={displayH} visible={!compact && showGradientAnchors} />
+              <ConeApexEditor width={displayW} height={displayH} visible={!compact && !editingFluid && showGradientAnchors} />
           )}
           <DistortOverlay
             active={!compact && renderViewMode === 'canvas' && leftTab === 'postprocess' && postprocess.effectMode === 'distort' && (
@@ -373,8 +375,8 @@ export function CanvasWorkspace({
               alt=""
             />
           )}
-          {!compact && showGradientAnchors && <GradientTransformBox width={displayW} height={displayH} zoom={zoom} />}
-          <GradientAnchorEditor width={displayW} height={displayH} visible={!compact && showGradientAnchors} />
+          {!compact && !editingFluid && showGradientAnchors && <GradientTransformBox width={displayW} height={displayH} zoom={zoom} />}
+          <GradientAnchorEditor width={displayW} height={displayH} visible={!compact && !editingFluid && showGradientAnchors} />
           {!compact && renderViewMode === 'canvas' && <SlitOverlay width={displayW} height={displayH} canvasW={canvasW} canvasH={canvasH} />}
         </div>
         {!compact && renderViewMode === 'canvas' && exportProgress === null && <GradientOverlay />}

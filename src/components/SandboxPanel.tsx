@@ -13,12 +13,14 @@ import { NormalMapPanel } from './NormalMapPanel';
 import { PostprocessPanel } from './PostprocessPanel';
 import { SeamlessPanel } from './SeamlessPanel';
 import { ShapesPanel } from './ShapesPanel';
+import { SimulationPanel } from './SimulationPanel';
+import { setSimulationEnabled, useSimulationStore } from '../store/simulationStore';
 import { Toggle } from './Toggle';
 import type { RenderViewMode } from '../types/renderView';
 
 type SandboxProgramKey = 'normalMap' | 'prism' | 'particles' | 'flowGradient' | 'flowSplat' | 'flowTrail' | 'flowComposite' | 'cloth' | 'seamless' | 'shapes';
 type SandboxProgramStatus = 'loading' | 'ready' | 'failed' | 'fallback';
-type SandboxModuleKey = 'cloth' | 'normal' | 'prism' | 'particles' | 'flowGradient' | 'seamless' | 'shapes' | 'controller';
+type SandboxModuleKey = 'cloth' | 'normal' | 'prism' | 'particles' | 'flowGradient' | 'fluidParticles' | 'seamless' | 'shapes' | 'controller';
 
 type SandboxModuleProps = {
   id: SandboxModuleKey;
@@ -139,6 +141,7 @@ export function SandboxPanel({ onRenderViewModeChange }: SandboxPanelProps) {
   const controllerSettings = useSyncExternalStore(subscribeControllerSettings, getControllerSettings, getControllerSettings);
   const oscReceiver = useOscReceiverStatus();
   const [openModule, setOpenModule] = useState<SandboxModuleKey | null>('cloth');
+  const simulation = useSimulationStore();
   const moduleOpenProps = (key: SandboxModuleKey) => ({
     open: openModule === key,
     onOpenChange: (open: boolean) => setOpenModule(open ? key : null),
@@ -245,6 +248,26 @@ export function SandboxPanel({ onRenderViewModeChange }: SandboxPanelProps) {
           onToggleEnabled={(flowGradientEnabled) => setEffectPipeline({ flowGradientEnabled })}
         >
           <FlowGradientPanel />
+        </SandboxModule>
+        <SandboxModule
+          id="fluidParticles"
+          label="Fluid & Particles"
+          {...moduleOpenProps('fluidParticles')}
+          description={t('simulation.hint')}
+          enabled={simulation.enabled}
+          status={simulation.failed
+            ? { label: t('stack.status.unavailable'), className: 'text-red-300' }
+            : { label: t('stack.status.loading'), className: 'text-amber-300', quiet: !simulation.enabled || !!simulation.session }}
+          onToggleEnabled={enabled => {
+            if (enabled) {
+              setOpenModule('fluidParticles');
+              onRenderViewModeChange('canvas');
+            }
+            setSimulationEnabled(enabled);
+          }}
+          badge={betaBadge}
+        >
+          <SimulationPanel />
         </SandboxModule>
         <SandboxModule
           id="seamless"

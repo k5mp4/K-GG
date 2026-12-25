@@ -83,6 +83,8 @@ Tauri版ではカラムのヘッダーに別ウィンドウボタンを表示し
 
 ### UI-010 トップバーとSANDBOXのモジュール入口
 
+SANDBOXのFlow Gradientの下に「Fluid & Particles」を配置します。ONでメインキャンバスのグラデーションと既存エフェクトを流体の移動量で歪ませます。初期表示は流体と粒子の合成です。粒子は初期値52,000個です。粒子の色と不透明度はグラデーションランプから取得します。初期設定の「横位置」はキャンバスの左端から右端をランプの0〜100%に対応させます。「ランダム」は誕生時に選んだランプ位置を固定し、「寿命」は誕生から消滅までに左端から右端へ進みます。「ランダム＋寿命」は粒子ごとに選んだ開始位置と終了位置の間を移動します。寿命は2〜1800シミュレーションフレーム（初期値300）。一時停止中は進まず、寿命の変更時は現在のフレームで年齢を再計算します。無彩色もそのまま使います。粒子の縁や効果の強さが低い場合は背景と混ざります。粒子モードは元画像を歪ませず、合成モードは流体で歪ませた画像の上に粒子を重ねます。自動噴射を切っても、噴射の強さと流体への追従の設定に応じて粒子が動きます。パネルで強度や物理パラメータを調整し、停止・再生・リセットできます。パネルを開いて再生中はドラッグで流体を動かせます。折りたたむと変形を続けながらアンカー編集に戻ります。OFFで一時設定とGPU資源を破棄します。WebGPU非対応時は案内を表示し、通常描画を維持します。既存Particlesとは独立し、Preset、タイムライン評価、Thumbnail、オフライン書き出しには含めません。
+
 Effect Stackのレイヤー（Diffuse、Noise、Slit、Stretch、Distort、Mirror、Kaleidoscope、Voronoi、Glass、GlassTile、Datamosh、3D、Texture、Distort Chroma、Ice）を編集する入口はEffect Stackだけとし、TOPバーにはレイヤーごとのタブを表示しません。TOPバーは左から「編集中」項目、`SANDBOX`、`Export`、`Preset`の順に表示します。「編集中」項目は`編集中`のラベルと、Effect Stackで選択中のレイヤー名を表示します。レイヤーのプロパティを開いている間は選択状態で表示し、SANDBOX、Export、Presetを開いているときにclick（ホバー切替が有効な場合はhover）すると、選択中レイヤーのプロパティへ戻ります。`SANDBOX`はモジュールのON／OFFを副ラベルで表示し、`Export`と`Preset`はON／OFFの副ラベルを表示しません。
 
 レイヤーのプロパティモジュールは、見出しにレイヤー名と、そのレイヤーのON／OFFスイッチを表示します。スイッチはEffect Stackの行のトグルと同じ状態を操作します。Postprocess系レイヤー（Stretch、Distort、Mirror、Kaleidoscope、Voronoi、Glass、GlassTile、Datamosh、3D、Texture、Distort Chroma、Ice）を選択した場合も同じ見出しを使い、`Edit Layer`の選択要素とPostprocess全体のON／OFFは表示しません。Effect Stackで`Stretch`を選択すると、Scan Position、Band Height、Height Variance、Variation、Seed、Glowの各パラメータを表示します。プロパティモジュールの内部ID（`diffuse`、`noise`、`slit`、`postprocess`、`sandbox`、`export`、`preset`）は、MCPなどの制御インターフェースから従来どおり指定できます。

@@ -91,3 +91,7 @@ ClothはBase generatorとしての既存経路と、処理済みCanvasを貼るv
 今回の最適化はstorage確保、Rampの更新、GPU上限問い合わせの削減であり、シェーダー計算、Effect順序、Seed／Time、Preset schema、Export形式を変えない。GPU→CPU readbackも追加しない。実時間のGPU速度向上率は測定していない。
 
 `check:render`、`check:merge`、Browser E2E、既存RGBA captureを使用する。代表PresetのソフトウェアWebGLでの一致を、全Effect・全GPU・Nativeの保証へ拡大しない。commit間の固定GPU Release Gateは[Validation](./validation.md)とIssue #46〜#53に従う。Noise→Diffuseの見た目改善（#45）、未使用OGL、実GPU／Native確認は今回の実装と分離する。
+
+## SANDBOXのFluid & Particles
+
+有効な間だけGradientCanvasがWebGPUセッションとWebGL2の変位と元画像のテクスチャを所有する。非表示のWebGPU CanvasからtexSubImage2Dで転送し、通常の非タイルPreviewでエフェクト処理後、Shapesの前に現在のRGBA画像をコピーする。WebGPUで速度に沿って変位を移流し、保持率で減衰させる。WebGPU Canvasは1920×960。左半分のRGは符号付き平方根で符号化したUV変位（128が静止）、Bは横位置モードのフラグ。右半分はRが被覆率を掛けたランプ位置、Gが被覆率、Bが強度を掛けたマスク。粒子の重なりでは前面の粒子を優先し、境界では参照位置を補間する。WebGL側で横位置またはR/GからランプのRGBAを取得する。転送量は従来の960×960の2倍。寿命と粒子IDごとの位相差から年齢と世代を計算し、再生成とランプ参照に同じ時刻を使う。ランダム値は粒子IDと世代から決定し、リセットで再現できる。粒子マスクとランプの不透明度の積でRGBを混ぜ、シーンのアルファを維持する。背景による色補正を行わず、無彩色も含めてランプの設定に追従する。WebGLでY方向を反転し、変位先から色とアルファを一緒に取得する。画像端では座標を折り返す。タイムライン停止中はシミュレーションが再描画を要求し、再生中は既存ループが最新のテクスチャを使用する。OFFまたは破棄時に入力監視とGPU資源を解放する。オフライン出力には使用しない。Canvasを直接キャプチャする出力では変形が見える可能性があり、Spout実機は未確認。

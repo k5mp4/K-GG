@@ -261,6 +261,7 @@ type DistortMapSlot = {
 };
 
 export type WebGLContext = {
+  simulation?: { draw: () => void; dispose: () => void };
   gl: WebGL2RenderingContext;
   performanceProfiler: WebGLPerformanceProfiler | null;
   gpuDiagnostics: GpuDiagnostics;
@@ -836,6 +837,7 @@ export async function initWebGL(canvas: HTMLCanvasElement): Promise<WebGLContext
  * listeners from surviving the React component that created them.
  */
 export function disposeWebGL(ctx: WebGLContext): void {
+  ctx.simulation?.dispose();
   if (ctx.disposed) return;
   ctx.disposed = true;
   const { gl } = ctx;
@@ -1977,6 +1979,121 @@ function createFboWithTexture(gl: WebGL2RenderingContext): { fbo: WebGLFramebuff
     gl.deleteTexture(tex);
     throw error;
   }
+}
+
+const FLUID_WARP_FRAGMENT_SHADER = `
+  precision highp float;
+  uniform sampler2D u_frame;
+  uniform sampler2D u_field;
+  uniform sampler2D u_particleRamp;
+  uniform vec2 u_resolution;
+  void main() {
+    vec2 uv = gl_FragCoord.xy / u_resolution;
+    // Clamp to texel centers so linear filtering cannot cross the atlas seam.
+    float x = clamp(uv.x, 0.5 / 960.0, 1.0 - 0.5 / 960.0) * 0.5;
+    vec3 field = texture2D(u_field, vec2(x, uv.y)).rgb;
+    vec3 dots = texture2D(u_field, vec2(x + 0.5, uv.y)).rgb;
+    // WebGPU stores offsets in top-down UV. The upload flips the rows,
+    // while the vector itself still needs its Y component inverted.
+    vec2 encoded = (field.rg * 255.0 - 128.0) / 127.0;
+    vec2 offset = encoded * abs(encoded) * vec2(0.35, -0.35);
+    // Mirror beyond the frame so large eddies never stretch a single border texel.
+    vec2 sourceUv = 1.0 - abs(1.0 - abs(uv + offset));
+    vec4 scene = texture2D(u_frame, sourceUv);
+    float rampT = field.b > 0.5 ? uv.x : dots.r / max(dots.g, 1.0 / 255.0);
+    vec4 pigment = texture2D(u_particleRamp, vec2(rampT, 0.5));
+    gl_FragColor = vec4(mix(scene.rgb, pigment.rgb, dots.b * pigment.a), scene.a);
+  }
+`;
+
+export async function attachSimulation(ctx: WebGLContext, signal: AbortSignal) {
+  const { gl } = ctx;
+  const program = await createProgramAsync(
+    gl, FLUID_WARP_FRAGMENT_SHADER, ctx.shaderCompileExt, getInitialProgramSource().vertex,
+    'fluid-warp', undefined, () => signal.aborted || ctx.disposed,
+  );
+  if (signal.aborted || ctx.disposed) {
+    gl.deleteProgram(program);
+    return;
+  }
+  ctx.simulation?.dispose();
+  const fieldUniform = gl.getUniformLocation(program, 'u_field');
+  const frameUniform = gl.getUniformLocation(program, 'u_frame');
+  const rampUniform = gl.getUniformLocation(program, 'u_particleRamp');
+  const resolution = gl.getUniformLocation(program, 'u_resolution');
+  let allocatedField: WebGLTexture | undefined;
+  let frame: WebGLTexture;
+  try {
+    allocatedField = createTexture(gl);
+    frame = createTexture(gl);
+  } catch (error) {
+    if (allocatedField) gl.deleteTexture(allocatedField);
+    gl.deleteProgram(program);
+    throw error;
+  }
+  let width = 0;
+  let height = 0;
+  const texture = allocatedField;
+  let ready = false;
+  let disposed = false;
+  const layer = {
+    upload(source: HTMLCanvasElement) {
+      if (disposed || ctx.disposed || gl.isContextLost()) return;
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      try {
+        if (!ready) gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, source.width, source.height);
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, source);
+        ready = true;
+      } finally {
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+        gl.bindTexture(gl.TEXTURE_2D, null);
+      }
+    },
+    draw() {
+      if (!ready || disposed) return;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      const w = gl.drawingBufferWidth;
+      const h = gl.drawingBufferHeight;
+      if (!w || !h) return;
+      gl.viewport(0, 0, w, h);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, frame);
+      if (width !== w || height !== h) {
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        width = w;
+        height = h;
+      }
+      gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, w, h);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.useProgram(program);
+      setUniform1i(gl, fieldUniform, 0);
+      setUniform1i(gl, frameUniform, 1);
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, ctx.gradientRampTexture);
+      setUniform1i(gl, rampUniform, 2);
+      gl.uniform2f(resolution, w, h);
+      gl.disable(gl.BLEND);
+      drawArrays(ctx, 'Fluid & Particles', gl.TRIANGLES, 0, 6);
+      gl.bindTexture(gl.TEXTURE_2D, null);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, null);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, null);
+    },
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      if (ctx.simulation === layer) delete ctx.simulation;
+      gl.deleteProgram(program);
+      gl.deleteTexture(frame);
+      gl.deleteTexture(texture);
+    },
+  };
+  ctx.simulation = layer;
+  return layer;
 }
 
 export function captureEffectStackTransitionFrame(
