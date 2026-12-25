@@ -366,11 +366,11 @@ export function PresetPanel({ canvasW, canvasH, setCanvasW, setCanvasH, onPreset
   async function handleSave() {
     const trimmed = name.trim();
     if (!trimmed) return;
-    const { gradient, noiseDistortion, diffuse, imageGradient, slitScan, stretch, animation, normalMap, clothGradient, coneView, seamless, materialField, texture, distortChroma, ice, shapes, flowGradient, datamosh, manualDistort, postprocess, effectPipeline, keyframeTracks } = useGradientStore.getState();
+    const { gradient, noiseDistortion, diffuse, imageGradient, colorRegions, slitScan, stretch, animation, normalMap, clothGradient, coneView, seamless, materialField, texture, distortChroma, ice, shapes, flowGradient, datamosh, manualDistort, postprocess, effectPipeline, keyframeTracks } = useGradientStore.getState();
     // 保存する文書を記録しておき、保存中に加えた編集は未保存のまま残す。
     const checkpoint = captureHistoryCheckpoint();
     const state = createPresetSaveState({
-      gradient, noiseDistortion, diffuse, imageGradient, slitScan, stretch,
+      gradient, noiseDistortion, diffuse, imageGradient, colorRegions, slitScan, stretch,
       animation, normalMap, clothGradient, coneView, seamless, materialField, texture, distortChroma, ice, shapes, flowGradient, datamosh,
       manualDistort, postprocess, effectPipeline,
       keyframeTracks,

@@ -659,6 +659,8 @@ export const enMessages = {
     'spout.status.ready': 'Ready',
     'spout.status.sending': 'Sending',
     'spout.status.error': 'Error',
+    'colorRegions.title': 'Color Regions',
+    'colorRegions.description': 'Load an image or SVG and click color regions to apply per-region K-GG gradients with Soft Light or other blend modes.',
 } as const;
 
 export type MessageKey = keyof typeof enMessages;
@@ -1142,6 +1144,8 @@ export const jaMessages = {
   'spout.status.ready': '待機中',
   'spout.status.sending': '送信中',
   'spout.status.error': 'エラー',
+  'colorRegions.title': '色域グラデーション',
+  'colorRegions.description': '画像・SVGを読み込み、クリックした色域ごとにK-GGグラデーションをソフトライト等で合成します。',
 } satisfies Record<MessageKey, string>;
 
 export const messages = { en: enMessages, ja: jaMessages } as const;

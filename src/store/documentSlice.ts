@@ -3,6 +3,7 @@ import type { ClothGradientConfig } from '../types/clothGradient';
 import type { ConeViewConfig } from '../types/coneView';
 import type { FlowGradientConfig } from '../types/flowGradient';
 import type { ImageGradientConfig } from '../types/imageGradient';
+import type { ColorRegion, ColorRegionsConfig } from '../types/colorRegions';
 import type { GradientConfig, MeshEdge, Vec2Tuple } from '../types/gradient';
 import type {
   DiffuseConfig,
@@ -33,6 +34,7 @@ export type DocumentState = {
   noiseDistortion: NoiseDistortionConfig;
   diffuse: DiffuseConfig;
   imageGradient: ImageGradientConfig;
+  colorRegions: ColorRegionsConfig;
   slitScan: SlitScanConfig;
   stretch: StretchConfig;
   animation: import('../types/animation').AnimationConfig;
@@ -74,6 +76,11 @@ export type DocumentActions = {
   setNoiseDistortion: (value: Partial<NoiseDistortionConfig>) => void;
   setDiffuse: (value: Partial<DiffuseConfig>) => void;
   setImageGradient: (value: Partial<ImageGradientConfig>) => void;
+  setColorRegions: (value: Partial<ColorRegionsConfig>) => void;
+  selectColorRegion: (regionId: string | null) => void;
+  upsertColorRegion: (region: ColorRegion, select?: boolean) => void;
+  updateColorRegion: (regionId: string, patch: Partial<ColorRegion>) => void;
+  removeColorRegion: (regionId: string) => void;
   setSlitScan: (value: Partial<SlitScanConfig>) => void;
   setStretch: (value: Partial<StretchConfig>) => void;
   setAnimation: (value: Partial<import('../types/animation').AnimationConfig>) => void;
@@ -115,6 +122,10 @@ export function createDocumentState(defaults: DocumentDefaults): DocumentState {
     noiseDistortion: { ...defaults.noiseDistortion },
     diffuse: { ...defaults.diffuse },
     imageGradient: { ...defaults.imageGradient },
+    colorRegions: {
+      ...defaults.colorRegions,
+      regions: defaults.colorRegions.regions.map(region => ({ ...region })),
+    },
     slitScan: { ...defaults.slitScan },
     stretch: { ...defaults.stretch },
     animation: { ...defaults.animation },

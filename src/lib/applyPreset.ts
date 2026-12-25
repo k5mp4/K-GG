@@ -12,6 +12,7 @@ import { normalizeIceConfig } from '../types/ice';
 import { stripSlitPhaseMotionFields } from '../types/distortion';
 import { normalizeFlowGradientConfig } from '../types/flowGradient';
 import { normalizeImageGradientConfig } from '../types/imageGradient';
+import { normalizeColorRegionsConfig } from '../types/colorRegions';
 import { normalizeSeamlessConfig } from '../types/seamless';
 import { normalizeShapesConfig } from '../types/shapes';
 import { normalizeMaterialFieldConfig } from '../types/materialField';
@@ -71,6 +72,7 @@ export function preparePresetToDocument(preset: Preset): PreparedPreset {
   delete loadedDiffuse.luminanceCurve;
   commands.setDiffuse(loadedDiffuse);
   commands.setImageGradient(normalizeImageGradientConfig(s.imageGradient, s.imageGradient ? 0 : STORE_DEFAULTS.imageGradient.anchorInfluence));
+  commands.setColorRegions(normalizeColorRegionsConfig(s.colorRegions));
   if (s.slitScan) {
     const loadedSlit = { ...STORE_DEFAULTS.slitScan, ...stripSlitPhaseMotionFields(s.slitScan) };
     delete (loadedSlit as Record<string, unknown>).autoLoop;

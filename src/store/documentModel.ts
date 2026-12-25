@@ -9,6 +9,7 @@ import { DEFAULT_SHAPES } from '../types/shapes';
 import { DEFAULT_DIFFUSE_ASCII_CHARSET, DEFAULT_DIFFUSE_BACKGROUND_COLOR } from '../types/distortion';
 import type { DiffuseAdaptiveChannel, DiffuseApplyMode, DiffuseConfig, DiffuseHalftoneShape, ManualDistortConfig, NoiseDistortionConfig, PostprocessConfig } from '../types/distortion';
 import { IMAGE_GRADIENT_DEFAULTS } from '../types/imageGradient';
+import { DEFAULT_COLOR_REGIONS } from '../types/colorRegions';
 import { gradientRampPresets } from '../lib/gradientRampUtils';
 import type { PropertyTrack } from '../types/keyframe';
 import { normalizePropertyTrack } from '../types/keyframe';
@@ -202,6 +203,7 @@ export const STORE_DEFAULTS = {
     grainBezier: [...IDENTITY_DIFFUSE_BEZIER] as DiffuseConfig['grainBezier'],
   },
   imageGradient: IMAGE_GRADIENT_DEFAULTS,
+  colorRegions: DEFAULT_COLOR_REGIONS,
   slitScan: {
     enabled: false,
     mode: 'linear' as const,

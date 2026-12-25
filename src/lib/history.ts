@@ -25,6 +25,7 @@ const DOCUMENT_KEYS = [
   'noiseDistortion',
   'diffuse',
   'imageGradient',
+  'colorRegions',
   'slitScan',
   'stretch',
   'animation',
