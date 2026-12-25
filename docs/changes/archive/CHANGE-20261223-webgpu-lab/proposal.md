@@ -2,7 +2,7 @@
 type: change
 id: CHANGE-20261223-webgpu-lab
 title: WebGPU rendering and fluid feasibility
-status: review
+status: archived
 change_kind: X
 owners: [maintainer]
 created: 2026-12-23
@@ -12,6 +12,9 @@ related_adrs: [ADR-20261223-webgpu-lab]
 related_code: [src/components/SimulationPanel.tsx, src/components/GradientCanvas.tsx, src/rendering/webgpu/preview.mjs, src/lib/renderFrame.ts, src/lib/webgl.ts, tools/webgpu-lab/lab.mjs, tools/webgpu-lab/flow.mjs, tools/webgpu-lab/flow.wgsl, tools/webgpu-lab/vectorField.mjs, tools/webgpu-lab/vectorField.wgsl]
 related_tests: [tools/webgpu-lab/run.mjs, tools/webgpu-lab/check-sandbox.mjs, src/lib/renderFrame.test.ts, src/components/SandboxPanel.test.tsx]
 human_review: required
+outcome: follow-up
+migration: historical
+follow_up: "issue-needed: 人間レビュー、Tauri・Firefox・Safari・別GPU・長時間運転・device lossの確認"
 ---
 
 # WebGPU描画と流体の技術検証
@@ -38,3 +41,10 @@ Direct request。流体や映像解析のためCompute導入を検討する。�
 ## 主なリスクと未決定事項
 
 別GPUの浮動小数点差と同期方式による測定偏りを記録する。正式統合と標準化の可否は後続判断。有効時は既存PreviewとGPU負荷が重なる。
+
+## Finalization
+
+- Finalized: 2026-12-25
+- Outcome: `follow-up`
+- Mode: historical migration; this move does not claim that every acceptance criterion passed.
+- Follow-up: issue-needed: 人間レビュー、Tauri・Firefox・Safari・別GPU・長時間運転・device lossの確認
