@@ -55,4 +55,28 @@ describe('gradientStore colorRegions bidirectional sync', () => {
     expect(useGradientStore.getState().colorRegions.regions.map(r => r.id)).toEqual(['r1']);
     expect(useGradientStore.getState().colorRegions.activeRegionId).toBe('r1');
   });
+
+  it('keeps independent gradient anchors per color region across edits and switches', () => {
+    const r1 = createColorRegion({ id: 'left', seedColor: '#2255AA' });
+    const r2 = createColorRegion({ id: 'right', seedColor: '#DD5533' });
+    useGradientStore.getState().upsertColorRegion(r1, true);
+    useGradientStore.getState().setGradient({
+      anchors: [[0.1, 0.2], [0.4, 0.8], [0.5, 0.5], [0.5, 0.5]],
+    });
+
+    useGradientStore.getState().upsertColorRegion(r2, true);
+    useGradientStore.getState().setGradient({
+      anchors: [[0.6, 0.9], [0.95, 0.15], [0.5, 0.5], [0.5, 0.5]],
+    });
+
+    // Switch back to r1 -> r1's custom anchors are intact
+    useGradientStore.getState().selectColorRegion('left');
+    expect(useGradientStore.getState().gradient.anchors?.[0]).toEqual([0.1, 0.2]);
+    expect(useGradientStore.getState().gradient.anchors?.[1]).toEqual([0.4, 0.8]);
+
+    // Switch back to r2 -> r2's custom anchors are intact
+    useGradientStore.getState().selectColorRegion('right');
+    expect(useGradientStore.getState().gradient.anchors?.[0]).toEqual([0.6, 0.9]);
+    expect(useGradientStore.getState().gradient.anchors?.[1]).toEqual([0.95, 0.15]);
+  });
 });

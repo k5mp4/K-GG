@@ -49,8 +49,12 @@ export const COLOR_REGION_TOLERANCE_MAX = 0.6;
 export const COLOR_REGION_TOLERANCE_DEFAULT = 0.14;
 
 export const COLOR_REGION_FEATHER_MIN = 0;
-export const COLOR_REGION_FEATHER_MAX = 0.25;
+export const COLOR_REGION_FEATHER_MAX = 0.5;
 export const COLOR_REGION_FEATHER_DEFAULT = 0.04;
+
+export const COLOR_REGION_SMOOTH_MIN = 0;
+export const COLOR_REGION_SMOOTH_MAX = 40;
+export const COLOR_REGION_SMOOTH_DEFAULT = 0;
 
 export type ColorRegion = {
   id: string;
@@ -62,8 +66,10 @@ export type ColorRegion = {
   excludedColors: string[];
   /** OKLab color distance threshold (0.01..0.60). */
   tolerance: number;
-  /** Soft edge transition width in OKLab distance (0..0.25). */
+  /** Soft edge transition width in OKLab distance (0..0.50). */
   feather: number;
+  /** Spatial Gaussian blur radius applied to the region mask in output pixels (0..40). */
+  smooth: number;
   /** False = select all similar colors across image; true = flood-fill from seedPoint. */
   contiguous: boolean;
   /** Representative UV in image space (bottom-left origin [0..1, 0..1]) used for contiguous flood-fill. */
@@ -277,6 +283,7 @@ export function createColorRegion(params: {
   opacity?: number;
   tolerance?: number;
   feather?: number;
+  smooth?: number;
   contiguous?: boolean;
 }): ColorRegion {
   const seed = normalizeHex(params.seedColor, '#808080');
@@ -290,6 +297,7 @@ export function createColorRegion(params: {
     excludedColors: [],
     tolerance: clampFinite(params.tolerance, COLOR_REGION_TOLERANCE_MIN, COLOR_REGION_TOLERANCE_MAX, COLOR_REGION_TOLERANCE_DEFAULT),
     feather: clampFinite(params.feather, COLOR_REGION_FEATHER_MIN, COLOR_REGION_FEATHER_MAX, COLOR_REGION_FEATHER_DEFAULT),
+    smooth: clampFinite(params.smooth, COLOR_REGION_SMOOTH_MIN, COLOR_REGION_SMOOTH_MAX, COLOR_REGION_SMOOTH_DEFAULT),
     contiguous: Boolean(params.contiguous),
     ...(params.seedPoint ? { seedPoint: normalizeUvPoint(params.seedPoint) } : {}),
     blendMode: COLOR_REGION_BLEND_MODES.includes(params.blendMode as ColorRegionBlendMode)
@@ -324,6 +332,7 @@ export function normalizeColorRegion(value: unknown, index = 0): ColorRegion | n
     excludedColors,
     tolerance: clampFinite(raw.tolerance, COLOR_REGION_TOLERANCE_MIN, COLOR_REGION_TOLERANCE_MAX, COLOR_REGION_TOLERANCE_DEFAULT),
     feather: clampFinite(raw.feather, COLOR_REGION_FEATHER_MIN, COLOR_REGION_FEATHER_MAX, COLOR_REGION_FEATHER_DEFAULT),
+    smooth: clampFinite(raw.smooth, COLOR_REGION_SMOOTH_MIN, COLOR_REGION_SMOOTH_MAX, COLOR_REGION_SMOOTH_DEFAULT),
     contiguous: typeof raw.contiguous === 'boolean' ? raw.contiguous : false,
     ...(seedPoint ? { seedPoint } : {}),
     blendMode,

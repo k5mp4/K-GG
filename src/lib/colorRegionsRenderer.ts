@@ -3,6 +3,7 @@ import { computeColorRegionMask, type ColorRegionAnalysis } from './colorRegions
 import {
   COLOR_REGION_BLEND_MODE_INDEX,
   COLOR_REGION_FIT_MODE_INDEX,
+  COLOR_REGION_SMOOTH_MAX,
   MAX_REGION_EXCLUDES,
   MAX_REGION_SEEDS,
   type ColorRegion,
@@ -26,7 +27,6 @@ vec2 canvasUvToImageUv(vec2 uv, vec2 fullSize, vec2 sourceSize, int fitMode, out
   vec2 outUv = uv;
   inside = true;
   if (fitMode == 0) {
-    // contain
     if (iAspect > cAspect) {
       float scaleY = cAspect / iAspect;
       outUv.y = (uv.y - 0.5) / scaleY + 0.5;
@@ -38,7 +38,6 @@ vec2 canvasUvToImageUv(vec2 uv, vec2 fullSize, vec2 sourceSize, int fitMode, out
       inside = false;
     }
   } else if (fitMode == 1) {
-    // cover
     if (iAspect > cAspect) {
       outUv.x = 0.5 + (uv.x - 0.5) * (cAspect / iAspect);
     } else {
@@ -46,6 +45,59 @@ vec2 canvasUvToImageUv(vec2 uv, vec2 fullSize, vec2 sourceSize, int fitMode, out
     }
   }
   return clamp(outUv, 0.0, 1.0);
+}
+`;
+
+const REGION_MASK_GLSL = `
+float srgbToLinear(float c) {
+  float x = clamp(c, 0.0, 1.0);
+  return x <= 0.04045 ? x / 12.92 : pow((x + 0.055) / 1.055, 2.4);
+}
+
+vec3 rgbToOklab(vec3 rgb) {
+  float lr = srgbToLinear(rgb.r);
+  float lg = srgbToLinear(rgb.g);
+  float lb = srgbToLinear(rgb.b);
+  float l = pow(max(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb, 0.0), 1.0 / 3.0);
+  float m = pow(max(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb, 0.0), 1.0 / 3.0);
+  float s = pow(max(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb, 0.0), 1.0 / 3.0);
+  return vec3(
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s
+  );
+}
+
+float computeRawRegionMask(vec4 srcColor) {
+  if (srcColor.a <= 0.002) return 0.0;
+  if (u_useMaskTex == 1) {
+    vec2 globalUv = (u_tileOffset + v_uv * u_tileSize) / max(u_fullSize, vec2(1.0));
+    bool inside;
+    vec2 imgUv = canvasUvToImageUv(globalUv, u_fullSize, u_sourceSize, u_fitMode, inside);
+    if (!inside) return 0.0;
+    return texture(u_maskTex, vec2(imgUv.x, 1.0 - imgUv.y)).r;
+  }
+  if (u_seedCount <= 0) return 0.0;
+  vec3 lab = rgbToOklab(srcColor.rgb);
+  float minSeed = 1.0e6;
+  for (int i = 0; i < ${MAX_REGION_SEEDS}; i++) {
+    if (i >= u_seedCount) break;
+    minSeed = min(minSeed, distance(lab, u_seedOklab[i]));
+  }
+  float f = max(u_feather, 0.0005);
+  float w = 1.0 - smoothstep(u_tolerance, u_tolerance + f, minSeed);
+  if (w <= 0.0) return 0.0;
+
+  if (u_excludeCount > 0) {
+    float minExcl = 1.0e6;
+    for (int i = 0; i < ${MAX_REGION_EXCLUDES}; i++) {
+      if (i >= u_excludeCount) break;
+      minExcl = min(minExcl, distance(lab, u_excludeOklab[i]));
+    }
+    float cut = u_tolerance * 0.75;
+    w *= smoothstep(cut, cut + f, minExcl);
+  }
+  return w * srcColor.a;
 }
 `;
 
@@ -70,10 +122,8 @@ void main() {
   o_color = texture(u_source, vec2(imgUv.x, 1.0 - imgUv.y));
 }`;
 
-const COMPOSITE_FRAGMENT = `${VERSION}
-uniform sampler2D u_base;
+const MASK_FRAGMENT = `${VERSION}
 uniform sampler2D u_source;
-uniform sampler2D u_gradTex;
 uniform sampler2D u_maskTex;
 
 uniform vec2 u_fullSize;
@@ -90,6 +140,68 @@ uniform int u_excludeCount;
 uniform float u_tolerance;
 uniform float u_feather;
 
+in vec2 v_uv;
+out vec4 o_color;
+
+${FIT_UV_GLSL}
+${REGION_MASK_GLSL}
+
+void main() {
+  vec4 src = texture(u_source, v_uv);
+  float m = computeRawRegionMask(src);
+  o_color = vec4(m, 0.0, 0.0, 1.0);
+}`;
+
+// Separable 1D Gaussian blur for smooth spatial region thresholds.
+const BLUR_MASK_FRAGMENT = `${VERSION}
+uniform sampler2D u_maskIn;
+uniform vec2 u_texelStep; // (1/vpW, 0) or (0, 1/vpH)
+uniform float u_radius;   // blur radius in pixels
+in vec2 v_uv;
+out vec4 o_color;
+void main() {
+  float r = clamp(u_radius, 0.0, ${COLOR_REGION_SMOOTH_MAX.toFixed(1)});
+  if (r <= 0.05) {
+    o_color = texture(u_maskIn, v_uv);
+    return;
+  }
+  float sigma = max(r * 0.45, 0.5);
+  float stepScale = max(1.0, r / 16.0);
+  float sum = texture(u_maskIn, v_uv).r;
+  float total = 1.0;
+  for (int i = 1; i <= 16; i++) {
+    float offsetPx = float(i) * stepScale;
+    if (offsetPx > r * 1.15) break;
+    float w = exp(-0.5 * (offsetPx * offsetPx) / (sigma * sigma));
+    vec2 delta = u_texelStep * offsetPx;
+    sum += (texture(u_maskIn, v_uv + delta).r + texture(u_maskIn, v_uv - delta).r) * w;
+    total += 2.0 * w;
+  }
+  o_color = vec4(clamp(sum / total, 0.0, 1.0), 0.0, 0.0, 1.0);
+}`;
+
+const COMPOSITE_FRAGMENT = `${VERSION}
+uniform sampler2D u_base;
+uniform sampler2D u_source;
+uniform sampler2D u_gradTex;
+uniform sampler2D u_maskTex;
+uniform sampler2D u_blurredMaskTex;
+
+uniform vec2 u_fullSize;
+uniform vec2 u_tileSize;
+uniform vec2 u_tileOffset;
+uniform vec2 u_sourceSize;
+uniform int u_fitMode;
+
+uniform int u_useBlurredMask;
+uniform int u_useMaskTex;
+uniform vec3 u_seedOklab[${MAX_REGION_SEEDS}];
+uniform int u_seedCount;
+uniform vec3 u_excludeOklab[${MAX_REGION_EXCLUDES}];
+uniform int u_excludeCount;
+uniform float u_tolerance;
+uniform float u_feather;
+
 uniform int u_blendMode;
 uniform float u_opacity;
 
@@ -97,25 +209,7 @@ in vec2 v_uv;
 out vec4 o_color;
 
 ${FIT_UV_GLSL}
-
-float srgbToLinear(float c) {
-  float x = clamp(c, 0.0, 1.0);
-  return x <= 0.04045 ? x / 12.92 : pow((x + 0.055) / 1.055, 2.4);
-}
-
-vec3 rgbToOklab(vec3 rgb) {
-  float lr = srgbToLinear(rgb.r);
-  float lg = srgbToLinear(rgb.g);
-  float lb = srgbToLinear(rgb.b);
-  float l = pow(max(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb, 0.0), 1.0 / 3.0);
-  float m = pow(max(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb, 0.0), 1.0 / 3.0);
-  float s = pow(max(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb, 0.0), 1.0 / 3.0);
-  return vec3(
-    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
-    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
-    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s
-  );
-}
+${REGION_MASK_GLSL}
 
 // W3C / Adobe Soft Light
 float softLightChannel(float b, float s) {
@@ -176,42 +270,12 @@ vec3 applyBlendMode(vec3 b, vec3 s, int mode) {
   return s;
 }
 
-float computeRegionMask(vec4 srcColor) {
-  if (srcColor.a <= 0.002) return 0.0;
-  if (u_useMaskTex == 1) {
-    vec2 globalUv = (u_tileOffset + v_uv * u_tileSize) / max(u_fullSize, vec2(1.0));
-    bool inside;
-    vec2 imgUv = canvasUvToImageUv(globalUv, u_fullSize, u_sourceSize, u_fitMode, inside);
-    if (!inside) return 0.0;
-    return texture(u_maskTex, vec2(imgUv.x, 1.0 - imgUv.y)).r;
-  }
-  if (u_seedCount <= 0) return 0.0;
-  vec3 lab = rgbToOklab(srcColor.rgb);
-  float minSeed = 1.0e6;
-  for (int i = 0; i < ${MAX_REGION_SEEDS}; i++) {
-    if (i >= u_seedCount) break;
-    minSeed = min(minSeed, distance(lab, u_seedOklab[i]));
-  }
-  float f = max(u_feather, 0.0005);
-  float w = 1.0 - smoothstep(u_tolerance, u_tolerance + f, minSeed);
-  if (w <= 0.0) return 0.0;
-
-  if (u_excludeCount > 0) {
-    float minExcl = 1.0e6;
-    for (int i = 0; i < ${MAX_REGION_EXCLUDES}; i++) {
-      if (i >= u_excludeCount) break;
-      minExcl = min(minExcl, distance(lab, u_excludeOklab[i]));
-    }
-    float cut = u_tolerance * 0.75;
-    w *= smoothstep(cut, cut + f, minExcl);
-  }
-  return w * srcColor.a;
-}
-
 void main() {
   vec4 base = texture(u_base, v_uv);
   vec4 src = texture(u_source, v_uv);
-  float mask = computeRegionMask(src);
+  float mask = u_useBlurredMask == 1
+    ? texture(u_blurredMaskTex, v_uv).r * src.a
+    : computeRawRegionMask(src);
   if (mask <= 0.0001 || u_opacity <= 0.0001) {
     o_color = base;
     return;
@@ -232,6 +296,8 @@ void main() {
 
 export const COLOR_REGIONS_PROGRAMS = {
   base: [FULLSCREEN_VERTEX, BASE_FRAGMENT],
+  mask: [FULLSCREEN_VERTEX, MASK_FRAGMENT],
+  blurMask: [FULLSCREEN_VERTEX, BLUR_MASK_FRAGMENT],
   composite: [FULLSCREEN_VERTEX, COMPOSITE_FRAGMENT],
   present: [FULLSCREEN_VERTEX, PRESENT_FRAGMENT],
 } as const;
@@ -263,14 +329,6 @@ export type ColorRegionsCompositeRegionInput = {
   tile?: TileRenderOptions;
 };
 
-/**
- * Post-Effect-Stack Color Regions compositor:
- * 1. `beginFrame`: renders the crisp original source image/SVG into an FBO.
- * 2. For each enabled region, the caller runs K-GG's full Gradient + Effect Stack
- *    pipeline to the backbuffer, then calls `compositeFromBackbuffer` to blend
- *    that effect-processed gradient strictly inside the crisp color region mask.
- * 3. `present`: writes the accumulated crisp result to the default framebuffer.
- */
 export type ColorRegionsRenderer = {
   beginFrame(input: ColorRegionsFrameBeginInput): boolean;
   compositeFromBackbuffer(input: ColorRegionsCompositeRegionInput): boolean;
@@ -302,6 +360,10 @@ export function createColorRegionsRenderer(gl: WebGL2RenderingContext): ColorReg
   let pingFbo: WebGLFramebuffer | null = null;
   let pongTex: WebGLTexture | null = null;
   let pongFbo: WebGLFramebuffer | null = null;
+  let maskPingTex: WebGLTexture | null = null;
+  let maskPingFbo: WebGLFramebuffer | null = null;
+  let maskPongTex: WebGLTexture | null = null;
+  let maskPongFbo: WebGLFramebuffer | null = null;
 
   let currentReadTex: WebGLTexture | null = null;
   let nextWriteIsPing = true;
@@ -323,10 +385,15 @@ export function createColorRegionsRenderer(gl: WebGL2RenderingContext): ColorReg
     return tex;
   }
 
-  function createTarget(w: number, h: number): { tex: WebGLTexture; fbo: WebGLFramebuffer } {
+  function createTarget(
+    w: number,
+    h: number,
+    internalFormat: number = gl.RGBA8,
+    format: number = gl.RGBA,
+  ): { tex: WebGLTexture; fbo: WebGLFramebuffer } {
     const tex = ownTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texImage2D(gl.TEXTURE_2D, 0, internalFormat, w, h, 0, format, gl.UNSIGNED_BYTE, null);
     const fbo = gl.createFramebuffer();
     if (!fbo) throw new Error('ColorRegions framebuffer allocation failed');
     framebuffers.push(fbo);
@@ -338,25 +405,31 @@ export function createColorRegionsRenderer(gl: WebGL2RenderingContext): ColorReg
     return { tex, fbo };
   }
 
+  function removeTex(t: WebGLTexture | null) {
+    if (!t) return;
+    gl.deleteTexture(t);
+    const idx = textures.indexOf(t);
+    if (idx >= 0) textures.splice(idx, 1);
+  }
+
+  function removeFbo(f: WebGLFramebuffer | null) {
+    if (!f) return;
+    gl.deleteFramebuffer(f);
+    const idx = framebuffers.indexOf(f);
+    if (idx >= 0) framebuffers.splice(idx, 1);
+  }
+
   function releaseTargets() {
-    const removeTex = (t: WebGLTexture | null) => {
-      if (!t) return;
-      gl.deleteTexture(t);
-      const idx = textures.indexOf(t);
-      if (idx >= 0) textures.splice(idx, 1);
-    };
-    const removeFbo = (f: WebGLFramebuffer | null) => {
-      if (!f) return;
-      gl.deleteFramebuffer(f);
-      const idx = framebuffers.indexOf(f);
-      if (idx >= 0) framebuffers.splice(idx, 1);
-    };
     removeTex(fittedSourceTex); fittedSourceTex = null;
     removeFbo(fittedSourceFbo); fittedSourceFbo = null;
     removeTex(pingTex); pingTex = null;
     removeFbo(pingFbo); pingFbo = null;
     removeTex(pongTex); pongTex = null;
     removeFbo(pongFbo); pongFbo = null;
+    removeTex(maskPingTex); maskPingTex = null;
+    removeFbo(maskPingFbo); maskPingFbo = null;
+    removeTex(maskPongTex); maskPongTex = null;
+    removeFbo(maskPongFbo); maskPongFbo = null;
     currentReadTex = null;
   }
 
@@ -376,6 +449,16 @@ export function createColorRegionsRenderer(gl: WebGL2RenderingContext): ColorReg
     pongFbo = pong.fbo;
     gl.bindTexture(gl.TEXTURE_2D, capturedGradTexture);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, vpW, vpH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  }
+
+  function ensureMaskBlurTargets(vpW: number, vpH: number) {
+    if (maskPingTex && maskPongTex) return;
+    const mPing = createTarget(vpW, vpH, gl.R8, gl.RED);
+    maskPingTex = mPing.tex;
+    maskPingFbo = mPing.fbo;
+    const mPong = createTarget(vpW, vpH, gl.R8, gl.RED);
+    maskPongTex = mPong.tex;
+    maskPongFbo = mPong.fbo;
   }
 
   function getProgram(key: ProgramKey): CompiledProgram {
@@ -496,6 +579,7 @@ export function createColorRegionsRenderer(gl: WebGL2RenderingContext): ColorReg
     const [vpW, vpH, ox, oy] = resolveViewport(input.width, input.height, input.tile);
     if (vpW !== targetW || vpH !== targetH) return false;
     const { region, analysis, sourceVersion } = input;
+    const smoothRadius = Math.max(0, Math.min(COLOR_REGION_SMOOTH_MAX, region.smooth ?? 0));
 
     return withSavedState(() => {
       // Capture the Effect-Stack-processed gradient frame from the default framebuffer.
@@ -541,6 +625,57 @@ export function createColorRegionsRenderer(gl: WebGL2RenderingContext): ColorReg
         excludeBuf[e * 3 + 2] = lab.b;
       }
 
+      const fitIdx = COLOR_REGION_FIT_MODE_INDEX[input.fitMode] ?? 0;
+      let useBlurredMask = 0;
+
+      if (smoothRadius > 0.05) {
+        ensureMaskBlurTargets(vpW, vpH);
+        gl.viewport(0, 0, vpW, vpH);
+
+        // Pass A: Render raw soft mask into maskPingFbo
+        const maskProg = getProgram('mask');
+        gl.useProgram(maskProg.program);
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, fittedSourceTex);
+        gl.activeTexture(gl.TEXTURE3);
+        gl.bindTexture(gl.TEXTURE_2D, maskTexture);
+        gl.uniform1i(maskProg.uniform('u_source'), 1);
+        gl.uniform1i(maskProg.uniform('u_maskTex'), 3);
+        gl.uniform2f(maskProg.uniform('u_fullSize'), input.width, input.height);
+        gl.uniform2f(maskProg.uniform('u_tileSize'), vpW, vpH);
+        gl.uniform2f(maskProg.uniform('u_tileOffset'), ox, oy);
+        gl.uniform2f(maskProg.uniform('u_sourceSize'), input.sourceWidth, input.sourceHeight);
+        gl.uniform1i(maskProg.uniform('u_fitMode'), fitIdx);
+        gl.uniform1i(maskProg.uniform('u_useMaskTex'), useMaskTex);
+        gl.uniform3fv(maskProg.uniform('u_seedOklab'), seedBuf);
+        gl.uniform1i(maskProg.uniform('u_seedCount'), seedCount);
+        gl.uniform3fv(maskProg.uniform('u_excludeOklab'), excludeBuf);
+        gl.uniform1i(maskProg.uniform('u_excludeCount'), excludeCount);
+        gl.uniform1f(maskProg.uniform('u_tolerance'), region.tolerance);
+        gl.uniform1f(maskProg.uniform('u_feather'), region.feather);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, maskPingFbo);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+        // Pass B: Horizontal Gaussian blur (maskPing -> maskPong)
+        const blurProg = getProgram('blurMask');
+        gl.useProgram(blurProg.program);
+        gl.activeTexture(gl.TEXTURE4);
+        gl.bindTexture(gl.TEXTURE_2D, maskPingTex);
+        gl.uniform1i(blurProg.uniform('u_maskIn'), 4);
+        gl.uniform2f(blurProg.uniform('u_texelStep'), 1 / vpW, 0);
+        gl.uniform1f(blurProg.uniform('u_radius'), smoothRadius);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, maskPongFbo);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+        // Pass C: Vertical Gaussian blur (maskPong -> maskPing)
+        gl.bindTexture(gl.TEXTURE_2D, maskPongTex);
+        gl.uniform2f(blurProg.uniform('u_texelStep'), 0, 1 / vpH);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, maskPingFbo);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+        useBlurredMask = 1;
+      }
+
       const compProg = getProgram('composite');
       gl.useProgram(compProg.program);
       gl.viewport(0, 0, vpW, vpH);
@@ -553,18 +688,22 @@ export function createColorRegionsRenderer(gl: WebGL2RenderingContext): ColorReg
       gl.bindTexture(gl.TEXTURE_2D, capturedGradTexture);
       gl.activeTexture(gl.TEXTURE3);
       gl.bindTexture(gl.TEXTURE_2D, maskTexture);
+      gl.activeTexture(gl.TEXTURE4);
+      gl.bindTexture(gl.TEXTURE_2D, maskPingTex ?? maskTexture);
 
       gl.uniform1i(compProg.uniform('u_base'), 0);
       gl.uniform1i(compProg.uniform('u_source'), 1);
       gl.uniform1i(compProg.uniform('u_gradTex'), 2);
       gl.uniform1i(compProg.uniform('u_maskTex'), 3);
+      gl.uniform1i(compProg.uniform('u_blurredMaskTex'), 4);
 
       gl.uniform2f(compProg.uniform('u_fullSize'), input.width, input.height);
       gl.uniform2f(compProg.uniform('u_tileSize'), vpW, vpH);
       gl.uniform2f(compProg.uniform('u_tileOffset'), ox, oy);
       gl.uniform2f(compProg.uniform('u_sourceSize'), input.sourceWidth, input.sourceHeight);
-      gl.uniform1i(compProg.uniform('u_fitMode'), COLOR_REGION_FIT_MODE_INDEX[input.fitMode] ?? 0);
+      gl.uniform1i(compProg.uniform('u_fitMode'), fitIdx);
 
+      gl.uniform1i(compProg.uniform('u_useBlurredMask'), useBlurredMask);
       gl.uniform1i(compProg.uniform('u_useMaskTex'), useMaskTex);
       gl.uniform3fv(compProg.uniform('u_seedOklab'), seedBuf);
       gl.uniform1i(compProg.uniform('u_seedCount'), seedCount);

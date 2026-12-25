@@ -441,16 +441,6 @@ export default function App() {
               </div>
             </div>
               <SidebarSection
-                id="color-regions"
-                title={t('colorRegions.title')}
-                description={t('colorRegions.description')}
-                open={showColorRegionsSection}
-                onToggle={() => setShowColorRegionsSection(value => !value)}
-              >
-                <ColorRegionsPanel canvasW={canvasW} canvasH={canvasH} />
-              </SidebarSection>
-
-              <SidebarSection
                 id="gradient-ramp"
                 title={t('gradient.title')}
                 description={t('workspace.primaryColorControl')}
@@ -458,6 +448,16 @@ export default function App() {
                 onToggle={() => setShowGradientRamp(value => !value)}
               >
                 <CanvasAspect.Provider value={canvasW / canvasH}><GradientRamp showHeader={false} /></CanvasAspect.Provider>
+              </SidebarSection>
+
+              <SidebarSection
+                id="color-regions"
+                title={t('colorRegions.title')}
+                description={t('colorRegions.description')}
+                open={showColorRegionsSection}
+                onToggle={() => setShowColorRegionsSection(value => !value)}
+              >
+                <ColorRegionsPanel canvasW={canvasW} canvasH={canvasH} />
               </SidebarSection>
 
               {histogramEnabled && (

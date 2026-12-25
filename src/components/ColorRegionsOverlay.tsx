@@ -48,10 +48,14 @@ type DragState = {
  * - Click + horizontal drag adjusts the region's tolerance live
  */
 export function ColorRegionsOverlay({ active, width, height, canvasW, canvasH }: Props) {
-  const colorRegions = useGradientStore(state => state.colorRegions);
-  const { analysis, hoveredSample, dragToleranceLabel, setHoveredSample, setDragToleranceLabel } = useColorRegionsSourceStore(
+  const { colorRegions, isGradientAnchorDragging } = useGradientStore(useShallow(state => ({
+    colorRegions: state.colorRegions,
+    isGradientAnchorDragging: state.isGradientAnchorDragging,
+  })));
+  const { analysis, compareOriginal, hoveredSample, dragToleranceLabel, setHoveredSample, setDragToleranceLabel } = useColorRegionsSourceStore(
     useShallow(state => ({
       analysis: state.analysis,
+      compareOriginal: state.compareOriginal,
       hoveredSample: state.hoveredSample,
       dragToleranceLabel: state.dragToleranceLabel,
       setHoveredSample: state.setHoveredSample,
@@ -77,7 +81,7 @@ export function ColorRegionsOverlay({ active, width, height, canvasW, canvasH }:
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    if (!enabled || !analysis) {
+    if (!enabled || !analysis || compareOriginal || isGradientAnchorDragging) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       return;
     }
@@ -164,9 +168,18 @@ export function ColorRegionsOverlay({ active, width, height, canvasW, canvasH }:
     const dy = (1 - tr[1]) * outH;
     const dw = (tr[0] - bl[0]) * outW;
     const dh = (tr[1] - bl[1]) * outH;
+    const previewSmooth = 'smooth' in previewTarget && typeof previewTarget.smooth === 'number'
+      ? previewTarget.smooth
+      : 0;
+    const scaledBlurPx = previewSmooth > 0.05 ? (previewSmooth * (outW / Math.max(canvasW, 1))) * 0.5 : 0;
     ctx.imageSmoothingEnabled = true;
+    ctx.save();
+    if (scaledBlurPx > 0.25) {
+      ctx.filter = `blur(${scaledBlurPx.toFixed(2)}px)`;
+    }
     ctx.drawImage(offscreen, dx, dy, dw, dh);
-  }, [enabled, analysis, hoveredSample, dragToleranceLabel, activeRegion, colorRegions.regions, colorRegions.fitMode, width, height, canvasW, canvasH]);
+    ctx.restore();
+  }, [enabled, analysis, compareOriginal, isGradientAnchorDragging, hoveredSample, dragToleranceLabel, activeRegion, colorRegions.regions, colorRegions.fitMode, width, height, canvasW, canvasH]);
 
   if (!enabled || !analysis) return null;
 
@@ -318,6 +331,11 @@ export function ColorRegionsOverlay({ active, width, height, canvasW, canvasH }:
         ref={previewCanvasRef}
         className="pointer-events-none absolute inset-0 h-full w-full"
       />
+      {compareOriginal && (
+        <div className="pointer-events-none absolute left-3 top-3 z-20 border border-fire/80 bg-k-bg/92 px-2.5 py-1 font-display text-[10px] font-bold uppercase tracking-wider text-fire shadow-md">
+          ORIGINAL · 元画像
+        </div>
+      )}
       {dragToleranceLabel && (
         <div
           className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full border border-fire/70 bg-k-bg/95 px-2 py-0.5 font-mono text-[10px] text-cream shadow-lg"
@@ -326,7 +344,7 @@ export function ColorRegionsOverlay({ active, width, height, canvasW, canvasH }:
           Tolerance {Math.round(dragToleranceLabel.tolerance * 100)}%
         </div>
       )}
-      {!dragToleranceLabel && hoveredSample && (
+      {!compareOriginal && !isGradientAnchorDragging && !dragToleranceLabel && hoveredSample && (
         <div
           className="pointer-events-none absolute z-20 flex items-center gap-1.5 whitespace-nowrap border border-panel-border/80 bg-k-bg/90 px-2 py-0.5 text-[10px] text-k-text shadow-md backdrop-blur-sm"
           style={{

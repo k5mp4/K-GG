@@ -150,7 +150,7 @@ rootの`ice`と、`effectPipeline.effectStack`内の`ice`レイヤー（有効�
 
 ### PRESET-027 Color Regions設定の保存互換
 
-`colorRegions`（有効状態、配置モード、選択中色域ID、各色域の種色・除外色・許容値・ぼかし・連結指定・合成モード・不透明度・グラデーション設定）はPreset、履歴（undo／redo）、storeの永続化対象です。読み込んだ元画像やSVGデータ本体はPortableなPresetへ保存せず（PRESET-002）、読込後に画像がない場合とThumbnail生成時は通常のグラデーション描画へ安全にフォールバックします。保存時と読み込み時に`normalizeColorRegionsConfig`で色域数上限（16）、範囲、列挙値を正規化し、旧Presetにない場合は無効の既定値で読み込みます。
+`colorRegions`（有効状態、配置モード、選択中色域ID、各色域の種色・除外色・許容値・色差フェザー・境界スムース・連結指定・合成モード・不透明度・グラデーション設定）はPreset、履歴（undo／redo）、storeの永続化対象です。読み込んだ元画像やSVGデータ本体はPortableなPresetへ保存せず（PRESET-002）、読込後に画像がない場合とThumbnail生成時は通常のグラデーション描画へ安全にフォールバックします。保存時と読み込み時に`normalizeColorRegionsConfig`で色域数上限（16）、範囲、列挙値を正規化し、旧Presetにない場合は無効の既定値で読み込みます。
 
 ### PRESET-020 保存データの最小化
 

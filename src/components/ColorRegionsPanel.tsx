@@ -18,11 +18,13 @@ import {
   COLOR_REGION_FEATHER_MAX,
   COLOR_REGION_FEATHER_MIN,
   COLOR_REGION_FIT_MODES,
+  COLOR_REGION_SMOOTH_DEFAULT,
+  COLOR_REGION_SMOOTH_MAX,
+  COLOR_REGION_SMOOTH_MIN,
   COLOR_REGION_TOLERANCE_DEFAULT,
   COLOR_REGION_TOLERANCE_MAX,
   COLOR_REGION_TOLERANCE_MIN,
   MAX_COLOR_REGIONS,
-  cloneGradientConfig,
   createColorRegion,
   type ColorRegion,
   type ColorRegionBlendMode,
@@ -31,6 +33,7 @@ import {
 import { Toggle } from './Toggle';
 import { CustomSelect } from './CustomSelect';
 import { SliderField } from './SliderField';
+import { SidebarSection } from './SidebarSection';
 
 const BLEND_MODE_OPTIONS: { value: ColorRegionBlendMode; label: string }[] = [
   { value: 'softLight', label: 'Soft Light' },
@@ -81,6 +84,7 @@ export function ColorRegionsPanel({ canvasW, canvasH }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState(false);
   const [harmonyStep, setHarmonyStep] = useState(0);
+  const [showMaskDetails, setShowMaskDetails] = useState(false);
 
   const activeRegion = colorRegions.regions.find(r => r.id === colorRegions.activeRegionId) ?? null;
 
@@ -146,35 +150,26 @@ export function ColorRegionsPanel({ canvasW, canvasH }: Props) {
     applicationCommands.upsertColorRegion(region, true);
   }
 
-  function handleAssignAllDominant() {
-    if (!analysis || analysis.dominantColors.length === 0) return;
-    const nextRegions = [...colorRegions.regions];
-    for (const swatch of analysis.dominantColors) {
-      if (nextRegions.length >= MAX_COLOR_REGIONS) break;
-      const already = nextRegions.some(r => r.seedColors.includes(swatch.hex));
-      if (already) continue;
-      const region = createColorRegion({
-        seedColor: swatch.hex,
-        seedPoint: swatch.samplePoint,
-        blendMode: 'softLight',
-      });
-      const bounds = computeRegionBoundingBox(analysis, region, canvasW, canvasH, colorRegions.fitMode);
-      region.gradient = createSmartRegionGradient(swatch.hex, bounds);
-      nextRegions.push(region);
-    }
-    const activeId = colorRegions.activeRegionId ?? nextRegions[0]?.id ?? null;
-    applicationCommands.setColorRegions({
-      enabled: true,
-      regions: nextRegions,
-      activeRegionId: activeId,
-    });
-  }
-
   function handleHarmonyShuffle() {
-    if (colorRegions.regions.length === 0) {
-      handleAssignAllDominant();
+    if (colorRegions.regions.length === 0 && analysis && analysis.dominantColors.length > 0) {
+      const created = analysis.dominantColors.slice(0, MAX_COLOR_REGIONS).map(swatch => {
+        const region = createColorRegion({
+          seedColor: swatch.hex,
+          seedPoint: swatch.samplePoint,
+          blendMode: 'softLight',
+        });
+        const bounds = computeRegionBoundingBox(analysis, region, canvasW, canvasH, colorRegions.fitMode);
+        region.gradient = createSmartRegionGradient(swatch.hex, bounds);
+        return region;
+      });
+      applicationCommands.setColorRegions({
+        enabled: true,
+        regions: created,
+        activeRegionId: created[0]?.id ?? null,
+      });
       return;
     }
+    if (colorRegions.regions.length === 0) return;
     const nextStep = harmonyStep + 1;
     setHarmonyStep(nextStep);
     const map = generateHarmonyGradientsForRegions(colorRegions.regions, nextStep);
@@ -196,24 +191,6 @@ export function ColorRegionsPanel({ canvasW, canvasH }: Props) {
     applicationCommands.updateColorRegion(activeRegion.id, { gradient: fitted });
   }
 
-  function handleDuplicateRegion(region: ColorRegion) {
-    if (colorRegions.regions.length >= MAX_COLOR_REGIONS) return;
-    const copy = createColorRegion({
-      name: `${region.name} copy`,
-      seedColor: region.seedColors[0] ?? '#808080',
-      seedPoint: region.seedPoint,
-      blendMode: region.blendMode,
-      opacity: region.opacity,
-      tolerance: region.tolerance,
-      feather: region.feather,
-      contiguous: region.contiguous,
-      gradient: cloneGradientConfig(region.gradient),
-    });
-    copy.seedColors = [...region.seedColors];
-    copy.excludedColors = [...region.excludedColors];
-    applicationCommands.upsertColorRegion(copy, true);
-  }
-
   function handleClear() {
     clearSource();
     applicationCommands.setColorRegions({ enabled: false, activeRegionId: null });
@@ -227,20 +204,15 @@ export function ColorRegionsPanel({ canvasW, canvasH }: Props) {
       onDragLeave={() => setDragOver(false)}
       onDrop={(e) => { void handleDrop(e); }}
     >
-      {/* Top toolbar: enable toggle + load / clear / compare */}
+      {/* Clean single-row header controls matching ImageGradientSourcePanel */}
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <Toggle
-            variant="switch"
-            size="sm"
-            checked={colorRegions.enabled}
-            ariaLabel="Color Regions"
-            onChange={(enabled) => applicationCommands.setColorRegions({ enabled })}
-          />
-          <span className="text-[10px] font-display uppercase tracking-wider text-deep">
-            {colorRegions.enabled ? 'ON' : 'OFF'}
-          </span>
-        </div>
+        <Toggle
+          variant="switch"
+          size="sm"
+          checked={colorRegions.enabled}
+          ariaLabel="Color Regions"
+          onChange={(enabled) => applicationCommands.setColorRegions({ enabled })}
+        />
         <div className="flex items-center gap-1.5">
           {sourceCanvas && (
             <button
@@ -251,7 +223,7 @@ export function ColorRegionsPanel({ canvasW, canvasH }: Props) {
               onPointerCancel={() => setCompareOriginal(false)}
               onBlur={() => setCompareOriginal(false)}
               aria-pressed={compareOriginal}
-              title="長押しで元画像と比較"
+              title="長押し または B キー長押しで元画像と比較"
               className={`px-2 py-0.5 text-[10px] transition-colors ${compareOriginal
                 ? 'bg-fire text-k-bg font-semibold'
                 : 'bg-cream/10 text-cream hover:bg-cream/20'
@@ -275,7 +247,7 @@ export function ColorRegionsPanel({ canvasW, canvasH }: Props) {
             disabled={loading}
             className="bg-cream/10 px-2 py-0.5 text-[10px] text-cream transition-all hover:bg-cream/20 hover:text-k-text disabled:opacity-50"
           >
-            {loading ? 'Loading...' : '画像 / SVG'}
+            {loading ? 'Loading...' : '読み込み'}
           </button>
           <input
             ref={inputRef}
@@ -287,75 +259,34 @@ export function ColorRegionsPanel({ canvasW, canvasH }: Props) {
         </div>
       </div>
 
-      {/* Source status / Drop hint */}
+      {/* Compact source name / prompt */}
       {sourceCanvas ? (
-        <div className="flex items-center justify-between gap-2 text-[10px]">
-          <span className="truncate text-deep" title={sourceName}>{sourceName}</span>
-          <span className="shrink-0 font-mono text-tab-inactive">
-            {sourceCanvas.width}×{sourceCanvas.height}
-          </span>
-        </div>
+        <p className="truncate text-[10px] text-deep" title={sourceName}>
+          {sourceName} · {sourceCanvas.width}×{sourceCanvas.height}
+        </p>
       ) : (
-        <button
-          type="button"
-          onClick={() => inputRef.current?.click()}
-          className="w-full border border-dashed border-panel-border/80 bg-k-bg/30 px-3 py-3 text-center text-[10px] text-deep transition-colors hover:border-fire/60 hover:text-k-text"
-        >
-          {colorRegions.enabled && colorRegions.regions.length > 0
-            ? '元画像を再読み込みしてください（ドラッグ＆ドロップ可）'
-            : '画像やSVGを読み込む（クリックまたはドロップ）'}
-        </button>
+        <p className={colorRegions.enabled ? 'text-[10px] text-amber-300' : 'text-[10px] text-k-muted'}>
+          {colorRegions.enabled ? '画像またはSVGを再読み込みしてください' : '画像・SVG未選択（ドロップ可）'}
+        </p>
       )}
 
       {error && <p className="text-[10px] text-red-400">{error}</p>}
 
-      {/* Fit mode */}
-      {sourceCanvas && (
-        <div className="grid grid-cols-3 gap-1 border border-panel-border/60 bg-k-bg/40 p-1">
-          {COLOR_REGION_FIT_MODES.map(mode => (
-            <button
-              key={mode}
-              type="button"
-              onClick={() => applicationCommands.setColorRegions({ fitMode: mode })}
-              aria-pressed={colorRegions.fitMode === mode}
-              className={`px-2 py-1 text-[10px] font-display uppercase tracking-wider transition-colors ${colorRegions.fitMode === mode
-                ? 'bg-cream text-k-bg font-semibold'
-                : 'bg-transparent text-deep hover:bg-cream/10 hover:text-k-text'
-              }`}
-            >
-              {FIT_MODE_LABELS[mode]}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {/* Auto-extracted dominant color swatches */}
+      {/* Compact color swatches extracted from source */}
       {analysis && analysis.dominantColors.length > 0 && (
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] font-display uppercase tracking-wider text-deep">
-              抽出された色域
-            </span>
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={handleAssignAllDominant}
-                className="bg-cream/10 px-1.5 py-0.5 text-[9px] text-cream hover:bg-cream/20"
-                title="主要な全色域へSoft Lightグラデーションを自動割り当て"
-              >
-                全色割当
-              </button>
-              <button
-                type="button"
-                onClick={handleHarmonyShuffle}
-                className="bg-fire/15 px-1.5 py-0.5 text-[9px] text-fire hover:bg-fire/25"
-                title="調和するグラデーション配色をシャッフル"
-              >
-                ハーモニー
-              </button>
-            </div>
+            <span className="text-[10px] text-deep">色域を選択</span>
+            <button
+              type="button"
+              onClick={handleHarmonyShuffle}
+              className="bg-fire/15 px-2 py-0.5 text-[9px] text-fire hover:bg-fire/25"
+              title="主要色域へ調和グラデーションを一括適用／シャッフル"
+            >
+              ハーモニー
+            </button>
           </div>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-1">
             {analysis.dominantColors.map(swatch => {
               const matched = findRegionMatchingHex(swatch.hex);
               const isActive = matched !== null && matched.id === colorRegions.activeRegionId;
@@ -364,20 +295,19 @@ export function ColorRegionsPanel({ canvasW, canvasH }: Props) {
                   key={swatch.hex}
                   type="button"
                   onClick={() => handleSwatchClick(swatch.hex, swatch.samplePoint)}
-                  title={`${swatch.hex} (${Math.round(swatch.share * 100)}%) — クリックで選択/割当`}
-                  className={`flex items-center gap-1.5 border px-1.5 py-1 text-[10px] transition-all ${isActive
-                    ? 'border-fire bg-fire/15 text-k-text'
+                  title={`${swatch.hex} (${Math.round(swatch.share * 100)}%)`}
+                  className={`relative h-5 w-5 border transition-transform hover:scale-105 ${isActive
+                    ? 'border-fire ring-1 ring-fire'
                     : matched
-                      ? 'border-cream/40 bg-k-surface/80 text-cream hover:border-cream'
-                      : 'border-panel-border/70 bg-k-bg/40 text-deep hover:border-cream/50 hover:text-k-text'
+                      ? 'border-cream/80'
+                      : 'border-white/20'
                   }`}
+                  style={{ backgroundColor: swatch.hex }}
+                  aria-label={`${swatch.hex} ${Math.round(swatch.share * 100)}%`}
                 >
-                  <span
-                    className="h-3 w-3 shrink-0 border border-white/25"
-                    style={{ backgroundColor: swatch.hex }}
-                  />
-                  <span className="font-mono text-[9px]">{Math.round(swatch.share * 100)}%</span>
-                  {matched && <span className="text-[8px] text-fire">●</span>}
+                  {matched && (
+                    <span className="absolute -bottom-0.5 -right-0.5 h-1.5 w-1.5 rounded-full bg-fire" />
+                  )}
                 </button>
               );
             })}
@@ -385,124 +315,67 @@ export function ColorRegionsPanel({ canvasW, canvasH }: Props) {
         </div>
       )}
 
-      {/* Assigned regions list */}
+      {/* Minimal assigned regions list */}
       {colorRegions.regions.length > 0 && (
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-[10px]">
-            <span className="font-display uppercase tracking-wider text-deep">
-              割り当て済み ({colorRegions.regions.length}/{MAX_COLOR_REGIONS})
-            </span>
-            {colorRegions.regions.length > 0 && (
-              <button
-                type="button"
-                onClick={() => applicationCommands.setColorRegions({ regions: [], activeRegionId: null })}
-                className="text-[9px] text-tab-inactive hover:text-red-400"
+        <div className="space-y-1">
+          {colorRegions.regions.map(region => {
+            const isSelected = region.id === colorRegions.activeRegionId;
+            const previewStyle = buildGradientPreviewStyle(
+              region.gradient.stops,
+              region.gradient.opacityStops,
+              region.gradient.rampColorMode ?? 'rgb',
+              region.gradient.rampInterpolation,
+              region.gradient.rampVariable ?? 0,
+              region.gradient.rampRepeat ?? 1,
+              region.gradient.rampMirror ?? false,
+            );
+            return (
+              <div
+                key={region.id}
+                className={`flex items-center gap-1.5 border px-1.5 py-1 transition-colors ${isSelected
+                  ? 'border-fire bg-fire/10'
+                  : 'border-panel-border/50 bg-k-bg/30 hover:border-panel-border'
+                }`}
               >
-                すべてクリア
-              </button>
-            )}
-          </div>
-          <div className="space-y-1">
-            {colorRegions.regions.map(region => {
-              const isSelected = region.id === colorRegions.activeRegionId;
-              const previewStyle = buildGradientPreviewStyle(
-                region.gradient.stops,
-                region.gradient.opacityStops,
-                region.gradient.rampColorMode ?? 'rgb',
-                region.gradient.rampInterpolation,
-                region.gradient.rampVariable ?? 0,
-                region.gradient.rampRepeat ?? 1,
-                region.gradient.rampMirror ?? false,
-              );
-              return (
-                <div
-                  key={region.id}
-                  className={`flex items-center gap-1.5 border px-2 py-1.5 transition-colors ${isSelected
-                    ? 'border-fire bg-fire/10'
-                    : 'border-panel-border/60 bg-k-bg/40 hover:border-panel-border'
-                  }`}
+                <Toggle
+                  variant="switch"
+                  size="xs"
+                  checked={region.enabled}
+                  ariaLabel={`${region.name} ${region.enabled ? 'on' : 'off'}`}
+                  onChange={(enabled) => applicationCommands.updateColorRegion(region.id, { enabled })}
+                />
+                <button
+                  type="button"
+                  onClick={() => applicationCommands.selectColorRegion(region.id)}
+                  className="flex min-w-0 flex-1 items-center gap-1.5 text-left"
                 >
-                  <Toggle
-                    variant="switch"
-                    size="xs"
-                    checked={region.enabled}
-                    ariaLabel={`${region.name} ${region.enabled ? 'on' : 'off'}`}
-                    onChange={(enabled) => applicationCommands.updateColorRegion(region.id, { enabled })}
+                  <span
+                    className="h-3 w-3 shrink-0 border border-white/25"
+                    style={{ backgroundColor: region.seedColors[0] }}
                   />
-                  <button
-                    type="button"
-                    onClick={() => applicationCommands.selectColorRegion(region.id)}
-                    className="flex min-w-0 flex-1 items-center gap-2 text-left"
-                  >
-                    <span className="flex shrink-0 -space-x-1">
-                      {region.seedColors.slice(0, 3).map(hex => (
-                        <span
-                          key={hex}
-                          className="h-3.5 w-3.5 border border-white/30"
-                          style={{ backgroundColor: hex }}
-                        />
-                      ))}
-                    </span>
-                    <span
-                      className="h-3 flex-1 border border-white/15"
-                      style={previewStyle}
-                    />
-                    <span className="shrink-0 font-mono text-[9px] text-deep">
-                      {region.blendMode === 'softLight' ? 'Soft' : region.blendMode}
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDuplicateRegion(region)}
-                    title="複製"
-                    className="px-1 text-[10px] text-tab-inactive hover:text-k-text"
-                  >
-                    ⧉
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => applicationCommands.removeColorRegion(region.id)}
-                    title="削除"
-                    className="px-1 text-[10px] text-tab-inactive hover:text-red-400"
-                  >
-                    ×
-                  </button>
-                </div>
-              );
-            })}
-          </div>
+                  <span
+                    className="h-2.5 flex-1 border border-white/15"
+                    style={previewStyle}
+                  />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => applicationCommands.removeColorRegion(region.id)}
+                  title="削除"
+                  aria-label="削除"
+                  className="px-1 text-[10px] text-tab-inactive hover:text-red-400"
+                >
+                  ×
+                </button>
+              </div>
+            );
+          })}
         </div>
       )}
 
-      {/* Active region blend & mask controls */}
+      {/* Active region primary controls (Blend Mode + Opacity) */}
       {activeRegion && (
-        <div className="space-y-2.5 border border-fire/40 bg-k-bg/50 p-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-1.5">
-              <span
-                className="h-3 w-3 shrink-0 border border-white/30"
-                style={{ backgroundColor: activeRegion.seedColors[0] }}
-              />
-              <span className="truncate text-[10px] font-semibold text-cream">
-                選択中の色域 ({activeRegion.seedColors[0]})
-              </span>
-            </div>
-            {analysis && (
-              <button
-                type="button"
-                onClick={handleFitActiveRegion}
-                className="shrink-0 bg-cream/10 px-1.5 py-0.5 text-[9px] text-cream hover:bg-cream/20"
-                title="この色域の外接矩形へグラデーションのアンカーを自動フィット"
-              >
-                範囲にフィット
-              </button>
-            )}
-          </div>
-
-          <p className="text-[9px] leading-relaxed text-deep">
-            下の Gradient Ramp とキャンバス上のハンドルがこの色域に連動しています。
-          </p>
-
+        <div className="space-y-2.5 pt-1">
           <CustomSelect
             label="Blend Mode"
             value={activeRegion.blendMode}
@@ -523,89 +396,150 @@ export function ColorRegionsPanel({ canvasW, canvasH }: Props) {
             onChange={(opacity) => applicationCommands.updateColorRegion(activeRegion.id, { opacity })}
           />
 
-          <SliderField
-            label="Tolerance"
-            min={COLOR_REGION_TOLERANCE_MIN}
-            max={COLOR_REGION_TOLERANCE_MAX}
-            step={0.005}
-            defaultValue={COLOR_REGION_TOLERANCE_DEFAULT}
-            value={activeRegion.tolerance}
-            format={(v) => `${Math.round(v * 100)}%`}
-            onChange={(tolerance) => applicationCommands.updateColorRegion(activeRegion.id, { tolerance })}
-          />
+          {/* Mask & placement details folded cleanly inside a nested accordion */}
+          <SidebarSection
+            id="color-region-mask-details"
+            title="マスク・配置の調整"
+            open={showMaskDetails}
+            onToggle={() => setShowMaskDetails(v => !v)}
+            nested
+          >
+            <div className="space-y-2.5">
+              <SliderField
+                label="Tolerance"
+                min={COLOR_REGION_TOLERANCE_MIN}
+                max={COLOR_REGION_TOLERANCE_MAX}
+                step={0.005}
+                defaultValue={COLOR_REGION_TOLERANCE_DEFAULT}
+                value={activeRegion.tolerance}
+                format={(v) => `${Math.round(v * 100)}%`}
+                onChange={(tolerance) => applicationCommands.updateColorRegion(activeRegion.id, { tolerance })}
+              />
 
-          <SliderField
-            label="Feather"
-            min={COLOR_REGION_FEATHER_MIN}
-            max={COLOR_REGION_FEATHER_MAX}
-            step={0.005}
-            defaultValue={COLOR_REGION_FEATHER_DEFAULT}
-            value={activeRegion.feather}
-            format={(v) => `${Math.round(v * 100)}%`}
-            onChange={(feather) => applicationCommands.updateColorRegion(activeRegion.id, { feather })}
-          />
+              <SliderField
+                label="Feather"
+                min={COLOR_REGION_FEATHER_MIN}
+                max={COLOR_REGION_FEATHER_MAX}
+                step={0.005}
+                defaultValue={COLOR_REGION_FEATHER_DEFAULT}
+                value={activeRegion.feather}
+                format={(v) => `${Math.round(v * 100)}%`}
+                onChange={(feather) => applicationCommands.updateColorRegion(activeRegion.id, { feather })}
+              />
 
-          <div className="flex items-center justify-between gap-2 pt-0.5">
-            <span className="text-[10px] text-deep">連結領域のみ（隣接）</span>
-            <Toggle
-              variant="switch"
-              size="xs"
-              checked={activeRegion.contiguous}
-              ariaLabel="連結領域のみ"
-              onChange={(contiguous) => applicationCommands.updateColorRegion(activeRegion.id, { contiguous })}
-            />
-          </div>
+              <SliderField
+                label="Smooth"
+                min={COLOR_REGION_SMOOTH_MIN}
+                max={COLOR_REGION_SMOOTH_MAX}
+                step={0.5}
+                defaultValue={COLOR_REGION_SMOOTH_DEFAULT}
+                value={activeRegion.smooth}
+                format={(v) => `${v.toFixed(1)}px`}
+                onChange={(smooth) => applicationCommands.updateColorRegion(activeRegion.id, { smooth })}
+              />
 
-          {(activeRegion.seedColors.length > 1 || activeRegion.excludedColors.length > 0) && (
-            <div className="space-y-1 border-t border-panel-border/50 pt-2">
-              {activeRegion.seedColors.length > 1 && (
-                <div className="flex flex-wrap items-center gap-1">
-                  <span className="text-[9px] text-tab-inactive">対象色:</span>
-                  {activeRegion.seedColors.map((hex, idx) => (
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] text-deep">連結領域のみ</span>
+                <Toggle
+                  variant="switch"
+                  size="xs"
+                  checked={activeRegion.contiguous}
+                  ariaLabel="連結領域のみ"
+                  onChange={(contiguous) => applicationCommands.updateColorRegion(activeRegion.id, { contiguous })}
+                />
+              </div>
+
+              {sourceCanvas && (
+                <div className="grid grid-cols-3 gap-1 border border-panel-border/60 bg-k-bg/40 p-1">
+                  {COLOR_REGION_FIT_MODES.map(mode => (
                     <button
-                      key={hex}
+                      key={mode}
                       type="button"
-                      disabled={idx === 0}
-                      onClick={() => applicationCommands.updateColorRegion(activeRegion.id, {
-                        seedColors: activeRegion.seedColors.filter(c => c !== hex),
-                      })}
-                      title={idx === 0 ? hex : `${hex} を解除`}
-                      className="flex items-center gap-1 border border-panel-border/70 bg-k-surface px-1 py-0.5 font-mono text-[9px] text-cream disabled:opacity-80"
+                      onClick={() => applicationCommands.setColorRegions({ fitMode: mode })}
+                      aria-pressed={colorRegions.fitMode === mode}
+                      className={`px-1.5 py-1 text-[9px] font-display uppercase tracking-wider transition-colors ${colorRegions.fitMode === mode
+                        ? 'bg-cream text-k-bg font-semibold'
+                        : 'bg-transparent text-deep hover:bg-cream/10 hover:text-k-text'
+                      }`}
                     >
-                      <span className="h-2 w-2" style={{ backgroundColor: hex }} />
-                      {idx > 0 && <span>×</span>}
+                      {FIT_MODE_LABELS[mode]}
                     </button>
                   ))}
                 </div>
               )}
-              {activeRegion.excludedColors.length > 0 && (
-                <div className="flex flex-wrap items-center gap-1">
-                  <span className="text-[9px] text-tab-inactive">除外色:</span>
-                  {activeRegion.excludedColors.map(hex => (
-                    <button
-                      key={hex}
-                      type="button"
-                      onClick={() => applicationCommands.updateColorRegion(activeRegion.id, {
-                        excludedColors: activeRegion.excludedColors.filter(c => c !== hex),
-                      })}
-                      title={`${hex} の除外を解除`}
-                      className="flex items-center gap-1 border border-red-500/40 bg-red-950/30 px-1 py-0.5 font-mono text-[9px] text-red-200"
-                    >
-                      <span className="h-2 w-2" style={{ backgroundColor: hex }} />
-                      <span>×</span>
-                    </button>
-                  ))}
+
+              <div className="flex items-center justify-between gap-2">
+                {analysis && (
+                  <button
+                    type="button"
+                    onClick={handleFitActiveRegion}
+                    className="bg-cream/10 px-2 py-1 text-[10px] text-cream hover:bg-cream/20"
+                  >
+                    範囲にフィット
+                  </button>
+                )}
+                {colorRegions.regions.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => applicationCommands.setColorRegions({ regions: [], activeRegionId: null })}
+                    className="text-[10px] text-tab-inactive hover:text-red-400"
+                  >
+                    全クリア
+                  </button>
+                )}
+              </div>
+
+              {(activeRegion.seedColors.length > 1 || activeRegion.excludedColors.length > 0) && (
+                <div className="space-y-1 border-t border-panel-border/50 pt-2">
+                  {activeRegion.seedColors.length > 1 && (
+                    <div className="flex flex-wrap items-center gap-1">
+                      <span className="text-[9px] text-tab-inactive">追加色:</span>
+                      {activeRegion.seedColors.map((hex, idx) => (
+                        <button
+                          key={hex}
+                          type="button"
+                          disabled={idx === 0}
+                          onClick={() => applicationCommands.updateColorRegion(activeRegion.id, {
+                            seedColors: activeRegion.seedColors.filter(c => c !== hex),
+                          })}
+                          title={idx === 0 ? hex : `${hex} を解除`}
+                          className="flex items-center gap-1 border border-panel-border/70 bg-k-surface px-1 py-0.5 font-mono text-[9px] text-cream disabled:opacity-80"
+                        >
+                          <span className="h-2 w-2" style={{ backgroundColor: hex }} />
+                          {idx > 0 && <span>×</span>}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {activeRegion.excludedColors.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1">
+                      <span className="text-[9px] text-tab-inactive">除外色:</span>
+                      {activeRegion.excludedColors.map(hex => (
+                        <button
+                          key={hex}
+                          type="button"
+                          onClick={() => applicationCommands.updateColorRegion(activeRegion.id, {
+                            excludedColors: activeRegion.excludedColors.filter(c => c !== hex),
+                          })}
+                          title={`${hex} の除外を解除`}
+                          className="flex items-center gap-1 border border-red-500/40 bg-red-950/30 px-1 py-0.5 font-mono text-[9px] text-red-200"
+                        >
+                          <span className="h-2 w-2" style={{ backgroundColor: hex }} />
+                          <span>×</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
-          )}
+          </SidebarSection>
         </div>
       )}
 
-      {/* Subtle shortcut hint when loaded */}
       {sourceCanvas && (
-        <p className="text-[9px] leading-relaxed text-tab-inactive">
-          キャンバス操作: クリックで色域選択 / 横ドラッグで許容値調整 / Shift+クリックで色追加 / Alt+クリックで色除外
+        <p className="text-[9px] text-tab-inactive">
+          クリック選択 / Shift追加 / Alt除外 / B長押し比較
         </p>
       )}
     </div>

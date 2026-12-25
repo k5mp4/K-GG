@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   COLOR_REGION_FEATHER_MAX,
+  COLOR_REGION_SMOOTH_MAX,
   COLOR_REGION_TOLERANCE_MAX,
   COLOR_REGION_TOLERANCE_MIN,
   DEFAULT_COLOR_REGIONS,
@@ -19,6 +20,7 @@ describe('colorRegions types and normalization', () => {
     expect(region.opacity).toBe(1);
     expect(region.enabled).toBe(true);
     expect(region.seedColors).toEqual(['#3A7BD5']);
+    expect(region.smooth).toBe(0);
     expect(region.contiguous).toBe(false);
   });
 
@@ -46,6 +48,7 @@ describe('colorRegions types and normalization', () => {
       excludedColors: ['#000', '#010101', '#020202', '#030303', '#040404'],
       tolerance: 5,
       feather: 10,
+      smooth: 120,
       opacity: -2,
       blendMode: 'unknown' as unknown as 'softLight',
       contiguous: true,
@@ -58,6 +61,7 @@ describe('colorRegions types and normalization', () => {
     expect(normalized!.excludedColors.length).toBe(MAX_REGION_EXCLUDES);
     expect(normalized!.tolerance).toBe(COLOR_REGION_TOLERANCE_MAX);
     expect(normalized!.feather).toBe(COLOR_REGION_FEATHER_MAX);
+    expect(normalized!.smooth).toBe(COLOR_REGION_SMOOTH_MAX);
     expect(normalized!.opacity).toBe(0);
     expect(normalized!.blendMode).toBe('softLight');
     expect(normalized!.seedPoint).toEqual([1, 0]);
