@@ -224,7 +224,8 @@ export function samplePreviewGradientT(gradient: GradientConfig, x: number, y: n
     const dx = bx - ax;
     const dy = by - ay;
     const lengthSquared = dx * dx + dy * dy;
-    if (lengthSquared > 0.000001) return clamp01(((x - ax) * dx + (y - ay) * dy) / lengthSquared);
+    const linearT = lengthSquared > 0.000001 ? ((x - ax) * dx + (y - ay) * dy) / lengthSquared : 0;
+    return clamp01(linearT);
   }
   return 0;
 }

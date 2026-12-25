@@ -5,7 +5,7 @@ title: WebGL Performance Debug / Profiler
 status: current
 owners: [maintainer]
 created: 2026-08-12
-updated: 2026-12-24
+updated: 2026-12-25
 requirement_ids: [PERF-001, PERF-002, PERF-003, PERF-004, PERF-005, PERF-006, PERF-007, PERF-008, PERF-009, PERF-010, PERF-011, PERF-012, PERF-013]
 related_adrs: [ADR-0005, ADR-0015, ADR-0022, ADR-20260929-noise-shader-variants, ADR-20261019-ice-material-field, ADR-20261223-retire-structure-input]
 related_changes: [CHANGE-028, CHANGE-038, CHANGE-055]
@@ -72,6 +72,8 @@ Noise専用lazy Shaderの反射またはリンクが失敗した場合は、一�
 同一WebGL context上で要求されたlazy Shaderは、コンパイル・リンクを一度に一つだけ実行する。後続の`generator`、`stackCore`、Noise専用Shaderなどは前の処理が完了してから開始し、重いShaderの同時コンパイルによるGPU/ANGLEの`context lost`を防ぐ。
 
 Noiseを評価するProgram（`generator`、`noiseStack`、`noiseDiffuseStack`）は、全Noise種別を1本に含めず、現在のNoise種別だけを含むvariantとしてコンパイルする。ANGLE/Direct3Dでは全種別を含むShaderのコンパイルに1分を超えることがあり、直列キューを長時間占有するためである。variantはNoise種別ごとに識別し、Noise依存Programごとに最近使った3個まで保持して、それ以外は解放する。同じNoise種別の描画結果はvariantの有無で変わらない。Generatorは、Noiseを評価しない場合（V2でanalytic prefixがNoiseを取り込まない場合、LegacyでNoiseとManual Distortが無効な場合）に、初期化時にコンパイル済みのbootstrap Programを使い、追加のコンパイルを行わない。
+
+面に模様を描くNoise種別（GRAD-032〜042）も同じ理由で1本に含めない。Generatorを模様1種類だけを含むvariant（`KGG_PATTERN`）に分け、Noiseのdisplacementを評価するvariantと区別する。模様は`noiseStack`、`noiseDiffuseStack`では描かず、Effect StackはNoiseレイヤーがない場合と同じ構成で描画する。bootstrap Programは模様を含まず、模様のvariantが未準備の間は模様のないグラデーションを描く。模様を切り替えたときの再コンパイルを減らすため、Generatorのvariantは最近使った8個まで保持する。Exportは模様のvariantを準備してから始める。
 
 V2のanalytic prefixがNoiseを取り込むシーンで、そのNoise種別のGenerator variantが未準備の間は、NoiseをStack passとして描画し、準備できた時点でanalytic pathへ戻す。未準備のGenerator variantは、そのフレームで必要なStack pass用Shaderより後に準備する。Exportはこの代替を使わず、最初のフレームの前に必要なvariantを準備する。
 

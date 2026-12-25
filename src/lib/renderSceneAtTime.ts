@@ -98,6 +98,7 @@ function renderSceneFrame(
     shapesMask: state.shapes?.enabled ? resolveShapesMask(state.shapes.source, state.shapesCustomMask) : null,
     shapesNormalizedTime: scene.autoTime,
     shapesAnimated: state.animation.enabled,
+    patternTime: state.animation.enabled ? scene.autoTime : 0,
   });
 }
 

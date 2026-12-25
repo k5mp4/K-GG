@@ -7,6 +7,7 @@ import { rasterizeShapeSvg, SHAPES_SVG_MAX_BYTES } from '../lib/shapesLibrary';
 import { useGradientStore } from '../store/gradientStore';
 import {
   DEFAULT_SHAPES,
+  type ShapesColorMode,
   type ShapesFillSource,
   type ShapesReveal,
   type ShapesSource,
@@ -47,6 +48,7 @@ export function ShapesPanel() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const disabled = !shapes.enabled;
+  const recolours = shapes.colorMode === 'ramp';
   const revealDisabled = disabled || shapes.reveal === 'none';
 
   async function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
@@ -114,6 +116,17 @@ export function ShapesPanel() {
           ))}
           {error && <p className="text-[10px] text-red-400">{error}</p>}
         </div>
+        <CustomSelect
+          label={t('shapes.colorMode')}
+          value={shapes.colorMode}
+          localizeOptions={false}
+          options={[
+            { value: 'ramp', label: t('shapes.colorRamp') },
+            { value: 'original', label: t('shapes.colorOriginal') },
+          ]}
+          onChange={(value) => setShapes({ colorMode: value as ShapesColorMode })}
+        />
+        {!recolours && <p className="text-[10px] leading-relaxed text-deep">{t('shapes.colorOriginalNote')}</p>}
         <SliderField label="Scale" value={shapes.scale} limitKey="shapes.scale" format={percent} disabled={disabled} onChange={(scale) => setShapes({ scale })} />
         <SliderField label="Offset X" value={shapes.offsetX} limitKey="shapes.offsetX" format={twoDecimals} disabled={disabled} onChange={(offsetX) => setShapes({ offsetX })} />
         <SliderField label="Offset Y" value={shapes.offsetY} limitKey="shapes.offsetY" format={twoDecimals} disabled={disabled} onChange={(offsetY) => setShapes({ offsetY })} />
@@ -122,41 +135,53 @@ export function ShapesPanel() {
 
       <Section title="Edge" hint={t('shapes.edgeHint')}>
         <SliderField label="Softness" value={shapes.softness} limitKey="shapes.softness" format={threeDecimals} disabled={disabled} onChange={(softness) => setShapes({ softness })} />
-        <SliderField label="Inner Shadow" value={shapes.innerShadow} limitKey="shapes.innerShadow" format={percent} disabled={disabled} onChange={(innerShadow) => setShapes({ innerShadow })} />
-        <SliderField label="Shadow Size" value={shapes.innerShadowSize} limitKey="shapes.innerShadowSize" format={threeDecimals} disabled={disabled} onChange={(innerShadowSize) => setShapes({ innerShadowSize })} />
-        <SliderField label="Shadow Offset" value={shapes.shadowOffset} limitKey="shapes.shadowOffset" format={percent} disabled={disabled} onChange={(shadowOffset) => setShapes({ shadowOffset })} />
-        <SliderField label="Light Angle" value={shapes.lightAngle} limitKey="shapes.lightAngle" control="angle" format={degrees} disabled={disabled} onChange={(lightAngle) => setShapes({ lightAngle })} />
+        {recolours && (
+          <>
+            <SliderField label="Inner Shadow" value={shapes.innerShadow} limitKey="shapes.innerShadow" format={percent} disabled={disabled} onChange={(innerShadow) => setShapes({ innerShadow })} />
+            <SliderField label="Shadow Size" value={shapes.innerShadowSize} limitKey="shapes.innerShadowSize" format={threeDecimals} disabled={disabled} onChange={(innerShadowSize) => setShapes({ innerShadowSize })} />
+            <SliderField label="Shadow Offset" value={shapes.shadowOffset} limitKey="shapes.shadowOffset" format={percent} disabled={disabled} onChange={(shadowOffset) => setShapes({ shadowOffset })} />
+            <SliderField label="Light Angle" value={shapes.lightAngle} limitKey="shapes.lightAngle" control="angle" format={degrees} disabled={disabled} onChange={(lightAngle) => setShapes({ lightAngle })} />
+          </>
+        )}
       </Section>
 
       <Section title="Fill" hint={t('shapes.fillHint')}>
-        <CustomSelect
-          label="Fill Source"
-          value={shapes.fillSource}
-          localizeOptions={false}
-          options={[
-            { value: 'flow', label: t('shapes.fillFlow') },
-            { value: 'ripple', label: t('shapes.fillRipple') },
-            { value: 'stripes', label: t('shapes.fillStripes') },
-            { value: 'render', label: t('shapes.fillRender') },
-          ]}
-          onChange={(value) => setShapes({ fillSource: value as ShapesFillSource })}
-        />
-        <SliderField label="Fill Amount" value={shapes.fillAmount} limitKey="shapes.fillAmount" format={percent} disabled={disabled} onChange={(fillAmount) => setShapes({ fillAmount })} />
-        {shapes.fillSource !== 'render' && (
+        {recolours && (
           <>
-            <SliderField label="Fill Scale" value={shapes.fillScale} limitKey="shapes.fillScale" format={twoDecimals} disabled={disabled} onChange={(fillScale) => setShapes({ fillScale })} />
-            <SliderField label="Warp" value={shapes.fillWarp} limitKey="shapes.fillWarp" format={twoDecimals} disabled={disabled} onChange={(fillWarp) => setShapes({ fillWarp })} />
-            <SliderField label="Fill Cycles" value={shapes.fillCycles} limitKey="shapes.fillCycles" format={times} disabled={disabled} onChange={(fillCycles) => setShapes({ fillCycles })} />
+            <CustomSelect
+              label="Fill Source"
+              value={shapes.fillSource}
+              localizeOptions={false}
+              options={[
+                { value: 'flow', label: t('shapes.fillFlow') },
+                { value: 'ripple', label: t('shapes.fillRipple') },
+                { value: 'stripes', label: t('shapes.fillStripes') },
+                { value: 'render', label: t('shapes.fillRender') },
+              ]}
+              onChange={(value) => setShapes({ fillSource: value as ShapesFillSource })}
+            />
+            <SliderField label="Fill Amount" value={shapes.fillAmount} limitKey="shapes.fillAmount" format={percent} disabled={disabled} onChange={(fillAmount) => setShapes({ fillAmount })} />
+            {shapes.fillSource !== 'render' && (
+              <>
+                <SliderField label="Fill Scale" value={shapes.fillScale} limitKey="shapes.fillScale" format={twoDecimals} disabled={disabled} onChange={(fillScale) => setShapes({ fillScale })} />
+                <SliderField label="Warp" value={shapes.fillWarp} limitKey="shapes.fillWarp" format={twoDecimals} disabled={disabled} onChange={(fillWarp) => setShapes({ fillWarp })} />
+                <SliderField label="Fill Cycles" value={shapes.fillCycles} limitKey="shapes.fillCycles" format={times} disabled={disabled} onChange={(fillCycles) => setShapes({ fillCycles })} />
+              </>
+            )}
           </>
         )}
         <SliderField label="Direction" value={shapes.fillAngle} limitKey="shapes.fillAngle" control="angle" format={degrees} disabled={disabled} onChange={(fillAngle) => setShapes({ fillAngle })} />
       </Section>
 
       <Section title="Gradient" hint={t('shapes.gradientHint')}>
-        <SliderField label="Glow Radius" value={shapes.glowRadius} limitKey="shapes.glowRadius" format={threeDecimals} disabled={disabled} onChange={(glowRadius) => setShapes({ glowRadius })} />
-        <SliderField label="Glow Intensity" value={shapes.glowIntensity} limitKey="shapes.glowIntensity" format={twoDecimals} disabled={disabled} onChange={(glowIntensity) => setShapes({ glowIntensity })} />
-        <SliderField label="Contrast" value={shapes.contrast} limitKey="shapes.contrast" format={twoDecimals} disabled={disabled} onChange={(contrast) => setShapes({ contrast })} />
-        <SliderField label="Grain" value={shapes.grain} limitKey="shapes.grain" format={percent} disabled={disabled} onChange={(grain) => setShapes({ grain })} />
+        {recolours && (
+          <>
+            <SliderField label="Glow Radius" value={shapes.glowRadius} limitKey="shapes.glowRadius" format={threeDecimals} disabled={disabled} onChange={(glowRadius) => setShapes({ glowRadius })} />
+            <SliderField label="Glow Intensity" value={shapes.glowIntensity} limitKey="shapes.glowIntensity" format={twoDecimals} disabled={disabled} onChange={(glowIntensity) => setShapes({ glowIntensity })} />
+            <SliderField label="Contrast" value={shapes.contrast} limitKey="shapes.contrast" format={twoDecimals} disabled={disabled} onChange={(contrast) => setShapes({ contrast })} />
+            <SliderField label="Grain" value={shapes.grain} limitKey="shapes.grain" format={percent} disabled={disabled} onChange={(grain) => setShapes({ grain })} />
+          </>
+        )}
         <div className="flex items-center justify-between gap-3">
           <span className="text-xs text-deep">{t('shapes.transparentBackground')}</span>
           <Toggle

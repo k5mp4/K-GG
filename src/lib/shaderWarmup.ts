@@ -1,6 +1,7 @@
+import type { SurfacePatternType } from './surfacePatterns';
 import type { EffectStackKind } from '../types/distortion';
 import type { LazyCompilePriority, LazyProgramSettleResult } from './webgl';
-import type { LazyProgramKey } from './webglShaderSources';
+import { GENERATOR_WITHOUT_NOISE_VARIANT, getGeneratorVariant, type LazyProgramKey } from './webglShaderSources';
 import type { DocumentState } from '../store/documentSlice';
 
 /**
@@ -311,6 +312,14 @@ export function prefetchEffectStackLayer(kind: EffectStackKind): void {
   } catch (error) {
     console.warn('[WebGL shader] prefetch skipped', error);
   }
+}
+
+/**
+ * Waits for the Generator of a surface pattern. Until then the preview shows
+ * the gradient without it, which must not end up in a saved image.
+ */
+export async function settleSurfacePatternProgram(pattern: SurfacePatternType | null): Promise<void> {
+  if (pattern) await activeHost?.settle('generator', 'demand', getGeneratorVariant(GENERATOR_WITHOUT_NOISE_VARIANT, pattern));
 }
 
 /** Prepare a performance cue on the existing preview context before replacing the live document. */

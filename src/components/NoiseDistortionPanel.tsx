@@ -11,8 +11,11 @@ import { InputDrum, InputShuffle, fromNumber } from 'tweeq';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { getNoiseSeedField } from '../lib/noiseSeed';
 import { VORONOI_FEATURES, VORONOI_METRICS } from '../lib/voronoi';
+import { isSurfacePatternType, SURFACE_PATTERN_TYPES } from '../lib/surfacePatterns';
+import { SurfacePatternPanel } from './SurfacePatternPanel';
 
 const D = STORE_DEFAULTS.noiseDistortion;
+const NO_PATTERN_SETTINGS = Object.fromEntries(SURFACE_PATTERN_TYPES.map(type => [type, undefined]));
 
 const isNoiseDirty = (value: NoiseDistortionConfig) =>
   Object.keys(D).some((key) => {
@@ -120,7 +123,7 @@ export function NoiseDistortionPanel() {
         <h2 className="font-semibold text-sm text-k-text">{t('effect.noise')}</h2>
         <div className="flex items-center gap-2">
           <button
-            onClick={() => setNoiseDistortion({ ...D, enabled: noiseDistortion.enabled })}
+            onClick={() => setNoiseDistortion({ ...D, ...NO_PATTERN_SETTINGS, enabled: noiseDistortion.enabled })}
             disabled={!canReset}
             className={`w-6 h-6 inline-flex items-center justify-center bg-transparent hover:bg-k-muted text-tab-inactive hover:text-k-text rounded-none transition-all ${
               canReset ? 'opacity-100 cursor-pointer' : 'opacity-0 pointer-events-none'
@@ -138,10 +141,14 @@ export function NoiseDistortionPanel() {
           <CustomSelect
             label="Type"
             value={noiseDistortion.type}
-            options={NOISE_TYPES.filter(t => !t.hidden)}
+            options={[
+              ...NOISE_TYPES.filter(type => !type.hidden),
+              ...SURFACE_PATTERN_TYPES.map(value => ({ value, label: t(`noise.type.${value}`) })),
+            ]}
             onChange={(val) => setNoiseDistortion({ type: val as NoiseDistortionConfig['type'] })}
           />
 
+          {isSurfacePatternType(noiseDistortion.type) ? <SurfacePatternPanel type={noiseDistortion.type} /> : <>
           <SliderField
             label="Amount"
             value={noiseDistortion.amount}
@@ -786,6 +793,7 @@ export function NoiseDistortionPanel() {
               </div>
             </>
           )}
+          </>}
         </div>
       </Collapsible>
     </div>

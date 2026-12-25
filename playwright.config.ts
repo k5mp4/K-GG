@@ -52,7 +52,7 @@ export default defineConfig({
     },
     {
       name: 'gradient-editing',
-      testMatch: '**/gradient-editing.spec.ts',
+      testMatch: '**/{gradient-editing,flow-lines,reaction-diffusion}.spec.ts',
     },
     {
       name: 'ice',

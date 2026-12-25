@@ -11,6 +11,7 @@ const BASE_STATE = { diffuse: STORE_DEFAULTS.diffuse } as unknown as StoreSnapsh
 const CUSTOM_SHAPES = normalizeShapesConfig({
   enabled: true,
   source: 'custom',
+  colorMode: 'original',
   fillSource: 'ripple',
   reveal: 'flicker',
   transparentBackground: true,

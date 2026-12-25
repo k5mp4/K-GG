@@ -13,6 +13,7 @@ import { stripSlitPhaseMotionFields } from '../types/distortion';
 import { normalizeFlowGradientConfig } from '../types/flowGradient';
 import { normalizeImageGradientConfig } from '../types/imageGradient';
 import { normalizeColorRegionsConfig } from '../types/colorRegions';
+import { moveGradientPatternToNoise } from './surfacePatterns';
 import { normalizeSeamlessConfig } from '../types/seamless';
 import { normalizeShapesConfig } from '../types/shapes';
 import { normalizeAeEffectsConfig } from '../types/aeEffects';
@@ -50,7 +51,7 @@ function validFiniteArray(value: unknown, expectedLength: number): value is numb
  */
 export function preparePresetToDocument(preset: Preset): PreparedPreset {
   // Live edits must never change a library preset through shared nested arrays.
-  const s = structuredClone(preset.state);
+  const s = moveGradientPatternToNoise(structuredClone(preset.state));
   let staged = useGradientStore.getState();
   let patch: Partial<GradientStore> = {};
   // A malformed nested value must not replace any part of the live scene.

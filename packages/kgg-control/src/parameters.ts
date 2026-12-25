@@ -71,7 +71,7 @@ const RAW_CONTROL_PARAMETER_DEFINITIONS: readonly ParameterDefinition[] = [
   numberParameter('ice.growth', 'ice', 'growth', 'Rise and melt of the raised areas per cycle'),
 
   booleanParameter('noise.enabled', 'noiseDistortion', 'enabled', 'Enable the noise field'),
-  enumParameter('noise.type', 'noiseDistortion', 'type', ['simplex', 'fbm', 'voronoi', 'curl', 'fast_curl', 'domain_warp_anim', 'seamless', 'ridged_fbm', 'ae_fractal', 'caustics', 'phasor', 'perlin', 'chladni'], 'Noise algorithm'),
+  enumParameter('noise.type', 'noiseDistortion', 'type', ['simplex', 'fbm', 'voronoi', 'curl', 'fast_curl', 'domain_warp_anim', 'seamless', 'ridged_fbm', 'ae_fractal', 'caustics', 'phasor', 'perlin', 'chladni', 'flowLines', 'agate', 'strata', 'reactionDiffusion', 'interference', 'folds', 'veil', 'scales', 'quasicrystal', 'misregistration', 'thinFilm'], 'Noise algorithm'),
   numberParameter('noise.amount', 'noiseDistortion', 'amount', 'Noise displacement amount'),
   numberParameter('noise.scale', 'noiseDistortion', 'scale', 'Noise scale'),
   numberParameter('noise.octaves', 'noiseDistortion', 'octaves', 'Noise octave count'),

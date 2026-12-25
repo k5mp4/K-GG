@@ -42,6 +42,8 @@ Render targetの寸法とtile offsetは名前付きframe入力の`width`／`heig
 | Shader handle | 共通`createProgramAsync`がcompile／linkの間だけ所有 | 成否にかかわらずfinallyでdelete |
 | Base／Normal／Blur／Prism／主Stack FBO＋Texture | `WebGLContext`が固定8組を所有。Planが必要な組のstorageだけ確保 | `webglResources`がtextureごとの寸法を記録し、同寸法のstorageを保持。disposeで全組delete |
 | Ramp／Mesh／Diffuse LUT／ASCII／Distort／入力画像Texture | raw WebGL owner。Rampは評価値のsignatureが同じ間、CPU生成・転送を省略。変位マップはGenerator（Manual Distort）とDistortレイヤーが別々のTexture／cacheを持ち、入力の参照と解像度が同じ間はCPU再サンプリングを省略 | 変更時だけ更新。Ramp cacheはcontext単位のWeakMap、disposeで削除。画像Canvasは既存の更新規則を維持 |
+| Shapes輪郭の符号付き距離（流れの線、瑪瑙の縞、積層） | raw WebGL owner（`contourTexture`、R16F）。CPU側の距離は`contourField.ts`がマスクをkeyにWeakMapで保持 | 同じマスクの間は計算と転送を省略。contextのdisposeで解放 |
+| 反応拡散の状態・スナップショット・表示用Texture | `reactionDiffusionRenderer.ts`。context単位。設定・格子・輪郭ごとに1組で、最大12組。計算中だけRG32Fを2枚持つ | 計算完了で状態を解放し、スナップショット（R16F、24〜48層）だけ残す。フレーム全体で使われなかった組は`endFrame`で解放。contextのdisposeで全解放 |
 | Smooth Mesh／Freeform境界カーブの色場 | `colorFieldRenderer.ts`。context単位。1024² RGBA16Fとピラミッドを最初の使用時に作る | 形状とRampのsignatureが同じ間は再描画を省略。contextのdisposeで解放 |
 | Transition texture＋program＋VBO | raw WebGL owner。Effect Stack表示ブレンド専用 | context寿命に従いdispose。表示ブレンドの時刻・順序は変更しない |
 | Particle VAO／VBO | raw WebGL owner。seed／countに応じinstance bufferを更新 | disposeでdelete |

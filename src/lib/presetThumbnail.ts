@@ -6,8 +6,9 @@ import { normalizeImageGradientConfig } from '../types/imageGradient';
 import { normalizeMeshGradientConfig } from '../types/gradient';
 import type { LatestState } from '../types/latestState';
 import { disposeWebGL, initWebGL, settleLazyProgram, type WebGLContext } from './webgl';
-import { getRequiredSceneProgramKeys } from './sceneRenderPlan';
+import { getRequiredSceneProgramKeys, getSceneNoiseProgramVariants } from './sceneRenderPlan';
 import { resolveDiffuseBezier } from './diffuseCurve';
+import { moveGradientPatternToNoise } from './surfacePatterns';
 import { normalizeSeamlessConfig } from '../types/seamless';
 import { normalizeMaterialFieldConfig } from '../types/materialField';
 import { normalizeTextureConfig } from '../types/texture';
@@ -39,7 +40,8 @@ function validFiniteArray(value: unknown, expectedLength: number): value is numb
  * without writing to the editor store. External image sources are omitted on
  * purpose because they are not part of the portable preset format.
  */
-export function createPresetThumbnailState(snapshot: StoreSnapshot): LatestState {
+export function createPresetThumbnailState(saved: StoreSnapshot): LatestState {
+  const snapshot = moveGradientPatternToNoise(saved);
   const postprocess = normalizePostprocessConfig(
     snapshot.postprocess ?? snapshot.postprocessDistort,
     snapshot.manualDistort,
@@ -175,9 +177,10 @@ async function captureNow(snapshot: StoreSnapshot): Promise<string> {
   // wait is capped to keep preset saving from stalling.
   const requiredPrograms = getRequiredSceneProgramKeys(state);
   // Analytic Noise variants keep their Stack pass fallback and are not awaited.
+  const { generator } = getSceneNoiseProgramVariants(state, { analyticNoisePending: true });
   let timeoutId: ReturnType<typeof setTimeout> | undefined;
   await Promise.race([
-    Promise.all(requiredPrograms.map(key => settleLazyProgram(context, key, 'demand'))),
+    Promise.all(requiredPrograms.map(key => settleLazyProgram(context, key, 'demand', key === 'generator' ? generator : undefined))),
     new Promise<void>(resolve => { timeoutId = setTimeout(resolve, PRESET_THUMBNAIL_PROGRAM_WAIT_MS); }),
   ]);
   clearTimeout(timeoutId);

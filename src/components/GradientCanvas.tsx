@@ -20,6 +20,7 @@ import type { KggControlProjectAdapter, KggControlUiAdapter } from '../lib/kggCo
 import type { LatestState } from '../types/latestState';
 import { FIELD_MODEL_CHANGED_EVENT } from '../lib/fieldModelRuntime';
 import { AE_EFFECTS_REDRAW_EVENT } from '../lib/aeEffectsRuntime';
+import { REACTION_REDRAW_EVENT } from '../lib/reactionDiffusionRenderer';
 import { useShapesMaskStore } from '../features/shapes/shapesMaskStore';
 import { useColorRegionsSourceStore } from '../features/colorRegions/colorRegionsSourceStore';
 import { useSimulationStore } from '../store/simulationStore';
@@ -170,10 +171,12 @@ export function GradientCanvas({ width = 800, height = 800, animLoopRef, seekVer
     // A newly loaded Geometry Field model redraws the current frame the same way.
     window.addEventListener(FIELD_MODEL_CHANGED_EVENT, handleVideoMotionFrame);
     window.addEventListener(AE_EFFECTS_REDRAW_EVENT, handleVideoMotionFrame);
+    window.addEventListener(REACTION_REDRAW_EVENT, handleVideoMotionFrame);
     return () => {
       window.removeEventListener('kgg:video-motion-frame', handleVideoMotionFrame);
       window.removeEventListener(FIELD_MODEL_CHANGED_EVENT, handleVideoMotionFrame);
       window.removeEventListener(AE_EFFECTS_REDRAW_EVENT, handleVideoMotionFrame);
+      window.removeEventListener(REACTION_REDRAW_EVENT, handleVideoMotionFrame);
     };
   }, [animLoopRef, latestRef, webglRef]);
 

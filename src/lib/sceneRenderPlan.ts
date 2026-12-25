@@ -1,15 +1,17 @@
-import type { EffectPipelineConfig } from '../types/distortion';
+import type { EffectPipelineConfig, NoiseDistortionConfig } from '../types/distortion';
 import { isGlassOpticallyIdentity } from './glass';
 import { isGlassTileOpticallyIdentity } from './glassTile';
 import { getActivePostprocessStackLayers } from './postprocessStack';
 import {
   GENERATOR_WITHOUT_NOISE_VARIANT,
+  getGeneratorVariant,
   getThreeDProgramKey,
-  NOISE_TYPE_MAP,
+  getNoiseTypeIndex,
   type LazyProgramKey,
   type NoiseVariantProgramKey,
 } from './webglShaderSources';
 import type { LatestState } from '../types/latestState';
+import { getActiveSurfacePattern, isSurfacePatternType, withoutNoiseLayer, type SurfacePatternType } from './surfacePatterns';
 import { getV2RenderPlan, type V2RenderPlan, type V2RenderPlanOptions } from './effectPipeline';
 import { isIceOpticallyIdentity } from '../types/ice';
 
@@ -54,8 +56,10 @@ export function getSceneRenderPlanInput(
 ): SceneRenderPlanInput {
   const imageGradientEnabled = overrides.imageGradientEnabled
     ?? (state.imageGradient.enabled && Boolean(state.imageGradientSource));
+  // The Generator draws a surface pattern in every scene, wherever Noise is in the stack.
+  const pattern = isSurfacePatternType(state.noiseDistortion?.type);
   return {
-    effectPipeline: state.effectPipeline,
+    effectPipeline: pattern ? withoutNoiseLayer(state.effectPipeline) : state.effectPipeline,
     normalMapEnabled: state.normalMap.enabled,
     normalMapBlur: state.normalMap.blur,
     prismGlowRadius: state.postprocess.prismGlowRadius ?? 0,
@@ -104,7 +108,7 @@ export function getRequiredSceneProgramKeys(
     const protectedStipple = imageGradientProtected
       && state.diffuse.mode === 'legacy'
       && plan.diffuseEnabled;
-    add('generator', plan.programs.generator);
+    add('generator', plan.programs.generator || getActiveSurfacePattern(state) !== null);
     add('stackCore', (!imageGradientProtected || protectedStipple || plan.programs.texture) && plan.programs.stackCore);
     add('noiseStack', !imageGradientProtected && plan.programs.noiseStack);
     add('noiseDiffuseStack', !imageGradientProtected && plan.programs.noiseDiffuseStack);
@@ -180,15 +184,17 @@ export function generatorNeedsNoiseVariant(input: GeneratorVariantInput): boolea
 /**
  * Selects the per-Noise-type program variants. A Generator that needs no
  * full variant is the bootstrap program, which is ready as soon as WebGL initializes; the
- * stack Noise passes always follow the current Noise type.
+ * stack Noise passes always follow the current Noise type. A surface pattern
+ * selects its own Generator with either set of features.
  */
 export function getNoiseProgramVariants(
-  noiseType: keyof typeof NOISE_TYPE_MAP | undefined,
+  noiseType: NoiseDistortionConfig['type'] | undefined,
   generatorNeedsVariant: boolean,
+  pattern: SurfacePatternType | null = null,
 ): NoiseProgramVariants {
-  const noiseVariant = NOISE_TYPE_MAP[noiseType ?? 'simplex'] ?? NOISE_TYPE_MAP.simplex;
+  const noiseVariant = getNoiseTypeIndex(noiseType);
   return {
-    generator: generatorNeedsVariant ? noiseVariant : GENERATOR_WITHOUT_NOISE_VARIANT,
+    generator: getGeneratorVariant(generatorNeedsVariant ? noiseVariant : GENERATOR_WITHOUT_NOISE_VARIANT, pattern),
     noiseStack: noiseVariant,
     noiseDiffuseStack: noiseVariant,
   };
@@ -210,7 +216,7 @@ export function getSceneNoiseProgramVariants(
     isV2Pipeline,
     imageGradientProtected,
     renderPlan,
-    noiseEnabled: state.noiseDistortion?.enabled === true,
+    noiseEnabled: state.noiseDistortion?.enabled === true && !isSurfacePatternType(state.noiseDistortion.type),
     manualDistortEnabled: state.manualDistort?.enabled === true,
-  }));
+  }), getActiveSurfacePattern(state));
 }

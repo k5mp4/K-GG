@@ -8,6 +8,7 @@ import {
 } from '../../lib/parameterLimits';
 import { DATAMOSH_MIX_MODES, DATAMOSH_MOTION_SOURCES, DATAMOSH_RANGES } from '../../types/datamosh';
 import { getNoiseSeedField } from '../../lib/noiseSeed';
+import { isSurfacePatternType } from '../../lib/surfacePatterns';
 import {
   ABSTRACT_FORMS, ABSTRACT_MATERIALS, ABSTRACT_VIEWS, CAMERA_WIGGLE_PRESETS,
   CONE_CAMERA_MODES, CONE_SEAM_MODES, CONE_SHAPES, CRYSTAL_FORMS, CRYSTAL_MATERIALS,
@@ -129,6 +130,9 @@ function enumValues(id: string, state: GradientStore): string[] | undefined {
   const registry = ENUM_PARAMETER_LIMITS[key as keyof typeof ENUM_PARAMETER_LIMITS];
   const values = ENUMS[id] ?? registry?.values;
   if (!values) return undefined;
+  // A pattern program compiles for seconds, so VJ does not switch to one, but it keeps one in use.
+  const noiseType = state.noiseDistortion.type;
+  if (id === 'noiseDistortion.type' && isSurfacePatternType(noiseType)) return [...values, noiseType];
   const builtin = BUILTIN_CHOICES[id];
   if (!builtin) return [...values];
   const current = groupValues(state, group)[field];
@@ -139,6 +143,7 @@ function enumValues(id: string, state: GradientStore): string[] | undefined {
 function noiseFieldActive(field: string, state: GradientStore): boolean {
   const noise = state.noiseDistortion;
   const type = noise.type;
+  if (isSurfacePatternType(type)) return field === 'type';
   if (field === 'type' || field === 'amount' || field === 'scale') return true;
   if (field === 'curlSeed' || field === 'noiseSeed') {
     return field === getNoiseSeedField(type);

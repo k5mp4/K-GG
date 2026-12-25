@@ -5,7 +5,7 @@ export type VoronoiFeature = 'f1' | 'f2' | 'distance_to_edge';
 
 export type NoiseDistortionConfig = {
   enabled: boolean;
-  type: 'simplex' | 'fbm' | 'voronoi' | 'curl' | 'fast_curl' | 'domain_warp_anim' | 'seamless' | 'ridged_fbm' | 'ae_fractal' | 'caustics' | 'phasor' | 'perlin' | 'chladni';
+  type: 'simplex' | 'fbm' | 'voronoi' | 'curl' | 'fast_curl' | 'domain_warp_anim' | 'seamless' | 'ridged_fbm' | 'ae_fractal' | 'caustics' | 'phasor' | 'perlin' | 'chladni' | import('../lib/surfacePatterns').SurfacePatternType;
   amount: number;
   scale: number;
   octaves: number;
@@ -86,6 +86,18 @@ export type NoiseDistortionConfig = {
   chladniModeMix: number;        // -1.0–1.0: 2項の結合係数（1=差, -1=和, 0=単一定在波）
   chladniEdge: number;           // 0.0–1.0: 板の端条件（0=自由端cos, 1=固定端sin）
   chladniDetune: number;         // 0.0–1.0: Seed由来の非整数モードずれ
+  // 面の模様: 座標をずらす代わりに、Rampの位置を直接選ぶ。設定はタイプと同じ名前のfieldへ入れる
+  flowLines?: import('../lib/flowLines').FlowLinesConfig;
+  agate?: import('../lib/agate').AgateConfig;
+  strata?: import('../lib/strata').StrataConfig;
+  reactionDiffusion?: import('../lib/reactionDiffusion').ReactionDiffusionConfig;
+  interference?: import('../lib/interference').InterferenceConfig;
+  folds?: import('../lib/folds').FoldsConfig;
+  veil?: import('../lib/veil').VeilConfig;
+  scales?: import('../lib/scales').ScalesConfig;
+  quasicrystal?: import('../lib/quasicrystal').QuasicrystalConfig;
+  misregistration?: import('../lib/misregistration').MisregistrationConfig;
+  thinFilm?: import('../lib/thinFilm').ThinFilmConfig;
 };
 
 export type ChladniMode = 'warp' | 'map';

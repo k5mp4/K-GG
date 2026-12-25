@@ -1,6 +1,7 @@
 import { getActiveAeEffects } from '../types/aeEffects';
 import { editMeshPoints } from './gradientLayout';
 import { animateFreeform, hasFreeformMotion } from './freeform';
+import { hasSurfacePatternMotion, isSurfacePatternType } from './surfacePatterns';
 import type { LatestState } from '../types/latestState';
 import type {
   DiffuseConfig,
@@ -287,7 +288,7 @@ function trackMode(
 
 function propertyOwnerEnabled(state: LatestState, propertyId: string): boolean {
   if (propertyId.startsWith('gradientStop.') || propertyId.startsWith('opacityStop.') || propertyId.startsWith('gradientAnchor.') || propertyId.startsWith('mesh.corner.') || propertyId.startsWith('mesh.point.') || propertyId.startsWith('bezierControl.')) return true;
-  if (propertyId.startsWith('noiseDistortion.')) return state.noiseDistortion.enabled;
+  if (propertyId.startsWith('noiseDistortion.')) return hasDisplacementNoise(state);
   if (propertyId.startsWith('diffuse.')) return state.diffuse.enabled;
   if (propertyId.startsWith('slitScan.')) return state.slitScan.enabled;
   if (propertyId.startsWith('stretch.')) return state.stretch.enabled;
@@ -314,6 +315,11 @@ function hasSlitOwnAnimation(slit: SlitScanConfig): boolean {
   return offsetAnimationActive;
 }
 
+/** Noise that moves with Evolution. Surface patterns move by their own cycles instead. */
+function hasDisplacementNoise(state: LatestState): boolean {
+  return state.noiseDistortion.enabled && !isSurfacePatternType(state.noiseDistortion.type);
+}
+
 export function hasActiveAnimation(state: LatestState): boolean {
   if (!state.animation.enabled) return false;
   if (Object.values(state.keyframeTracks).some(track => (
@@ -322,12 +328,13 @@ export function hasActiveAnimation(state: LatestState): boolean {
       && getTrackMode(track) !== 'static'
   ))) return true;
   return (
-    (state.animation.affectNoise && state.noiseDistortion.enabled) ||
+    (state.animation.affectNoise && hasDisplacementNoise(state)) ||
     (state.slitScan.enabled && hasSlitOwnAnimation(state.slitScan)) ||
     (state.animation.affectSlit && state.slitScan.enabled) ||
     (state.animation.affectStretch && state.stretch.enabled) ||
     state.animation.affectRamp ||
     (state.gradient.gradientType === 'freeform' && hasFreeformMotion(state.gradient.freeform)) ||
+    hasSurfacePatternMotion(state) ||
     Math.round(state.animation.rampOffsetSpeed ?? 0) !== 0 ||
     (state.diffuse.enabled && Boolean(state.diffuse.seedAnimEnabled)) ||
     isPostprocessTimeAnimationActive(state.postprocess, state.effectPipeline) ||
@@ -354,7 +361,7 @@ export function evaluateSceneAtTime(state: LatestState, normalizedTime: number):
   const autoTime = applyTimeRemap(time, animation.duration, animation.easing);
   const tracks = state.keyframeTracks;
 
-  const noiseMode = trackMode(state, 'noiseDistortion.evolution', animation.affectNoise && state.noiseDistortion.enabled);
+  const noiseMode = trackMode(state, 'noiseDistortion.evolution', animation.affectNoise && hasDisplacementNoise(state));
   const rawSlitOffsetMode = trackMode(state, 'slitScan.offset', animation.affectSlit && state.slitScan.enabled);
   const slitTrackAnimationActive = rawSlitOffsetMode === 'auto';
   const slitOwnAnimationActive = animation.enabled && hasSlitOwnAnimation(state.slitScan);
