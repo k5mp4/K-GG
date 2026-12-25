@@ -52,7 +52,12 @@ export default defineConfig({
     },
     {
       name: 'gradient-editing',
-      testMatch: '**/{gradient-editing,flow-lines,reaction-diffusion}.spec.ts',
+      testMatch: '**/gradient-editing.spec.ts',
+    },
+    {
+      // Slow under SwiftShader, so `check:e2e` skips it and `check:e2e:patterns` runs it.
+      name: 'surface-patterns',
+      testMatch: '**/{flow-lines,reaction-diffusion}.spec.ts',
     },
     {
       name: 'ice',

@@ -1,0 +1,85 @@
+name: E2E surface patterns
+
+# The surface pattern tests take 10-25 minutes on the Windows runner with
+# SwiftShader. They run on demand and for pull requests that change the
+# patterns or the rendering code, instead of in every e2e-check.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/e2e-patterns.yml'
+      - 'playwright.config.ts'
+      - 'tests/e2e/flow-lines.spec.ts'
+      - 'tests/e2e/reaction-diffusion.spec.ts'
+      - 'tests/e2e/fixtures.ts'
+      - 'tests/e2e/support/**'
+      - 'src/shaders/**'
+      - 'src/lib/webgl*'
+      - 'src/lib/render*'
+      - 'src/lib/scene*'
+      - 'src/lib/export*'
+      - 'src/lib/tile*'
+      - 'src/lib/*Renderer*'
+      - 'src/lib/shaderWarmup.ts'
+      - 'src/lib/surfacePattern*'
+      - 'src/lib/contourField*'
+      - 'src/lib/reactionDiffusion*'
+      - 'src/lib/flowLines.ts'
+      - 'src/lib/agate.ts'
+      - 'src/lib/strata.ts'
+      - 'src/lib/interference.ts'
+      - 'src/lib/folds.ts'
+      - 'src/lib/veil.ts'
+      - 'src/lib/scales.ts'
+      - 'src/lib/quasicrystal.ts'
+      - 'src/lib/misregistration.ts'
+      - 'src/lib/thinFilm.ts'
+      - 'src/types/distortion.ts'
+      - 'src/types/shapes.ts'
+      - 'src/components/GradientCanvas.tsx'
+      - 'src/components/NoiseDistortionPanel.tsx'
+      - 'src/components/SurfacePatternPanel.tsx'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-patterns-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e-patterns:
+    name: e2e-patterns
+    runs-on: windows-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install chromium
+
+      - name: Run surface pattern E2E
+        run: npm run check:e2e:patterns
+
+      - name: Upload surface pattern E2E evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: e2e-patterns-evidence-${{ github.run_id }}
+          path: |
+            test-results/**
+            playwright-report/**
+            blob-report/**
+          if-no-files-found: ignore
+          retention-days: 14

@@ -25,6 +25,7 @@ title: ValidationとCI
 | TypeScript型 | `npm run typecheck` |
 | Fast / Merge Gate | `npm run check:fast` または `npm run check:merge` |
 | Browser Canvas / PNG / PNG ZIP E2E | `npm run check:e2e` |
+| 面に描く模様（GRAD-032〜042）のE2E | `npm run check:e2e:patterns` |
 | WebGL context loss/restore E2E（Observation） | `npm run check:e2e:lifecycle` |
 | Canvas RGBA capture | `npm run capture:render:rgba` |
 | RGBA再現性 / base-head比較 | `npm run compare:render:rgba` |
@@ -52,6 +53,8 @@ title: ValidationとCI
 - Preset import Workerとライセンス表示が実ブラウザで動くこと
 - `pageerror`、unexpected `console.error`、`unhandledrejection`を成功扱いにしないこと
 
+面に描く模様のE2E（`flow-lines.spec.ts`、`reaction-diffusion.spec.ts`）は時間がかかるため`check:e2e`に含めません。`.github/workflows/e2e-patterns.yml`が、模様または描画のコードを変更したPRと手動実行で`check:e2e:patterns`を実行します。対象パスはworkflowの`paths`を正とします。模様のShaderのコンパイルは`check:e2e`でも確認します。
+
 WebGL context loss/restoreの実ブラウザ確認（`tests/e2e/lifecycle.spec.ts`）は`check:e2e`に含めません。Windows runnerのSwiftShader条件でタイムアウトが繰り返し発生したため、`.github/workflows/e2e-lifecycle.yml`で手動実行と週1回の定期実行を行うObservationとして扱い、Merge可否の判定には使いません。context lost時の破棄と、restored時にPreviewの再初期化を要求する配線は、Merge Gateの`src/hooks/webglLifecycle.test.ts`で確認します。resource ledgerの作成・解放の集計は`src/lib/webglResourceLedger.test.ts`で確認します。
 
 失敗時はPlaywrightのtrace・screenshot・videoと、Browser/OS/Canvas/WebGL/Export状態の診断JSONを証拠として扱います。Google Fontsなど外部リソースはE2E fixture内で空の成功応答に置き換え、ネットワーク揺らぎでHTML moduleの起動が止まらないようにしています。アプリ本体のUI・描画・Export実装をテスト専用経路へ切り替えるものではありません。
@@ -69,6 +72,7 @@ Fast checkは全PRで実行します。次の変更がある場合だけ追加jo
 | `src/shaders/**`、`src/lib/webgl*`、`src/lib/effect*`、`src/lib/render*`、`src/lib/export*` | e2e-check（全WebGL programのコンパイルE2Eを含む） |
 | `src-tauri/**`、`Cargo.toml`、`Cargo.lock`、Tauri設定 | native-checkとmacos-native-check（macOSの実FFmpeg smokeとDMG build）。Release時はWindowsの実FFmpeg/Tauri buildをNative Release Gate |
 | `src/App.tsx`、`src/components/**`、`src/features/workspace/**`、`src/adapters/**`、`src/hooks/useWebGL.ts`、Browser E2E、Playwright、render/export/webgl tooling、workflow | e2e-check |
+| 模様・描画のコード（`e2e-patterns.yml`の`paths`） | e2e-patterns |
 | `docs/**`、`AGENTS.md`、テンプレート、workflow | fast-check内のdocs check/build。`change:check`も実行 |
 | tag `v*.*.*` | release workflowのversion、署名、bundle |
 
