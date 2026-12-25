@@ -7,9 +7,13 @@ import {
   type MeshGradientConfig,
   type Vec2Tuple,
 } from '../types/gradient';
+import { evaluateSmoothCell, evaluateSmoothCellDerivatives, rasterizeSmoothMesh } from './meshSurface';
 
 /** Resolution used by the GPU lookup texture for a Mesh Gradation field. */
 export const MESH_FIELD_SIZE = 256;
+
+/** Size of the CPU version of the smooth surface. The field is smooth, so it is scaled from here. */
+const SMOOTH_FALLBACK_SIZE = 128;
 
 /** The reference implementation renders a tessellated Bezier patch. */
 export const MESH_FIELD_SUBDIVISIONS = 32;
@@ -123,6 +127,7 @@ export function evaluateMeshCell(
   const { rows, columns, points, edgeHandles } = mesh;
   const row0 = Math.max(0, Math.min(rows - 2, Math.floor(cellRow)));
   const col0 = Math.max(0, Math.min(columns - 2, Math.floor(cellCol)));
+  if (mesh.surface === 'smooth') return evaluateSmoothCell(mesh, row0, col0, u, v);
   const p00 = points[row0 * columns + col0];
   const p10 = points[row0 * columns + col0 + 1];
   const p01 = points[(row0 + 1) * columns + col0];
@@ -173,6 +178,7 @@ export function evaluateMeshCellDerivatives(
   const { rows, columns, points, edgeHandles } = mesh;
   const row0 = Math.max(0, Math.min(rows - 2, Math.floor(cellRow)));
   const col0 = Math.max(0, Math.min(columns - 2, Math.floor(cellCol)));
+  if (mesh.surface === 'smooth') return evaluateSmoothCellDerivatives(mesh, row0, col0, u, v);
   const p00 = points[row0 * columns + col0];
   const p10 = points[row0 * columns + col0 + 1];
   const p01 = points[(row0 + 1) * columns + col0];
@@ -240,7 +246,8 @@ function meshIsOpen(mesh: MeshGradientConfig, edge?: DragEdge): boolean {
 // Limit a drag along its original trajectory. For imported or animated
 // shapes without a drag origin, relax toward straight edges at fixed anchors.
 export function stabilizeMesh(mesh: MeshGradientConfig, origin?: MeshGradientConfig, edge?: DragEdge): MeshGradientConfig {
-  if (meshIsOpen(mesh, edge)) return mesh;
+  // The smooth surface accepts folds; see meshSurface.ts.
+  if (mesh.surface === 'smooth' || meshIsOpen(mesh, edge)) return mesh;
   const start = origin?.edgeHandles ?? defaultEdgeHandles(mesh.points, mesh.rows, mesh.columns);
   const candidate = { ...mesh, edgeHandles: cloneEdgeHandles(mesh.edgeHandles) };
   const apply = (t: number) => {
@@ -515,15 +522,42 @@ function extendField(data: Float32Array | Uint8Array, mask: Uint8Array, w: numbe
   }
 }
 
+/** Bilinear, like the texture lookup of the GPU field. */
+function resampleField(field: Float32Array, size: number, width: number, height: number): Uint8Array {
+  const output = new Uint8Array(width * height * 4);
+  const locate = (index: number, count: number) => {
+    const position = Math.max(0, Math.min(size - 1, ((index + 0.5) / count) * size - 0.5));
+    const first = Math.min(size - 2, Math.floor(position));
+    return [first, position - first];
+  };
+  for (let y = 0; y < height; y++) {
+    const [row, v] = locate(y, height);
+    for (let x = 0; x < width; x++) {
+      const [column, u] = locate(x, width);
+      const i = (row * size + column) * 4;
+      for (let k = 0; k < 4; k++) {
+        const bottom = lerp(field[i + k], field[i + 4 + k], u);
+        const top = lerp(field[i + size * 4 + k], field[i + size * 4 + 4 + k], u);
+        output[(y * width + x) * 4 + k] = Math.round(Math.max(0, Math.min(255, lerp(bottom, top, v))));
+      }
+    }
+  }
+  return output;
+}
+
 export function buildMeshGradientField(
   inputMesh: MeshGradientConfig,
   rampData: Uint8Array,
   rampWidth: number,
   options: MeshGradientFieldOptions = {},
 ): Uint8Array {
-  const mesh = renderMesh(inputMesh);
   const width = Math.max(1, Math.floor(options.width ?? MESH_FIELD_SIZE));
   const height = Math.max(1, Math.floor(options.height ?? width));
+  if (inputMesh.surface === 'smooth') {
+    const field = rasterizeSmoothMesh(normalizeMeshGradientConfig(inputMesh), rampData, SMOOTH_FALLBACK_SIZE);
+    return resampleField(field, SMOOTH_FALLBACK_SIZE, width, height);
+  }
+  const mesh = renderMesh(inputMesh);
   const perCell = perCellSubdivisions(mesh, options.subdivisions);
   const output = new Uint8Array(width * height * 4);
 

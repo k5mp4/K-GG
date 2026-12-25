@@ -376,7 +376,7 @@ export function CanvasWorkspace({
             />
           )}
           {!compact && !editingFluid && showGradientAnchors && <GradientTransformBox width={displayW} height={displayH} zoom={zoom} />}
-          <GradientAnchorEditor width={displayW} height={displayH} visible={!compact && !editingFluid && showGradientAnchors} />
+          <GradientAnchorEditor width={displayW} height={displayH} visible={!compact && !editingFluid && showGradientAnchors} zoom={compact ? 1 : zoom} />
           {!compact && renderViewMode === 'canvas' && <SlitOverlay width={displayW} height={displayH} canvasW={canvasW} canvasH={canvasH} />}
         </div>
         {!compact && renderViewMode === 'canvas' && exportProgress === null && <GradientOverlay />}

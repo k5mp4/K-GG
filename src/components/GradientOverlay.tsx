@@ -6,12 +6,15 @@ export function GradientOverlay() {
   const { language } = useLanguage();
   const selected = useGradientStore(s => s.gradient.gradientType === 'freeform' &&
     s.selectedGradientAnchors.some(i => i >= 0 && i < (s.gradient.freeform?.length || 4)));
+  // The panel overlaps the canvas; step back while a handle is being dragged below it.
+  const dragging = useGradientStore(s => s.isGradientAnchorDragging);
   if (!selected) return null;
   return (
     <details
       open
       data-viewport-ui
-      className="absolute bottom-4 left-4 z-30 max-h-[65%] w-[248px] max-w-[calc(100%-32px)] overflow-y-auto border border-white/10 bg-k-bg/75 text-k-text backdrop-blur-md scrollbar-thin"
+      data-dragging={dragging}
+      className="transition-opacity duration-150 data-[dragging=true]:pointer-events-none data-[dragging=true]:opacity-15 motion-reduce:transition-none absolute bottom-4 left-4 z-30 max-h-[65%] w-[248px] max-w-[calc(100%-32px)] overflow-y-auto border border-white/10 bg-k-bg/75 text-k-text backdrop-blur-md scrollbar-thin"
       onPointerDown={(e) => e.stopPropagation()}
       onWheel={(e) => e.stopPropagation()}
     >

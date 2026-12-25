@@ -27,6 +27,7 @@ K-GGの開発は、入力元を限定しないDevelopment Requestから始めま
 | ローカル起動、テスト、構造 | [開発・検証ガイド](./development-guide.md) |
 | アプリ構造 | [アーキテクチャ](./architecture.md) |
 | 描画計画、GPU資源、出力経路 | [Rendering Architecture](./rendering-architecture.md) |
+| グラデーション補間の比較と計測 | [補間と編集UIの比較](./gradient-interpolation.md) |
 | プロジェクトの目的と制約 | [プロジェクト概要](./project-overview.md) |
 | MCP開発インターフェース | [MCP開発ガイド](./mcp.md) |
 

@@ -9,6 +9,7 @@ import {
   type Vec2Tuple,
 } from '../types/gradient';
 import { evaluateMeshPatch } from '../lib/meshGradientField';
+import { editMeshPoints, smoothMesh } from '../lib/gradientLayout';
 import { applyMirrorT, applyRampOffsetT, applyRampRepeatT, getColorAtPosition } from '../lib/gradientRampUtils';
 import { stripSlitPhaseMotionFields, type NoiseDistortionConfig } from '../types/distortion';
 import { DEFAULT_DIFFUSE_ASCII_CHARSET, DEFAULT_DIFFUSE_BACKGROUND_COLOR, normalizeDiffuseApplyMode } from '../types/distortion';
@@ -108,6 +109,7 @@ export function createDocumentActions(set: DocumentStoreSet, defaults: DocumentD
     };
     const pointIndex = cornerToPoint(index);
     const points = mesh.points.map((point, pointI) => (pointI === pointIndex ? position : point));
+    if (mesh.surface === 'smooth') return { gradient: { ...s.gradient, mesh: editMeshPoints(mesh, points) } };
     const edgeHandles = mesh.edgeHandles;
     const { corners, handles } = legacyProjection({ points, edgeHandles, rows, columns });
     return { gradient: { ...s.gradient, mesh: normalizeMeshGradientConfig({ ...mesh, points, corners, handles }) } };
@@ -176,6 +178,7 @@ export function createDocumentActions(set: DocumentStoreSet, defaults: DocumentD
     const count = mesh.rows * mesh.columns;
     if (!Number.isInteger(index) || index < 0 || index >= count) return {};
     const points = mesh.points.map((point, pointIndex) => pointIndex === index ? position : point);
+    if (mesh.surface === 'smooth') return { gradient: { ...s.gradient, mesh: editMeshPoints(mesh, points) } };
     const { corners, handles } = legacyProjection({ points, edgeHandles: mesh.edgeHandles, rows: mesh.rows, columns: mesh.columns });
     return { gradient: { ...s.gradient, mesh: normalizeMeshGradientConfig({ ...mesh, points, corners, handles }) } };
   }),
@@ -212,7 +215,8 @@ export function createDocumentActions(set: DocumentStoreSet, defaults: DocumentD
       }
     }
     const edgeHandles = defaultEdgeHandles(points, nextRows, nextColumns);
-    return { gradient: { ...s.gradient, mesh: normalizeMeshGradientConfig({ ...mesh, rows: nextRows, columns: nextColumns, points, edgeHandles }) } };
+    const resized = normalizeMeshGradientConfig({ ...mesh, rows: nextRows, columns: nextColumns, points, edgeHandles });
+    return { gradient: { ...s.gradient, mesh: mesh.surface === 'smooth' ? smoothMesh(resized, points.map((_, i) => i)) : resized } };
   }),
   setBezierControl: (index, position) => set((s) => {
     if (index !== 0 && index !== 1) return {};
@@ -220,7 +224,7 @@ export function createDocumentActions(set: DocumentStoreSet, defaults: DocumentD
     const bezierControls = current.map((cp, cpIndex) => cpIndex === index ? position : cp) as [[number, number], [number, number]];
     return { gradient: { ...s.gradient, bezierControls } };
   }),
-  resetMeshGradient: () => set((s) => ({ gradient: { ...s.gradient, gradientType: 'mesh', mesh: normalizeMeshGradientConfig({ rows: 3, columns: 3 }), anchors: GRADIENT_ANCHOR_DEFAULTS.mesh } })),
+  resetMeshGradient: () => set((s) => ({ gradient: { ...s.gradient, gradientType: 'mesh', mesh: normalizeMeshGradientConfig({ rows: 3, columns: 3, surface: s.gradient.mesh?.surface }), anchors: GRADIENT_ANCHOR_DEFAULTS.mesh } })),
   straightenMeshHandles: () => set((s) => {
     const mesh = normalizeMeshGradientConfig(s.gradient.mesh);
     const edgeHandles = defaultEdgeHandles(mesh.points, mesh.rows, mesh.columns);

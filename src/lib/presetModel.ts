@@ -13,6 +13,7 @@ import type {
 import { createDefaultEffectPipeline, normalizeEffectPipelineConfig } from './effectPipeline';
 import { resolveDiffuseBezier } from './diffuseCurve';
 import type { ImageGradientConfig } from '../types/imageGradient';
+import { normalizeBoundaryCurves } from './boundaryCurve';
 import { normalizeFreeform } from './freeform';
 import { normalizeMeshGradientConfig, type GradientConfig } from '../types/gradient';
 import type { PropertyTrack } from '../types/keyframe';
@@ -244,7 +245,11 @@ export function makePreset(
     )))
     : state.keyframeTracks;
   const gradient = state.gradient?.gradientType === 'freeform'
-    ? { ...state.gradient, freeform: normalizeFreeform(state.gradient.freeform) }
+    ? {
+        ...state.gradient,
+        freeform: normalizeFreeform(state.gradient.freeform),
+        ...(state.gradient.freeformEdges ? { freeformEdges: normalizeBoundaryCurves(state.gradient.freeformEdges) } : {}),
+      }
     : state.gradient?.gradientType === 'mesh'
     ? { ...state.gradient, mesh: normalizeMeshGradientConfig(state.gradient.mesh) }
     : state.gradient;
