@@ -1,5 +1,6 @@
 import { zipSync } from 'fflate';
 import { canvasToPngBlob, createExportDirectory, saveBlobToDir } from './export';
+import { aeEffectsRuntime } from './aeEffectsRuntime';
 import type { ExportDirectoryHandle } from '../adapters';
 import type { SlitScanConfig } from '../types/distortion';
 
@@ -478,6 +479,7 @@ export async function exportSlits({
   trimToSlit,
 }: ExportSlitsOptions): Promise<boolean> {
   console.log('[ExportSlits] START, mode:', slitScan.mode);
+  await aeEffectsRuntime.settlePreview();
   if (slitScan.mode === 'circular') {
     return exportCircularSlits({ canvas, slitScan, stem, dirHandle, signal, onProgress, trimToSlit });
   }

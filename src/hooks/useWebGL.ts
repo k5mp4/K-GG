@@ -11,6 +11,7 @@ import {
 import { renderBridge } from '../lib/renderBridge';
 import { AnimationLoop } from '../lib/animation';
 import { renderSceneAtTime } from '../lib/renderSceneAtTime';
+import { aeEffectsRuntime } from '../lib/aeEffectsRuntime';
 import { publishProcessedCanvasFrame } from '../lib/processedCanvasClock';
 import { getPostprocessStackSamplePadding } from '../lib/glass';
 import { getIceTileRequirement } from '../lib/ice';
@@ -218,6 +219,7 @@ export function useWebGL(
           });
         },
         finishGpu: () => ctx.gl.finish(),
+        applyAeEffects: timing => aeEffectsRuntime.applyToCanvas(ctx, snapshot.aeEffects, timing),
         tilePadding,
         tileRequirement,
         diagnostics: {

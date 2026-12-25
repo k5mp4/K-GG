@@ -1,4 +1,6 @@
-@import "tailwindcss";
+/* Scan only src for class names: a file Tailwind scans reloads the whole app in
+   the dev server when it is saved, even a test or a document. */
+@import "tailwindcss" source("./");
 @import "./design-tokens.css";
 @import "./App.css";
 

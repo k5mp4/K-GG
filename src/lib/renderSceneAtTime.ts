@@ -12,6 +12,7 @@ import {
 } from './effectStackTransition';
 import { renderFrame } from './renderFrame';
 import { resolveShapesMask } from './shapesLibrary';
+import { aeEffectsRuntime, getAePreviewTiming } from './aeEffectsRuntime';
 
 type RenderSceneOptions = {
   tile?: TileRenderOptions;
@@ -100,7 +101,7 @@ function renderSceneFrame(
   });
 }
 
-export function renderSceneAtTime(
+function drawScene(
   ctx: WebGLContext,
   state: LatestState,
   normalizedTime: number,
@@ -145,4 +146,18 @@ export function renderSceneAtTime(
   } finally {
     ctx.performanceProfiler?.endFrame();
   }
+}
+
+export function renderSceneAtTime(
+  ctx: WebGLContext,
+  state: LatestState,
+  normalizedTime: number,
+  options: RenderSceneOptions,
+): void {
+  drawScene(ctx, state, normalizedTime, options);
+  // Tiles and export frames get After Effects effects once they are complete;
+  // states without the setting (Preset thumbnails) never do.
+  if (!state.aeEffects || options.tile || options.renderSessionId === 'export') return;
+  if (ctx.disposed || ctx.gl.isContextLost()) return;
+  aeEffectsRuntime.preview(ctx, state.aeEffects, getAePreviewTiming(state.animation, normalizedTime), normalizedTime);
 }

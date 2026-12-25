@@ -11,6 +11,8 @@
 import { renderBridge, type ExportSessionToken, type TileRequirement } from './renderBridge';
 import { applySeamlessToCanvas } from './seamless';
 import type { SeamlessConfig } from '../types/seamless';
+import type { AeEffectsConfig } from '../types/aeEffects';
+import { aeEffectsRuntime, type AeFrameTiming } from './aeEffectsRuntime';
 import { getRegisteredWebGLContext } from './webgl';
 
 const DEFAULT_TILE_SIZE = 4096;
@@ -72,6 +74,9 @@ export type TiledRenderOptions = {
   exportSession?: ExportSessionToken;
   /** タイル結合後の全体画像へ適用するSeamless設定 */
   seamless?: SeamlessConfig;
+  /** Seamlessの後、結合した全体画像へ適用するAfter Effectsエフェクト */
+  aeEffects?: AeEffectsConfig;
+  aeTiming?: AeFrameTiming;
 };
 
 export type PaddedTileRegion = {
@@ -247,6 +252,7 @@ export async function renderTiledToCanvas2D(
   }
 
   if (opts.seamless) applySeamlessToCanvas(out, opts.seamless);
+  if (opts.aeTiming) await aeEffectsRuntime.applyToCanvas2D(out, opts.aeEffects, opts.aeTiming);
   console.log(`[tileRender] done`);
   return out;
 }

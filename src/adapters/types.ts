@@ -4,6 +4,8 @@ import type { Preset, StoreSnapshot } from '../lib/presetModel';
 import type { PresetExportScope, PresetFolder, PresetLibrary } from '../lib/presetLibrary';
 import type { UserColorPalette } from '../lib/colorPalettes';
 import type { ExportSessionToken } from '../lib/renderBridge';
+import type { AeFrameTiming } from '../lib/aeEffectsRuntime';
+import type { AeEffectsService } from './aeEffects';
 
 export type MaybePromise<T> = T | Promise<T>;
 export type ExportDirectoryHandle = FileSystemDirectoryHandle | string;
@@ -80,7 +82,9 @@ export type VideoExportFrameRenderer = (options: {
   session: ExportSessionToken;
   time: number;
   normalizedTime: number;
-}) => number;
+  /** Frame time for After Effects effects, which run before the frame is mapped. */
+  aeTiming: AeFrameTiming;
+}) => MaybePromise<number>;
 
 export interface PresetRepository {
   loadPresetLibrary(): MaybePromise<PresetLibrary>;
@@ -195,4 +199,6 @@ export interface AppAdapters {
   exportService: ExportService;
   videoExportService: VideoExportService;
   afterEffectsService: AfterEffectsService;
+  /** After Effects effect plugins; `afterEffectsService` talks to the application. */
+  aeEffectsService: AeEffectsService;
 }

@@ -1,3 +1,4 @@
+import { releaseAeEffectsPass } from './aeEffectsPass';
 import type { ClothGradientConfig } from '../types/clothGradient';
 import { ClothGradientRenderer } from './clothGradientRenderer';
 import { normalizeFlowGradientConfig, type FlowGradientConfig } from '../types/flowGradient';
@@ -852,6 +853,7 @@ export function disposeWebGL(ctx: WebGLContext): void {
   ctx.simulation?.dispose();
   if (ctx.disposed) return;
   ctx.disposed = true;
+  releaseAeEffectsPass(ctx);
   const { gl } = ctx;
   const canvas = gl.canvas as HTMLCanvasElement;
   const isRegisteredContext = registeredWebGLContexts.get(canvas) === gl;

@@ -17,9 +17,9 @@ use tauri::{State, WebviewWindow};
 pub const MAX_SHARED_FRAME_SLOTS: u32 = 3;
 
 #[derive(Clone, Copy)]
-struct MappedSlot {
-    address: usize,
-    length: usize,
+pub(crate) struct MappedSlot {
+    pub(crate) address: usize,
+    pub(crate) length: usize,
 }
 
 #[derive(Default)]
@@ -112,7 +112,7 @@ pub async fn create_spout_frame_buffers(
     release_buffers(&window, &frames);
     #[cfg(windows)]
     {
-        let created = native::create_and_post(&window, size, count, generation, width, height)?;
+        let created = native::create_and_post(&window, "kggSpoutFrame", size, count, generation, width, height)?;
         let mut state = frames.lock();
         state.generation = generation;
         state.width = width;
@@ -175,8 +175,9 @@ fn release_buffers(window: &WebviewWindow, frames: &SpoutSharedFrames) {
     let _ = window;
 }
 
+/// Also creates the frame buffer After Effects effects use (`ae_effects`).
 #[cfg(windows)]
-mod native {
+pub(crate) mod native {
     use super::MappedSlot;
     use std::sync::mpsc;
     use std::time::Duration;
@@ -189,9 +190,9 @@ mod native {
 
     /// A WebView2 COM object that must only be used on the UI thread. It is
     /// moved across threads solely to be handed back to that thread.
-    pub(super) struct UiThreadBuffer {
+    pub(crate) struct UiThreadBuffer {
         buffer: ICoreWebView2SharedBuffer,
-        pub(super) mapped: MappedSlot,
+        pub(crate) mapped: MappedSlot,
     }
 
     // SAFETY: the COM object is created on the UI thread and only closed and
@@ -200,8 +201,11 @@ mod native {
 
     const UI_THREAD_TIMEOUT: Duration = Duration::from_secs(5);
 
-    pub(super) fn create_and_post(
+    /// `message_key` names the property of the posted message, so each user
+    /// of shared buffers in the page only takes its own.
+    pub(crate) fn create_and_post(
         window: &WebviewWindow,
+        message_key: &'static str,
         size: u64,
         count: u32,
         generation: u64,
@@ -225,7 +229,7 @@ mod native {
                         let mut address = std::ptr::null_mut::<u8>();
                         unsafe { buffer.Buffer(&mut address) }.map_err(|error| error.to_string())?;
                         let data = HSTRING::from(format!(
-                            r#"{{"kggSpoutFrame":{{"generation":{generation},"slot":{slot},"width":{width},"height":{height}}}}}"#
+                            r#"{{"{message_key}":{{"generation":{generation},"slot":{slot},"width":{width},"height":{height}}}}}"#
                         ));
                         unsafe {
                             core.PostSharedBufferToScript(
@@ -252,15 +256,15 @@ mod native {
             .map_err(|error| error.to_string())?;
         receiver
             .recv_timeout(UI_THREAD_TIMEOUT)
-            .map_err(|_| "Timed out while creating Spout frame buffers.".to_owned())?
+            .map_err(|_| "Timed out while creating shared frame buffers.".to_owned())?
     }
 
-    pub(super) fn close_on_ui_thread(window: &WebviewWindow, buffers: Vec<UiThreadBuffer>) {
+    pub(crate) fn close_on_ui_thread(window: &WebviewWindow, buffers: Vec<UiThreadBuffer>) {
         if buffers.is_empty() {
             return;
         }
         if let Err(error) = window.with_webview(move |_| close_now(buffers)) {
-            eprintln!("Spout frame buffers could not be closed: {error}");
+            eprintln!("Shared frame buffers could not be closed: {error}");
         }
     }
 

@@ -37,6 +37,25 @@ Copyright (c) 2020-2024, Lynn Jarvis. All rights reserved.
 Spout2 is licensed under the BSD 2-Clause License; its full text is in
 `vendor/spout2/LICENSE` and in the Help > Third-party licenses screen.
 
+After Effects plug-in hosting
+-----------------------------
+
+The Windows desktop app can run After Effects effect plug-ins (.aex) that the
+user has installed. It uses aexlo (https://github.com/potistudio/aexlo),
+Copyright (c) 2025-2026 potistudio, licensed under the MIT License, and
+after-effects-sys, licensed under Apache-2.0 OR BSD-3-Clause OR MIT OR Zlib,
+which contains Rust bindings generated from the After Effects SDK headers. The
+license texts are in the application Help > Third-party licenses screen.
+
+K-GG does not bundle or distribute After Effects or any plug-in, and does not bypass plug-in licensing or activation. Users are
+responsible for complying with the license agreement of each plug-in they load,
+including whether it allows use outside After Effects.
+
+K-GG is an independent project. It is not affiliated with, endorsed by, or
+sponsored by Adobe Inc. or any plug-in vendor. Adobe and After Effects are
+trademarks or registered trademarks of Adobe in the United States and/or other
+countries. Other names are trademarks of their respective owners.
+
 FFmpeg
 ------
 

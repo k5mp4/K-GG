@@ -1,8 +1,11 @@
+import { installAeEffectsService } from '../lib/aeEffectsRuntime';
+import { browserAeEffectsService } from './browser/aeEffectsService';
 import { browserColorPaletteRepository } from './browser/colorPaletteRepository';
 import { browserAfterEffectsService } from './browser/afterEffectsService';
 import { browserExportService } from './browser/exportService';
 import { browserPresetRepository } from './browser/presetRepository';
 import { browserVideoExportService } from './browser/videoExportService';
+import { tauriAeEffectsService } from './tauri/aeEffectsService';
 import { tauriAfterEffectsService } from './tauri/afterEffectsService';
 import { isTauriRuntime, tauriExportService } from './tauri/exportService';
 import { tauriPresetRepository } from './tauri/presetRepository';
@@ -15,6 +18,7 @@ export const browserAdapters: AppAdapters = {
   exportService: browserExportService,
   videoExportService: browserVideoExportService,
   afterEffectsService: browserAfterEffectsService,
+  aeEffectsService: browserAeEffectsService,
 };
 
 export const tauriAdapters: AppAdapters = {
@@ -23,9 +27,11 @@ export const tauriAdapters: AppAdapters = {
   exportService: tauriExportService,
   videoExportService: tauriVideoExportService,
   afterEffectsService: tauriAfterEffectsService,
+  aeEffectsService: tauriAeEffectsService,
 };
 
 export const adapters = isTauriRuntime() ? tauriAdapters : browserAdapters;
+installAeEffectsService(adapters.aeEffectsService);
 
 export type {
   AppAdapters,

@@ -13,6 +13,8 @@ Requestの分類とライフサイクルは[開発ワークフロー](./workflow
 - デスクトップ版を扱う場合はRust stable toolchain
 - MOV/MP4出力を確認する場合はFFmpeg
 
+`AESDK_ROOT`を設定したPCでも、Rustのビルドは`after-effects-sys`同梱のbindingを使います。`.cargo/config.toml`がこの変数を空にするため、After Effects SDKとlibclangは不要です。同じファイルで、`npm run tauri:dev`でも`aexlo`だけを最適化してビルドします。最適化しないと、1080pの1フレームに数秒かかります。
+
 実機検証は、[`render-baselines.md`](./render-baselines.md)の固定GPU Release Gateと
 [`native-validation.md`](./native-validation.md)のFFmpeg/Tauri境界を参照します。固定GPU runnerや
 Tauri WebDriverが接続されていない環境では、未実施のRelease GateをMerge Gateのpassとして記録しません。
