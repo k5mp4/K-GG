@@ -3,6 +3,7 @@ import { AnimationLoop, getAnimationPlaybackRevision, subscribeAnimationPlayback
 import { canvasToPngBlob, downloadPNG, sanitizeStem } from '../../lib/export';
 import { renderBridge } from '../../lib/renderBridge';
 import { useGradientStore } from '../../store/gradientStore';
+import { useSimulationStore } from '../../store/simulationStore';
 import { useViewportControl } from '../../hooks/useViewportControl';
 import { useCanvasSize } from '../../hooks/useCanvasSize';
 import { useKeyboardShortcuts } from '../../hooks/useKeyboardShortcuts';
@@ -85,7 +86,8 @@ export function useWorkspaceController({ translate, compact = false }: Workspace
   const noiseEnabled = useGradientStore(state => state.noiseDistortion.enabled);
   const slitAnimEnabled = useGradientStore(state => state.slitScan.animEnabled);
   const stretchEnabled = useGradientStore(state => state.stretch.enabled);
-  const sandboxEnabled = useGradientStore(isSandboxEnabled);
+  const simulationEnabled = useSimulationStore(state => state.enabled);
+  const sandboxEnabled = useGradientStore(isSandboxEnabled) || simulationEnabled;
   const selectedEffectKind = useGradientStore(state => state.effectPipeline.selectedKind);
   const updater = useAppUpdater();
   const [showHelp, setShowHelp] = useState(false);

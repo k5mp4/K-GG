@@ -113,6 +113,9 @@ describe('SANDBOX module list', () => {
     const markup = renderSandbox();
 
     expect(markup).not.toContain('Edit Layer');
+    expect(markup).toContain('data-sandbox-module="fluidParticles"');
+    expect(markup).toContain('aria-label="Fluid &amp; Particles off"');
+    expect(markup).not.toContain('data-simulation-preview');
     for (const id of ['cloth', 'normal', 'prism', 'particles', 'flowGradient', 'seamless', 'shapes', 'controller']) {
       expect(markup).toContain(`data-sandbox-module="${id}"`);
     }

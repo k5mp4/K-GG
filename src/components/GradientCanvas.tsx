@@ -20,6 +20,8 @@ import type { KggControlProjectAdapter, KggControlUiAdapter } from '../lib/kggCo
 import type { LatestState } from '../types/latestState';
 import { FIELD_MODEL_CHANGED_EVENT } from '../lib/fieldModelRuntime';
 import { useShapesMaskStore } from '../features/shapes/shapesMaskStore';
+import { useSimulationStore } from '../store/simulationStore';
+import { attachSimulation } from '../lib/webgl';
 
 
 type Props = {
@@ -58,6 +60,45 @@ export function GradientCanvas({ width = 800, height = 800, animLoopRef, seekVer
   const { webglRef, latestRef, isWebGLReady } = useWebGL(canvasRef, animLoopRef, gradient, { ui: controlUi, project: controlProject });
 
   const [lazyProgramReadyCount, setLazyProgramReadyCount] = useState(0);
+  const editingFluid = useSimulationStore(state => state.editing);
+  const simulationEnabled = useSimulationStore(state => state.enabled);
+  useEffect(() => {
+    const ctx = webglRef.current;
+    const input = canvasRef.current;
+    if (!simulationEnabled || !isWebGLReady || !ctx || !input) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    let layer: Awaited<ReturnType<typeof attachSimulation>> | undefined;
+    function redraw() {
+      if (ctx?.disposed || webglRef.current !== ctx) return;
+      const loop = animLoopRef.current;
+      if (loop && !loop.isPaused) return; // The timeline already draws this layer.
+      renderBridge.renderAtTime(0, loop?.currentNormalizedTime ?? useGradientStore.getState().currentTime);
+    }
+    function fail(error: unknown) {
+      if (signal.aborted) return;
+      console.warn('Fluid & Particles unavailable', error);
+      useSimulationStore.setState({ enabled: false, failed: true });
+    }
+    void import('../rendering/webgpu/preview.mjs').then(async ({ startSimulation }) => {
+      if (signal.aborted) return;
+      layer = await attachSimulation(ctx, signal);
+      if (!layer || signal.aborted) return;
+      const session = await startSimulation(input, source => {
+        if (signal.aborted || ctx.disposed || renderBridge.isExportSessionActive()) return;
+        layer?.upload(source);
+        redraw();
+      }, signal, fail);
+      if (!session || signal.aborted) return;
+      useSimulationStore.setState({ session, values: session.values });
+    }).catch(fail);
+    return () => {
+      controller.abort();
+      layer?.dispose();
+      useSimulationStore.setState({ session: undefined, values: undefined });
+      redraw();
+    };
+  }, [simulationEnabled, isWebGLReady, canvasRef, webglRef, animLoopRef]);
 
   const syncVideoMotionFrame = (frameState: LatestState, normalizedTime: number, timelinePlaying: boolean) => {
     if (!frameState.datamosh || !isDatamoshVideoSourceActive(frameState.datamosh)) return;
@@ -293,6 +334,7 @@ export function GradientCanvas({ width = 800, height = 800, animLoopRef, seekVer
       <canvas
         ref={canvasRef}
         id="kgg-preview-canvas"
+        data-fluid-brush={editingFluid || undefined}
         width={width}
         height={height}
         className="rounded-none shadow-2xl"
@@ -300,6 +342,7 @@ export function GradientCanvas({ width = 800, height = 800, animLoopRef, seekVer
           display: 'block',
           width: '100%',
           height: '100%',
+          cursor: editingFluid ? 'crosshair' : undefined,
           backgroundColor: '#3a3a3a',
           backgroundImage: 'repeating-conic-gradient(#555 0% 25%, #333 0% 50%)',
           backgroundSize: '24px 24px',

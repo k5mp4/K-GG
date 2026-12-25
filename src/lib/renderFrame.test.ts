@@ -7,6 +7,18 @@ import { renderFrame } from './renderFrame';
 vi.mock('./webgl', () => ({ render: vi.fn(), renderShapesPass: vi.fn() }));
 
 describe('renderFrame compatibility adapter', () => {
+  it('composites the live simulation before Shapes on full preview frames only', () => {
+    const draw = vi.fn();
+    const ctx = { simulation: { draw } } as unknown as WebGLContext;
+    const frame = { flowSessionId: 'preview', shapes: { enabled: true } } as RenderFrameRequest;
+    renderFrame(ctx, frame);
+    expect(draw).toHaveBeenCalledAfter(vi.mocked(render));
+    expect(draw).toHaveBeenCalledBefore(vi.mocked(renderShapesPass));
+    renderFrame(ctx, { ...frame, flowSessionId: 'export' });
+    renderFrame(ctx, { ...frame, tile: { viewport: [10, 10], offset: [0, 0] } } as RenderFrameRequest);
+    expect(draw).toHaveBeenCalledTimes(1);
+    vi.clearAllMocks();
+  });
   it('preserves the legacy renderer argument order and optional defaults', () => {
     const request = {
       gradient: { gradientType: 'linear' },

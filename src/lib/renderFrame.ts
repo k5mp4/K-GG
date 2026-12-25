@@ -53,6 +53,7 @@ export function renderFrame(ctx: WebGLContext, request: RenderFrameRequest): voi
     request.iceLightPhase ?? 0,
     request.iceSurfacePhase ?? 0,
   );
+  if (!request.tile && request.flowSessionId === 'preview') ctx.simulation?.draw();
   // Shapes consumes the finished frame, so it runs after every other stage.
   if (request.shapes?.enabled) {
     renderShapesPass(ctx, {
