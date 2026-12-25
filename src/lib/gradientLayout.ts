@@ -112,3 +112,17 @@ export function smoothMesh(mesh: MeshGradientConfig, ids: number[]) {
   }
   return normalizeMeshGradientConfig(result);
 }
+
+/** Smooths only vertices whose handles are all still straight, so curves drawn by hand are kept. */
+export function smoothStraightVertices(mesh: MeshGradientConfig) {
+  const straight = defaultEdgeHandles(mesh.points, mesh.rows, mesh.columns);
+  const edited = new Set<number>();
+  for (const orientation of ['horizontal', 'vertical'] as const) {
+    const stride = orientation === 'horizontal' ? 1 : mesh.columns;
+    mesh.edgeHandles[orientation].forEach((row, r) => row.forEach((edge, c) => edge.forEach((tip, k) => {
+      const line = straight[orientation][r][c][k];
+      if (Math.hypot(tip[0] - line[0], tip[1] - line[1]) > 1e-4) edited.add(r * mesh.columns + c + k * stride);
+    })));
+  }
+  return smoothMesh(mesh, mesh.points.map((_, i) => i).filter(i => !edited.has(i)));
+}

@@ -20,6 +20,11 @@ export type ApplicationCommands = Pick<GradientStore,
   | 'setNoiseDistortion'
   | 'setDiffuse'
   | 'setImageGradient'
+  | 'setColorRegions'
+  | 'selectColorRegion'
+  | 'upsertColorRegion'
+  | 'updateColorRegion'
+  | 'removeColorRegion'
   | 'setSlitScan'
   | 'setStretch'
   | 'setAnimation'
@@ -32,6 +37,7 @@ export type ApplicationCommands = Pick<GradientStore,
   | 'setDistortChroma'
   | 'setIce'
   | 'setShapes'
+  | 'setAeEffects'
   | 'setFlowGradient'
   | 'setDatamosh'
   | 'setManualDistort'
@@ -67,6 +73,11 @@ const APPLICATION_COMMAND_KEYS = [
   'setNoiseDistortion',
   'setDiffuse',
   'setImageGradient',
+  'setColorRegions',
+  'selectColorRegion',
+  'upsertColorRegion',
+  'updateColorRegion',
+  'removeColorRegion',
   'setSlitScan',
   'setStretch',
   'setAnimation',
@@ -79,6 +90,7 @@ const APPLICATION_COMMAND_KEYS = [
   'setDistortChroma',
   'setIce',
   'setShapes',
+  'setAeEffects',
   'setFlowGradient',
   'setDatamosh',
   'setManualDistort',
@@ -125,6 +137,11 @@ export function createApplicationCommands(
     setNoiseDistortion: value => getState().setNoiseDistortion(value),
     setDiffuse: value => getState().setDiffuse(value),
     setImageGradient: value => getState().setImageGradient(value),
+    setColorRegions: value => getState().setColorRegions(value),
+    selectColorRegion: regionId => getState().selectColorRegion(regionId),
+    upsertColorRegion: (region, select) => getState().upsertColorRegion(region, select),
+    updateColorRegion: (regionId, patch) => getState().updateColorRegion(regionId, patch),
+    removeColorRegion: regionId => getState().removeColorRegion(regionId),
     setSlitScan: value => getState().setSlitScan(value),
     setStretch: value => getState().setStretch(value),
     setAnimation: value => getState().setAnimation(value),
@@ -137,6 +154,7 @@ export function createApplicationCommands(
     setDistortChroma: value => getState().setDistortChroma(value),
     setIce: value => getState().setIce(value),
     setShapes: value => getState().setShapes(value),
+    setAeEffects: value => getState().setAeEffects(value),
     setFlowGradient: value => getState().setFlowGradient(value),
     setDatamosh: value => getState().setDatamosh(value),
     setManualDistort: value => getState().setManualDistort(value),

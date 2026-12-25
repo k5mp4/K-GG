@@ -12,6 +12,7 @@ import {
 } from './effectStackTransition';
 import { renderFrame } from './renderFrame';
 import { resolveShapesMask } from './shapesLibrary';
+import { aeEffectsRuntime, getAePreviewTiming } from './aeEffectsRuntime';
 
 type RenderSceneOptions = {
   tile?: TileRenderOptions;
@@ -46,6 +47,25 @@ function renderSceneFrame(
     sourceImageCanvas: state.sourceImageCanvas ?? null,
     imageGradientSource: state.imageGradientSource ?? null,
     imageGradient: state.imageGradient,
+    colorRegions: (() => {
+      if (!state.colorRegions?.enabled) return state.colorRegions;
+      const offsetDelta = (scene.gradient.rampOffset ?? 0) - (state.gradient.rampOffset ?? 0);
+      if (Math.abs(offsetDelta) <= 1e-6) return state.colorRegions;
+      return {
+        ...state.colorRegions,
+        regions: state.colorRegions.regions.map(region => ({
+          ...region,
+          gradient: {
+            ...region.gradient,
+            rampOffset: (region.gradient.rampOffset ?? 0) + offsetDelta,
+          },
+        })),
+      };
+    })(),
+    colorRegionsSource: state.colorRegionsSource ?? null,
+    colorRegionsSourceVersion: state.colorRegionsSourceVersion ?? 0,
+    colorRegionsAnalysis: state.colorRegionsAnalysis ?? null,
+    colorRegionsCompareOriginal: options.renderSessionId === 'export' ? false : Boolean(state.colorRegionsCompareOriginal),
     noiseLoopPeriod: scene.noiseLoopPeriod,
     animationSpeed: scene.animationSpeed,
     imageMaskSource: state.imageMaskSource ?? null,
@@ -81,7 +101,7 @@ function renderSceneFrame(
   });
 }
 
-export function renderSceneAtTime(
+function drawScene(
   ctx: WebGLContext,
   state: LatestState,
   normalizedTime: number,
@@ -126,4 +146,18 @@ export function renderSceneAtTime(
   } finally {
     ctx.performanceProfiler?.endFrame();
   }
+}
+
+export function renderSceneAtTime(
+  ctx: WebGLContext,
+  state: LatestState,
+  normalizedTime: number,
+  options: RenderSceneOptions,
+): void {
+  drawScene(ctx, state, normalizedTime, options);
+  // Tiles and export frames get After Effects effects once they are complete;
+  // states without the setting (Preset thumbnails) never do.
+  if (!state.aeEffects || options.tile || options.renderSessionId === 'export') return;
+  if (ctx.disposed || ctx.gl.isContextLost()) return;
+  aeEffectsRuntime.preview(ctx, state.aeEffects, getAePreviewTiming(state.animation, normalizedTime), normalizedTime);
 }

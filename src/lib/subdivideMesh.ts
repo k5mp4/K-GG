@@ -90,6 +90,7 @@ export function subdivideMesh(mesh: MeshGradientConfig, split?: Split) {
     pointColors,
     ...(mesh.rowPositions || split?.axis === 'row' ? { rowPositions } : {}),
     colorMode: mesh.colorMode,
+    surface: mesh.surface,
     edgeHandles: { horizontal, vertical },
   });
 }

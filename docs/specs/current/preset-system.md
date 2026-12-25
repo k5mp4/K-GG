@@ -5,12 +5,12 @@ title: Preset System
 status: current
 owners: [maintainer]
 created: 2026-07-27
-updated: 2026-12-23
-requirement_ids: [PRESET-001, PRESET-002, PRESET-003, PRESET-004, PRESET-005, PRESET-006, PRESET-007, PRESET-008, PRESET-009, PRESET-011, PRESET-012, PRESET-013, PRESET-014, PRESET-016, PRESET-017, PRESET-018, PRESET-019, PRESET-020, PRESET-021, PRESET-022, PRESET-023, PRESET-024, PRESET-025]
-related_adrs: [ADR-0007, ADR-0008, ADR-20260927-datamosh-feedback-layer, ADR-20260929-sandbox-texture-material-stage, ADR-20260930-sandbox-shapes-final-stage, ADR-20261019-ice-material-field, ADR-20261223-retire-structure-input]
+updated: 2026-12-25
+requirement_ids: [PRESET-001, PRESET-002, PRESET-003, PRESET-004, PRESET-005, PRESET-006, PRESET-007, PRESET-008, PRESET-009, PRESET-011, PRESET-012, PRESET-013, PRESET-014, PRESET-016, PRESET-017, PRESET-018, PRESET-019, PRESET-020, PRESET-021, PRESET-022, PRESET-023, PRESET-024, PRESET-025, PRESET-026, PRESET-027]
+related_adrs: [ADR-0007, ADR-0008, ADR-20260927-datamosh-feedback-layer, ADR-20260929-sandbox-texture-material-stage, ADR-20260930-sandbox-shapes-final-stage, ADR-20261019-ice-material-field, ADR-20261223-retire-structure-input, ADR-20261224-ae-plugin-worker]
 related_changes: [CHANGE-001, CHANGE-012, CHANGE-013, CHANGE-018, CHANGE-024, CHANGE-025, CHANGE-026, CHANGE-027, CHANGE-030, CHANGE-031, CHANGE-032, CHANGE-034, CHANGE-037, CHANGE-039, CHANGE-046, CHANGE-048, CHANGE-051]
-related_code: [src/lib/applyPreset.ts, src/lib/presetModel.ts, src/lib/presetLibrary.ts, src/lib/presetLibraryActions.ts, src/lib/history.ts, src/lib/presets.ts, src/lib/presetPreview.ts, src/lib/presetThumbnail.ts, src/lib/presetLibraryCache.ts, src/lib/panelLayout.ts, src/lib/flowGradientRenderer.ts, src/types/flowGradient.ts, src/types/datamosh.ts, src/lib/effectPipeline.ts, src/lib/glass.ts, src/lib/postprocessStack.ts, src/store/gradientStore.ts, src/components/PresetPanel.tsx, src/components/PresetContextMenu.tsx, src/components/FlowGradientPanel.tsx, src/components/DatamoshPanel.tsx, src/components/PresetPreview.tsx, src/components/ClothCanvas.tsx, src/types/coneView.ts, src/adapters/types.ts, src/adapters/browser/presetRepository.ts, src/adapters/tauri/presetRepository.ts, src/lib/kggControlRuntime.ts, src-tauri/src/lib.rs, src/types/texture.ts, src/types/shapes.ts]
-related_tests: [src/lib/applyPreset.test.ts, src/lib/presetLibrary.test.ts, src/lib/presetLibraryActions.test.ts, src/lib/history.test.ts, src/lib/presetModel.diffuse.test.ts, src/lib/presetModel.slit.test.ts, src/lib/presetModel.removedEffects.test.ts, src/lib/presetModel.compact.test.ts, src/lib/flowGradientPreset.test.ts, src/lib/presetPreview.test.ts, src/lib/presetThumbnail.test.ts, src/lib/presetThumbnail.lifecycle.test.ts, src/lib/presetLibraryCache.test.ts, src/lib/glass.test.ts, src/lib/postprocessStack.test.ts, src/store/gradientStore.glass.test.ts, src/store/gradientStore.postprocessStack.test.ts, src/store/gradientStore.animation.test.ts, src/types/coneView.test.ts, src/lib/effectPipeline.test.ts, src/lib/presetModel.texture.test.ts, src/lib/presetModel.shapes.test.ts]
+related_code: [src/types/colorRegions.ts, src/lib/applyPreset.ts, src/lib/presetModel.ts, src/lib/presetLibrary.ts, src/lib/presetLibraryActions.ts, src/lib/history.ts, src/lib/presets.ts, src/lib/presetPreview.ts, src/lib/presetThumbnail.ts, src/lib/presetLibraryCache.ts, src/lib/panelLayout.ts, src/lib/flowGradientRenderer.ts, src/types/flowGradient.ts, src/types/datamosh.ts, src/lib/effectPipeline.ts, src/lib/glass.ts, src/lib/postprocessStack.ts, src/store/gradientStore.ts, src/components/PresetPanel.tsx, src/components/PresetContextMenu.tsx, src/components/FlowGradientPanel.tsx, src/components/DatamoshPanel.tsx, src/components/PresetPreview.tsx, src/components/ClothCanvas.tsx, src/types/coneView.ts, src/adapters/types.ts, src/adapters/browser/presetRepository.ts, src/adapters/tauri/presetRepository.ts, src/lib/kggControlRuntime.ts, src-tauri/src/lib.rs, src/types/texture.ts, src/types/shapes.ts, src/types/aeEffects.ts]
+related_tests: [src/lib/presetModel.colorRegions.test.ts, src/lib/applyPreset.test.ts, src/lib/presetLibrary.test.ts, src/lib/presetLibraryActions.test.ts, src/lib/history.test.ts, src/lib/presetModel.diffuse.test.ts, src/lib/presetModel.slit.test.ts, src/lib/presetModel.removedEffects.test.ts, src/lib/presetModel.compact.test.ts, src/lib/flowGradientPreset.test.ts, src/lib/presetPreview.test.ts, src/lib/presetThumbnail.test.ts, src/lib/presetThumbnail.lifecycle.test.ts, src/lib/presetLibraryCache.test.ts, src/lib/glass.test.ts, src/lib/postprocessStack.test.ts, src/store/gradientStore.glass.test.ts, src/store/gradientStore.postprocessStack.test.ts, src/store/gradientStore.animation.test.ts, src/types/coneView.test.ts, src/lib/effectPipeline.test.ts, src/lib/presetModel.texture.test.ts, src/lib/presetModel.shapes.test.ts, src/lib/presetModel.aeEffects.test.ts]
 ---
 
 # Preset System
@@ -97,7 +97,7 @@ Presetは`effectPipeline.flowGradientEnabled`と`flowGradient`のFlow設定を�
 
 ### PRESET-017 SANDBOX設定の完全保存
 
-Preset保存時のスナップショットには、Cloth、Cone、Normal、Prism、Particles、Flow Gradient、Datamosh、Seamlessの永続化対象設定を含めます。Clothは`clothGradient`、Coneは`coneView`と`effectPipeline.effectStack`、Normal／Prism／Particlesは`normalMap`と`effectPipeline`、Flow Gradientは`flowGradient`と`effectPipeline.flowGradientEnabled`、Datamoshは`datamosh`と`effectPipeline.effectStack`、Seamlessは`seamless`として保存・復元します。Textureは`texture`と`effectPipeline.effectStack`として保存・復元します（PRESET-019）。Shapesは`shapes`として保存・復元します（PRESET-021）。旧Presetで欠落している任意設定は各normalizerの既定値へ補完します。Canvas／Clothの一時表示面、SANDBOXの選択中Edit Layer、GPU資源は保存しません。
+Preset保存時のスナップショットには、Cloth、Cone、Normal、Prism、Particles、Flow Gradient、Datamosh、Seamlessの永続化対象設定を含めます。Clothは`clothGradient`、Coneは`coneView`と`effectPipeline.effectStack`、Normal／Prism／Particlesは`normalMap`と`effectPipeline`、Flow Gradientは`flowGradient`と`effectPipeline.flowGradientEnabled`、Datamoshは`datamosh`と`effectPipeline.effectStack`、Seamlessは`seamless`として保存・復元します。Textureは`texture`と`effectPipeline.effectStack`として保存・復元します（PRESET-019）。Shapesは`shapes`として保存・復元します（PRESET-021）。AE Effectsは`aeEffects`として保存・復元します（PRESET-026）。旧Presetで欠落している任意設定は各normalizerの既定値へ補完します。Canvas／Clothの一時表示面、SANDBOXの選択中Edit Layer、GPU資源は保存しません。
 
 ### PRESET-018 Datamosh設定とVideo Motionの保存互換
 
@@ -143,6 +143,14 @@ rootの`materialField`は、Iceが使う内部の値としてPreset、Undo/Redo�
 ### PRESET-025 Ice設定の保存互換
 
 rootの`ice`と、`effectPipeline.effectStack`内の`ice`レイヤー（有効状態と順序）はPresetの永続化対象です。保存時と読み込み時に`normalizeIceConfig`で範囲、整数化（Light Cycles）、色を正規化し、旧Presetにない場合は無効の既定値を使います。Iceの構造は`materialField`（PRESET-024）に保存し、`ice`には光学設定だけを持ちます。Thumbnailも同じ値で描画し、Ice programの準備を待ってから描画します。
+
+### PRESET-026 AE Effects設定の保存互換
+
+`aeEffects`（有効状態と、各エフェクトの識別子・表示名・有効状態・変更したパラメーター）はPreset、履歴（undo／redo）、storeの永続化対象です。ポイントは左上を原点とするCanvas比、色は`#rrggbb`で保存します。ファイルパスは保存しません。保存時と読み込み時に`normalizeAeEffectsConfig`で個数と値の型を正規化し、旧Presetにない場合は無効の既定値を使います。プラグインが未導入のPCでも設定を保持します。ThumbnailにはAE Effectsを適用しません。
+
+### PRESET-027 Color Regions設定の保存互換
+
+`colorRegions`（有効状態、配置モード、選択中色域ID、各色域の種色・除外色・許容値・ぼかし・連結指定・合成モード・不透明度・グラデーション設定）はPreset、履歴（undo／redo）、storeの永続化対象です。読み込んだ元画像やSVGデータ本体はPortableなPresetへ保存せず（PRESET-002）、読込後に画像がない場合とThumbnail生成時は通常のグラデーション描画へ安全にフォールバックします。保存時と読み込み時に`normalizeColorRegionsConfig`で色域数上限（16）、範囲、列挙値を正規化し、旧Presetにない場合は無効の既定値で読み込みます。
 
 ### PRESET-020 保存データの最小化
 

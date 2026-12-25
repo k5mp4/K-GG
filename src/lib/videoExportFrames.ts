@@ -1,5 +1,6 @@
 import { renderBridge, type ExportSessionToken } from './renderBridge';
 import { applyTimeRemap } from './timeRemap';
+import { getAeExportTiming } from './aeEffectsRuntime';
 import {
   canvas2dToPngBlob,
   needsTiledRender,
@@ -121,6 +122,7 @@ export async function renderAndCaptureExportFrame(
     );
   }
   beginExportFrameDiagnostics(frameIndex, normalizedTime, renderTime);
+  const aeTiming = getAeExportTiming(frameIndex, totalFrames, duration);
   let blob: Blob;
 
   if (renderFrame) {
@@ -128,10 +130,11 @@ export async function renderAndCaptureExportFrame(
     // processed 2D frame and then maps that frame to the visible output
     // surface (for example the 3D cloth or cone canvas), so capture never falls back to the
     // source Canvas.
-    const sequence = renderFrame({
+    const sequence = await renderFrame({
       session,
       time: renderTime,
       normalizedTime,
+      aeTiming,
     });
     throwIfAborted(signal);
     recordExportCaptureDiagnostics('begin');
@@ -149,6 +152,8 @@ export async function renderAndCaptureExportFrame(
       onProgress: onTileProgress,
       exportSession: session,
       seamless: useGradientStore.getState().seamless,
+      aeEffects: useGradientStore.getState().aeEffects,
+      aeTiming,
     });
     throwIfAborted(signal);
     recordExportCaptureDiagnostics('begin');
@@ -157,6 +162,7 @@ export async function renderAndCaptureExportFrame(
   } else {
     const sequence = renderBridge.renderExportFrame(session, renderTime, normalizedTime);
     renderBridge.finishExportFrame(session, sequence);
+    await renderBridge.applyExportAeEffects(session, sequence, aeTiming);
     throwIfAborted(signal);
     recordExportCaptureDiagnostics('begin');
     blob = await canvasToPngBlob(canvas);

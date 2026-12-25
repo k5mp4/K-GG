@@ -51,6 +51,10 @@ export default defineConfig({
       testMatch: '**/shaders.spec.ts',
     },
     {
+      name: 'gradient-editing',
+      testMatch: '**/gradient-editing.spec.ts',
+    },
+    {
       name: 'ice',
       testMatch: '**/ice.spec.ts',
     },

@@ -25,3 +25,34 @@
     transition: none;
   }
 }
+
+.color-source-arc {
+  transition: opacity 140ms ease-out;
+}
+
+.gradient-handle-label {
+  fill: white;
+  stroke: rgba(0, 0, 0, .7);
+  paint-order: stroke;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .color-source-arc {
+    transition: none;
+  }
+}
+
+/* Catches the pointer around a small HTML handle. */
+.gradient-hit-area {
+  position: relative;
+}
+
+.gradient-hit-area::after {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+}

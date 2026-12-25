@@ -1,5 +1,10 @@
 import { useGradientTransform } from './useGradientTransform';
-import { armModes, blendModes, dragArm } from '../lib/freeform';
+import { armModes, blendModes } from '../lib/freeform';
+import { regularizeArms } from '../lib/colorSourceHandles';
+import { ColorSourceHandles } from './ColorSourceHandles';
+import { BoundaryCurveEditor, BoundaryCurveToolbar } from './BoundaryCurveEditor';
+import { normalizeBoundaryCurves, type BoundaryCurve } from '../lib/boundaryCurve';
+import { useGradientStore } from '../store/gradientStore';
 import { arrangePoints } from '../lib/gradientLayout';
 import { PointLayoutControls } from './PointLayoutControls';
 import { GradientMarquee } from './GradientMarquee';
@@ -8,12 +13,15 @@ import { SliderField } from './SliderField';
 import { PointPositionInput } from './PointPositionInput';
 import { moveSelectedPoints } from '../lib/pointPositionInput';
 import { handleTheme } from './gradientHandles';
-import { useRef, type PointerEvent } from 'react';
+import { useRef, useState, type PointerEvent } from 'react';
 import { applicationCommands as commands } from '../application/commands';
 import { MAX_POINTS, point } from '../lib/freeform';
 import { useLanguage } from '../i18n/LanguageProvider';
 
 const rad = Math.PI / 180;
+/** Screen pixels around a point that catch it. */
+const HIT_RADIUS = 14;
+const setDragging = (active: boolean) => commands.setIsGradientAnchorDragging(active);
 
 export function FreeformPanel() {
   const { transformSelection } = useGradientTransform();
@@ -42,7 +50,13 @@ export function FreeformPanel() {
                 key={mode}
                 aria-pressed={selected.every((n) => (points[n].armMode ?? 'free') === mode)}
                 className="bg-k-bg/60 py-1 hover:bg-k-muted aria-pressed:bg-fire/20 aria-pressed:text-fire"
-                onClick={() => update({ armMode: mode })}
+                onClick={() =>
+                  save(
+                    points.map((p, n) =>
+                      selected.includes(n) ? { ...p, armMode: mode, arms: regularizeArms(p, mode) } : p,
+                    ),
+                  )
+                }
               >
                 {(ja ? ['自由', '均等', '楕円', '非対称'] : ['Free', 'Uniform', 'Ellipse', 'Asymmetric'])[i]}
               </button>
@@ -136,54 +150,55 @@ export function FreeformPanel() {
   );
 }
 
-export function FreeformEditor({ width, height }: { width: number; height: number }) {
-  const { colors, points, selected, select, save, add, remove } = useFreeformPoints();
+export function FreeformEditor({ width, height, zoom = 1 }: { width: number; height: number; zoom?: number }) {
+  const ja = useLanguage().language === 'ja';
+  const { colors, points, selected, index: activeIndex, active, select, save, add, remove } = useFreeformPoints();
+  const curves = normalizeBoundaryCurves(useGradientStore((s) => s.gradient.freeformEdges));
+  const [curveChoice, setCurveChoice] = useState<number | null>(null);
+  const curve = curveChoice !== null && curves[curveChoice] ? curveChoice : null;
+  const [hovered, setHovered] = useState<number | null>(null);
+  const px = 1 / zoom;
+  // Without curves the field is absent, and the gradient takes the same path as before the feature.
+  const saveCurves = (next: BoundaryCurve[]) =>
+    commands.setGradient({ freeformEdges: next.length ? normalizeBoundaryCurves(next) : undefined });
+  const selectCurve = (index: number | null) => {
+    setCurveChoice(index);
+    if (index !== null) select([]);
+  };
   const svg = useRef<SVGSVGElement>(null);
   const size = Math.min(width, height);
   function local(e: { clientX: number; clientY: number }) {
     const b = svg.current!.getBoundingClientRect();
     return [((e.clientX - b.left) * width) / b.width, ((e.clientY - b.top) * height) / b.height];
   }
-  function drag(e: PointerEvent<SVGElement>, i: number, mode: 'move' | 'rotate' | 'scale' | 'arm', arm = 0) {
+  function drag(e: PointerEvent<SVGElement>, i: number) {
     if (e.button !== 0) return;
     e.stopPropagation();
     svg.current?.focus();
-    if (e.shiftKey && mode === 'move') {
+    if (e.shiftKey) {
       select(selected.includes(i) ? selected.filter((n) => n !== i) : [...selected, i]);
       return;
     }
     const p = points[i];
-    const copy = e.altKey && mode === 'move' && points.length < MAX_POINTS;
+    const copy = e.altKey && points.length < MAX_POINTS;
     const base = copy ? [...points, p] : points;
-    const ids = copy ? [points.length] : mode === 'move' && selected.includes(i) ? selected : [i];
+    const ids = copy ? [points.length] : selected.includes(i) ? selected : [i];
     select(ids);
     const [sx, sy] = local(e);
-    const cx = p.x * width,
-      cy = (1 - p.y) * height;
     const target = e.currentTarget;
     target.setPointerCapture(e.pointerId);
-    commands.setIsGradientAnchorDragging(true);
+    setDragging(true);
     target.onpointermove = (ev) => {
       if (ev.pointerId !== e.pointerId) return;
       const [x, y] = local(ev);
-      const angle = Math.atan2(y - cy, x - cx) / rad;
-      const length = Math.hypot(x - cx, y - cy) / size;
       save(
-        base.map((q, j) => {
-          if (!ids.includes(j)) return q;
-          if (mode === 'move') return { ...q, x: q.x + (x - sx) / width, y: q.y - (y - sy) / height };
-          if (mode === 'scale') return { ...q, radius: length };
-          if (mode === 'rotate')
-            return { ...q, rotation: (q.rotation + angle - Math.atan2(sy - cy, sx - cx) / rad) % 360 };
-          return {
-            ...q,
-            arms: dragArm(q, arm, (angle - q.rotation) % 360, length / q.radius),
-          };
-        }),
+        base.map((q, j) =>
+          ids.includes(j) ? { ...q, x: q.x + (x - sx) / width, y: q.y - (y - sy) / height } : q,
+        ),
       );
     };
     target.onlostpointercapture = () => {
-      commands.setIsGradientAnchorDragging(false);
+      setDragging(false);
       target.onpointermove = null;
       target.onlostpointercapture = null;
     };
@@ -205,12 +220,22 @@ export function FreeformEditor({ width, height }: { width: number; height: numbe
           pointerEvents: 'auto',
           outline: 'none',
         }}
+        onPointerDownCapture={(e) => {
+          if (!(e.target as Element).closest('[data-boundary]')) setCurveChoice(null);
+        }}
         onKeyDown={(e) => {
-          if (e.key === 'Escape') select([]);
+          if (e.key === 'Escape') {
+            select([]);
+            setCurveChoice(null);
+          }
           if (e.key === 'Delete' || e.key === 'Backspace') {
             e.stopPropagation();
             e.preventDefault();
-            remove();
+            if (curve === null) remove();
+            else {
+              saveCurves(curves.filter((_, i) => i !== curve));
+              setCurveChoice(null);
+            }
           }
         }}
       >
@@ -221,7 +246,7 @@ export function FreeformEditor({ width, height }: { width: number; height: numbe
           targets={points.flatMap((p, index) => {
             const x = p.x * width,
               y = (1 - p.y) * height;
-            const tips = selected.includes(index)
+            const tips = index === activeIndex
               ? p.arms.map((a) => {
                   const theta = (a.angle + p.rotation) * rad;
                   const r = size * p.radius * a.length;
@@ -231,75 +256,95 @@ export function FreeformEditor({ width, height }: { width: number; height: numbe
             return [{ x, y, index }, ...tips];
           })}
         />
-        {points.map((p, i) => {
-          const r = p.radius * size;
-          return (
-            <g key={i} transform={'translate(' + p.x * width + ' ' + (1 - p.y) * height + ')'} stroke="white">
-              {selected.includes(i) && (
-                <g transform={'rotate(' + p.rotation + ')'}>
-                  <circle r={r} fill="none" strokeDasharray="3 4" strokeOpacity=".75" pointerEvents="none" />
-                  <circle
-                    r={r}
-                    fill="none"
-                    stroke="transparent"
-                    strokeWidth="12"
-                    cursor="nwse-resize"
-                    onPointerDown={(e) => drag(e, i, 'scale')}
-                  />
-                  <path
-                    d={
-                      'M ' +
-                      r * 0.5 +
-                      ' ' +
-                      -r * 0.866 +
-                      ' A ' +
-                      r +
-                      ' ' +
-                      r +
-                      ' 0 0 1 ' +
-                      r * 0.866 +
-                      ' ' +
-                      -r * 0.5
-                    }
-                    fill="none"
-                    strokeWidth="5"
-                    strokeLinecap="round"
-                    cursor="grab"
-                    onPointerDown={(e) => drag(e, i, 'rotate')}
-                  />
-                  {p.arms.map((a, k) => (
-                    <g key={k} transform={'rotate(' + a.angle + ')'}>
-                      <line x2={r * a.length} strokeWidth={handleTheme.armWidth} pointerEvents="none" />
-                      <circle
-                        cx={r * a.length}
-                        r="6"
-                        fill="white"
-                        cursor="crosshair"
-                        onPointerDown={(e) => drag(e, i, 'arm', k)}
-                      />
-                    </g>
-                  ))}
-                </g>
-              )}
+        <BoundaryCurveEditor
+          curves={curves}
+          selected={curve}
+          width={width}
+          height={height}
+          zoom={zoom}
+          onSelect={selectCurve}
+          onChange={saveCurves}
+          onDragging={setDragging}
+        />
+        {/* At rest a point shows only itself, on hover its reach, and when active its handles. */}
+        {points.map(
+          (p, i) =>
+            i !== activeIndex &&
+            (selected.includes(i) || hovered === i) && (
               <circle
-                className="gradient-control-point"
-                data-selected={selected.includes(i)}
-                r={handleTheme.radius}
-                vectorEffect="non-scaling-stroke"
-                fill={colors[i].color}
-                strokeWidth="2"
-                cursor="move"
-                style={{
-                  filter: selected.includes(i)
-                    ? 'drop-shadow(0 0 2px #6366ff)'
-                    : 'drop-shadow(0 1px 2px #0006)',
-                }}
-                onPointerDown={(e) => drag(e, i, 'move')}
+                key={i}
+                cx={p.x * width}
+                cy={(1 - p.y) * height}
+                r={p.radius * size}
+                fill="none"
+                stroke="white"
+                strokeOpacity=".55"
+                strokeWidth={1.25 * px}
+                strokeDasharray={`${px} ${6 * px}`}
+                strokeLinecap="round"
+                pointerEvents="none"
               />
-            </g>
-          );
-        })}
+            ),
+        )}
+        {active && (
+          <ColorSourceHandles
+            key={activeIndex}
+            x={active.x * width}
+            y={(1 - active.y) * height}
+            size={size}
+            zoom={zoom}
+            shape={active}
+            labels={
+              ja
+                ? { radius: '半径', rotation: '回転', softness: '柔らかさ', spread: '広がり' }
+                : { radius: 'Radius', rotation: 'Rotation', softness: 'Softness', spread: 'Spread' }
+            }
+            onChange={(patch) => save(points.map((p, i) => (i === activeIndex ? { ...p, ...patch } : p)))}
+            onDragging={setDragging}
+          />
+        )}
+        {points.map((p, i) => (
+          <g key={i} transform={`translate(${p.x * width} ${(1 - p.y) * height}) scale(${px})`}>
+            <circle
+              className="gradient-control-point"
+              data-selected={selected.includes(i)}
+              r={handleTheme.radius}
+              fill={colors[i].color}
+              stroke="white"
+              strokeWidth="2"
+              pointerEvents="none"
+              style={{
+                filter: selected.includes(i)
+                  ? 'drop-shadow(0 0 2px #6366ff)'
+                  : 'drop-shadow(0 1px 2px #0006)',
+              }}
+            />
+            <circle
+              data-point={i}
+              // Leaves the arms of a small source and the handles of a selected curve reachable.
+              r={
+                curve !== null
+                  ? 8
+                  : i === activeIndex
+                    ? Math.min(HIT_RADIUS, Math.max(8, (p.radius * size * zoom) / 3))
+                    : HIT_RADIUS
+              }
+              fill="transparent"
+              cursor="move"
+              onPointerDown={(e) => drag(e, i)}
+              onPointerEnter={() => setHovered(i)}
+              onPointerLeave={() => setHovered(null)}
+            />
+          </g>
+        ))}
       </svg>
+      <BoundaryCurveToolbar
+        curves={curves}
+        selected={curve}
+        top={height + 10}
+        onSelect={selectCurve}
+        onChange={saveCurves}
+      />
     </>
   );
 }

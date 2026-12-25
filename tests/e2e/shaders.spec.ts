@@ -25,6 +25,10 @@ test('every WebGL program compiles and links in a real WebGL2 context', async ({
       NOISE_TYPE_MAP,
       NOISE_VARIANT_PROGRAM_KEYS,
     } = await import(sourcesPath);
+    const colorFieldPath = '/src/lib/colorFieldRenderer.ts';
+    const { COLOR_FIELD_PROGRAMS } = await import(colorFieldPath);
+    const colorRegionsPath = '/src/lib/colorRegionsRenderer.ts';
+    const { COLOR_REGIONS_PROGRAMS } = await import(colorRegionsPath);
     type Source = { vertex: string; fragment: string };
     const programs: Array<[string, Source]> = [
       ['initial', getInitialProgramSource()],
@@ -44,6 +48,10 @@ test('every WebGL program compiles and links in a real WebGL2 context', async ({
           [`${key}:${noiseVariant}`, getProgramSource(key, { noiseVariant })] as [string, Source]
         ))
       )),
+      ...Object.entries(COLOR_FIELD_PROGRAMS as Record<string, [string, string]>)
+        .map(([key, [vertex, fragment]]): [string, Source] => [`colorField:${key}`, { vertex, fragment }]),
+      ...Object.entries(COLOR_REGIONS_PROGRAMS as Record<string, [string, string]>)
+        .map(([key, [vertex, fragment]]): [string, Source] => [`colorRegions:${key}`, { vertex, fragment }]),
     ];
 
     const gl = document.createElement('canvas').getContext('webgl2');
@@ -82,7 +90,8 @@ test('every WebGL program compiles and links in a real WebGL2 context', async ({
   for (const result of results) console.log(`[shader] ${result.program}: ${result.ok ? 'ok' : 'FAILED'} (${result.ms}ms)`);
   const failures = results.filter(result => !result.ok);
   expect(failures, JSON.stringify(failures, null, 2)).toEqual([]);
-  // 33 base programs (3D has one per shape), 13 Noise types for each of the 3
-  // Noise-dependent programs.
-  expect(results).toHaveLength(34 + 13 * 3);
+  // 34 base programs (3D has one per shape), 13 Noise types for each of the 3
+  // Noise-dependent programs, 4 programs for the smooth Mesh and Freeform boundaries,
+  // and 3 programs for Color Regions compositing (base, composite, present).
+  expect(results).toHaveLength(34 + 13 * 3 + 4 + 3);
 });

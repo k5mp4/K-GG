@@ -3,6 +3,7 @@ import type { ClothGradientConfig } from '../types/clothGradient';
 import type { ConeViewConfig } from '../types/coneView';
 import type { FlowGradientConfig } from '../types/flowGradient';
 import type { ImageGradientConfig } from '../types/imageGradient';
+import type { ColorRegion, ColorRegionsConfig } from '../types/colorRegions';
 import type { GradientConfig, MeshEdge, Vec2Tuple } from '../types/gradient';
 import type {
   DiffuseConfig,
@@ -20,6 +21,7 @@ import type { TextureConfig } from '../types/texture';
 import type { DistortChromaConfig } from '../types/distortChroma';
 import type { IceConfig } from '../types/ice';
 import type { ShapesConfig } from '../types/shapes';
+import type { AeEffectsConfig } from '../types/aeEffects';
 import type { DatamoshConfig } from '../types/datamosh';
 import type { WorkspaceSlice } from './workspaceSlice';
 
@@ -33,6 +35,7 @@ export type DocumentState = {
   noiseDistortion: NoiseDistortionConfig;
   diffuse: DiffuseConfig;
   imageGradient: ImageGradientConfig;
+  colorRegions: ColorRegionsConfig;
   slitScan: SlitScanConfig;
   stretch: StretchConfig;
   animation: import('../types/animation').AnimationConfig;
@@ -45,6 +48,7 @@ export type DocumentState = {
   distortChroma: DistortChromaConfig;
   ice: IceConfig;
   shapes: ShapesConfig;
+  aeEffects: AeEffectsConfig;
   flowGradient: FlowGradientConfig;
   datamosh: DatamoshConfig;
   manualDistort: ManualDistortConfig;
@@ -74,6 +78,11 @@ export type DocumentActions = {
   setNoiseDistortion: (value: Partial<NoiseDistortionConfig>) => void;
   setDiffuse: (value: Partial<DiffuseConfig>) => void;
   setImageGradient: (value: Partial<ImageGradientConfig>) => void;
+  setColorRegions: (value: Partial<ColorRegionsConfig>) => void;
+  selectColorRegion: (regionId: string | null) => void;
+  upsertColorRegion: (region: ColorRegion, select?: boolean) => void;
+  updateColorRegion: (regionId: string, patch: Partial<ColorRegion>) => void;
+  removeColorRegion: (regionId: string) => void;
   setSlitScan: (value: Partial<SlitScanConfig>) => void;
   setStretch: (value: Partial<StretchConfig>) => void;
   setAnimation: (value: Partial<import('../types/animation').AnimationConfig>) => void;
@@ -86,6 +95,7 @@ export type DocumentActions = {
   setDistortChroma: (value: Partial<DistortChromaConfig>) => void;
   setIce: (value: Partial<IceConfig>) => void;
   setShapes: (value: Partial<ShapesConfig>) => void;
+  setAeEffects: (value: Partial<AeEffectsConfig>) => void;
   setFlowGradient: (value: Partial<FlowGradientConfig>) => void;
   setDatamosh: (value: Partial<DatamoshConfig>) => void;
   setManualDistort: (value: Partial<ManualDistortConfig>) => void;
@@ -115,6 +125,10 @@ export function createDocumentState(defaults: DocumentDefaults): DocumentState {
     noiseDistortion: { ...defaults.noiseDistortion },
     diffuse: { ...defaults.diffuse },
     imageGradient: { ...defaults.imageGradient },
+    colorRegions: {
+      ...defaults.colorRegions,
+      regions: defaults.colorRegions.regions.map(region => ({ ...region })),
+    },
     slitScan: { ...defaults.slitScan },
     stretch: { ...defaults.stretch },
     animation: { ...defaults.animation },
@@ -127,6 +141,7 @@ export function createDocumentState(defaults: DocumentDefaults): DocumentState {
     distortChroma: { ...defaults.distortChroma },
     ice: { ...defaults.ice },
     shapes: { ...defaults.shapes },
+    aeEffects: { ...defaults.aeEffects },
     flowGradient: { ...defaults.flowGradient },
     datamosh: { ...defaults.datamosh },
     manualDistort: {

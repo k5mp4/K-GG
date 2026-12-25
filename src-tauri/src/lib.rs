@@ -10,6 +10,8 @@ use std::time::{Duration, Instant};
 use tauri::Manager;
 use tauri_plugin_opener::OpenerExt;
 
+#[doc(hidden)]
+pub mod ae_effects;
 mod after_effects;
 mod design_app_bridge;
 mod font_names;
@@ -39,6 +41,7 @@ pub fn run() {
         .setup(|app| {
             app.manage(design_app_bridge::DesignAppConnectorBridge::start());
             app.manage(osc_input::OscInputState::default());
+            app.manage(ae_effects::AeEffectsState::new());
             app.manage(spout_output::SpoutOutputState::new());
             app.manage(spout_shared_frames::SpoutSharedFrames::new());
             if native_ffmpeg_supported_target() && cfg!(target_os = "windows") {
@@ -58,6 +61,15 @@ pub fn run() {
             load_presets_file,
             save_presets_file,
             list_system_fonts,
+            ae_effects::get_ae_effects_catalog,
+            ae_effects::add_ae_plugin_folder,
+            ae_effects::remove_ae_plugin_folder,
+            ae_effects::describe_ae_plugin,
+            ae_effects::create_ae_frame_buffer,
+            ae_effects::release_ae_frame_buffer,
+            ae_effects::render_ae_shared_frame,
+            ae_effects::render_ae_effects,
+            ae_effects::retry_ae_effects,
             after_effects::get_after_effects_status,
             after_effects::ping_after_effects,
             after_effects::save_native_video_artifact,
@@ -83,6 +95,9 @@ pub fn run() {
                 // Unregister the Spout sender so receivers do not keep a dead source.
                 if let Some(osc) = app.try_state::<osc_input::OscInputState>() {
                     osc.shutdown();
+                }
+                if let Some(ae_effects) = app.try_state::<ae_effects::AeEffectsState>() {
+                    ae_effects.shutdown();
                 }
                 if let Some(spout) = app.try_state::<spout_output::SpoutOutputState>() {
                     spout.shutdown();

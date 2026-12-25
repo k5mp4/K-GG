@@ -5,12 +5,12 @@ title: 動画・連番フレーム出力
 status: current
 owners: [maintainer]
 created: 2026-07-31
-updated: 2026-10-20
-requirement_ids: [EXPORT-001, EXPORT-002, EXPORT-003, EXPORT-004, EXPORT-005, EXPORT-006, EXPORT-007, EXPORT-008, EXPORT-009, EXPORT-010, EXPORT-011, EXPORT-012, EXPORT-013, EXPORT-021, EXPORT-022]
-related_adrs: [ADR-0004, ADR-0005, ADR-0018, ADR-0021, ADR-20261019-ice-material-field]
+updated: 2026-12-24
+requirement_ids: [EXPORT-001, EXPORT-002, EXPORT-003, EXPORT-004, EXPORT-005, EXPORT-006, EXPORT-007, EXPORT-008, EXPORT-009, EXPORT-010, EXPORT-011, EXPORT-012, EXPORT-013, EXPORT-021, EXPORT-022, EXPORT-023]
+related_adrs: [ADR-0004, ADR-0005, ADR-0018, ADR-0021, ADR-20261019-ice-material-field, ADR-20261224-ae-plugin-worker]
 related_changes: [CHANGE-011, CHANGE-024, CHANGE-025, CHANGE-027, CHANGE-030, CHANGE-031, CHANGE-032, CHANGE-037, CHANGE-038, CHANGE-048, CHANGE-051, CHANGE-052, CHANGE-054]
-related_code: [src/adapters/browser/videoExportService.ts, src/adapters/tauri/videoExportService.ts, src/adapters/browser/exportService.ts, src/adapters/tauri/exportService.ts, src/adapters/tauri/afterEffectsService.ts, src/adapters/types.ts, src/lib/export.ts, src/lib/exportSlits.ts, src/lib/exportVideo.ts, src/lib/videoExportFormats.ts, src/lib/aftereffectsExport.ts, src/lib/aeStatusController.ts, src/lib/videoExportLifecycle.ts, src/lib/renderBridge.ts, src/lib/renderSceneAtTime.ts, src/lib/flowGradientRenderer.ts, src/lib/flowSimulation.ts, src/lib/videoExportFrames.ts, src/lib/tileRender.ts, src/lib/webgl.ts, src/lib/clothGradientRenderer.ts, src/lib/coneSeam.ts, src/components/GradientCanvas.tsx, src/components/ClothCanvas.tsx, src/components/ConeApexEditor.tsx, src/components/ExportPanel.tsx, src-tauri/src/lib.rs, tools/ffmpeg-native-smoke.mjs, tools/verify-macos-signing.sh, tools/tauri-build-macos-verified.sh]
-related_tests: [src/components/ExportPanel.mov.test.tsx, src/lib/videoExportFormats.test.ts, tests/e2e/export.spec.ts, src/lib/renderBridge.test.ts, src/lib/effectPipeline.test.ts, src/lib/renderFrame.test.ts, src/lib/flowSimulation.test.ts, src/lib/flowGradientPreset.test.ts, src/lib/webglExportPrograms.test.ts, src/lib/webglShaderSources.test.ts, src/lib/glass.test.ts, src/lib/videoExportFrames.test.ts, src/lib/coneView.test.ts, src/lib/coneSeam.test.ts, src/lib/webglPerformance.test.ts, src/lib/aftereffectsExport.test.ts, src/lib/aeStatusController.test.ts, src/lib/videoExportLifecycle.test.ts, src/adapters/tauri/exportService.test.ts, src/adapters/tauri/videoExportService.native-artifact.test.ts, src/adapters/tauri/exportService.native-artifact.test.ts, src/adapters/tauri/afterEffectsService.native-artifact.test.ts]
+related_code: [src/adapters/browser/videoExportService.ts, src/adapters/tauri/videoExportService.ts, src/adapters/browser/exportService.ts, src/adapters/tauri/exportService.ts, src/adapters/tauri/afterEffectsService.ts, src/adapters/types.ts, src/lib/export.ts, src/lib/exportSlits.ts, src/lib/exportVideo.ts, src/lib/videoExportFormats.ts, src/lib/aftereffectsExport.ts, src/lib/aeStatusController.ts, src/lib/videoExportLifecycle.ts, src/lib/renderBridge.ts, src/lib/renderSceneAtTime.ts, src/lib/flowGradientRenderer.ts, src/lib/flowSimulation.ts, src/lib/videoExportFrames.ts, src/lib/tileRender.ts, src/lib/webgl.ts, src/lib/clothGradientRenderer.ts, src/lib/coneSeam.ts, src/components/GradientCanvas.tsx, src/components/ClothCanvas.tsx, src/components/ConeApexEditor.tsx, src/components/ExportPanel.tsx, src-tauri/src/lib.rs, tools/ffmpeg-native-smoke.mjs, tools/verify-macos-signing.sh, tools/tauri-build-macos-verified.sh, src/lib/aeEffectsRuntime.ts, src/lib/exportCanvas.ts]
+related_tests: [src/components/ExportPanel.mov.test.tsx, src/lib/videoExportFormats.test.ts, tests/e2e/export.spec.ts, src/lib/renderBridge.test.ts, src/lib/effectPipeline.test.ts, src/lib/renderFrame.test.ts, src/lib/flowSimulation.test.ts, src/lib/flowGradientPreset.test.ts, src/lib/webglExportPrograms.test.ts, src/lib/webglShaderSources.test.ts, src/lib/glass.test.ts, src/lib/videoExportFrames.test.ts, src/lib/coneView.test.ts, src/lib/coneSeam.test.ts, src/lib/webglPerformance.test.ts, src/lib/aftereffectsExport.test.ts, src/lib/aeStatusController.test.ts, src/lib/videoExportLifecycle.test.ts, src/adapters/tauri/exportService.test.ts, src/adapters/tauri/videoExportService.native-artifact.test.ts, src/adapters/tauri/exportService.native-artifact.test.ts, src/adapters/tauri/afterEffectsService.native-artifact.test.ts, src/lib/aeEffectsRuntime.test.ts]
 ---
 
 # 動画・連番フレーム出力
@@ -113,6 +113,10 @@ Flow Gradientを有効にした出力は、Seed、正規化時刻、設定、Ren
 FFmpegのビルドに`h264_nvenc`／`h264_qsv`／`h264_amf`／`h264_videotoolbox`が含まれる場合、Rustはこの優先順で数フレームのテストエンコードを行い、初めて成功したエンコーダーを`gpuEncoder`としてFFmpeg状態に含める。GPU・ドライバーがなくテストに失敗したエンコーダーは使用しない。結果はFFmpegの実行ファイルとバージョンごとに保持する。
 
 `gpuEncoder`がある場合、書き出しタブのMP4に`GPU encoding`トグルを既定ONで表示する。ONのMP4は選択したGPUエンコーダーで、EXPORT-009と同じYUV 4:2:0、BT.709色メタデータ、video range、正方画素、奇数寸法padding、`faststart`を保ち、品質プリセット（High／Balanced／Small）を各エンコーダーの固定品質指定へ対応させる。GPUエンコードに失敗した場合は出力を破棄し、同じ入力から`libx264`で再エンコードする。GPUエンコードの対象はMP4だけで、MOV／WebM／GIFは従来どおりCPUで生成する。GPUエンコーダーはx264と同一のビット列・画質を保証しない。
+
+### EXPORT-023 AE Effectsのフレーム処理
+
+AE Effectsが有効な場合、動画と連番の書き出しは、フレームごとにGPU描画の完了、プラグインの処理完了、captureの順で待つ。タイル出力ではタイルごとに適用せず、Seamlessを含めて結合した全体画像へ1回適用する。3D表示ではメッシュへ貼る前の2Dフレームへ適用する。プラグインへ渡す時刻は書き出しのFPSとフレーム番号である。静止画とスリットの書き出しは、現在の設定で処理したPreviewの完了を待つ。未導入・失敗・停止したエフェクトがある場合、または利用できない環境では、エフェクトを省いた画像を保存せず、エフェクト名を含むエラーで中止する。乱数など内部状態を持つプラグインでは、同じフレームの書き出し結果が一致しないことがある。
 
 ## 他領域との関係
 

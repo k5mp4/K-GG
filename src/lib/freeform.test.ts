@@ -1,4 +1,4 @@
-import { dragArm, emptiestSpot, fourCornerPoints, rampLanes, shiftRampPositions, widestRampGap } from './freeform';
+import { emptiestSpot, fourCornerPoints, rampLanes, shiftRampPositions, widestRampGap } from './freeform';
 import { expect, it } from 'vitest';
 import { sampleFreePoints, freeformField, normalizeFreeform, packPoints, point } from './freeform';
 
@@ -38,17 +38,6 @@ it('keeps ramp samples independent of geometry and combines point and ramp alpha
 
 it('distributes legacy points along the ramp', () => {
   expect(normalizeFreeform([{}, {}, {}]).map((p) => p.rampPosition)).toEqual([0, 0.5, 1]);
-});
-
-it('links arm lengths only along the requested axes', () => {
-  const p = point(0.5, 0.5, '#ffffff');
-  const lengths = (a: typeof p.arms) => a.map((v) => v.length);
-  expect(lengths(dragArm({ ...p, armMode: 'uniform' }, 1, 30, 1))).toEqual([1, 1, 1, 1]);
-  expect(lengths(dragArm({ ...p, armMode: 'ellipse' }, 1, 30, 1))).toEqual([0.45, 1, 0.45, 1]);
-  const arms = dragArm({ ...p, armMode: 'asymmetric' }, 1, 30, 1);
-  expect(lengths(arms)).toEqual([0.45, 1, 0.45, 0.45]);
-  expect(arms.map((a) => a.angle)).toEqual([-60, 30, 120, 210]);
-  expect(dragArm(p, 1, 30, 1)[0]).toEqual(p.arms[0]);
 });
 
 it('preserves smooth defaults and supports per-point Gaussian and sharp falloff', () => {

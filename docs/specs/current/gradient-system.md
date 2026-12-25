@@ -5,12 +5,12 @@ title: Gradient System
 status: current
 owners: [maintainer]
 created: 2026-07-27
-updated: 2026-12-24
-requirement_ids: [GRAD-001, GRAD-002, GRAD-003, GRAD-004, GRAD-005, GRAD-006, GRAD-007, GRAD-008, GRAD-009, GRAD-010, GRAD-011, GRAD-012, GRAD-013, GRAD-014, GRAD-015, GRAD-016, GRAD-017, GRAD-018, GRAD-019, GRAD-020, GRAD-021, GRAD-022, GRAD-023, GRAD-024, GRAD-025, GRAD-026, GRAD-027, GRAD-028]
-related_adrs: [ADR-0001, ADR-0003, ADR-0010, ADR-0013, ADR-20261019-ice-material-field, ADR-20261223-retire-structure-input]
+updated: 2026-12-25
+requirement_ids: [GRAD-001, GRAD-002, GRAD-003, GRAD-004, GRAD-005, GRAD-006, GRAD-007, GRAD-008, GRAD-009, GRAD-010, GRAD-011, GRAD-012, GRAD-013, GRAD-014, GRAD-015, GRAD-016, GRAD-017, GRAD-018, GRAD-019, GRAD-020, GRAD-021, GRAD-022, GRAD-023, GRAD-024, GRAD-025, GRAD-026, GRAD-027, GRAD-028, GRAD-029, GRAD-030, GRAD-031]
+related_adrs: [ADR-0001, ADR-0003, ADR-0010, ADR-0013, ADR-20261019-ice-material-field, ADR-20261223-retire-structure-input, ADR-20261224-gradient-color-field-pass]
 related_changes: [CHANGE-001, CHANGE-010, CHANGE-024, CHANGE-025, CHANGE-030, CHANGE-031, CHANGE-032, CHANGE-037, CHANGE-039, CHANGE-040, CHANGE-045, CHANGE-048, CHANGE-049]
-related_code: [src/types/gradient.ts, src/components/FreeformRampTrack.tsx, src/types/materialField.ts, src/lib/materialField.ts, src/shaders/material-field.glsl, src/types/flowGradient.ts, src/types/imageGradient.ts, src/types/renderView.ts, src/types/coneView.ts, src/store/gradientStore.ts, src/lib/gradientRampUtils.ts, src/lib/flowGradientRenderer.ts, src/lib/flowSimulation.ts, src/lib/gradientPreview.ts, src/lib/meshGradientField.ts, src/lib/meshCanvasEditing.ts, src/components/MeshGradientEditor.tsx, src/lib/sceneEvaluation.ts, src/lib/webgl.ts, src/lib/webglCapability.ts, src/lib/webglShaderSources.ts, src/lib/clothGradientRenderer.ts, src/lib/coneView.ts, src/lib/coneSeam.ts, src/lib/processedCanvasClock.ts, src/lib/presetModel.ts, src/components/GradientRamp.tsx, src/components/CustomSelect.tsx, src/components/ColorPicker.tsx, src/components/ColorPaletteGenerator.tsx, src/components/GradientCanvas.tsx, src/components/SandboxPanel.tsx, src/components/FlowGradientPanel.tsx, src/components/ClothGradientPanel.tsx, src/components/ClothCanvas.tsx, src/components/ConeApexEditor.tsx, src/components/ConeViewPanel.tsx, src/components/ExportPanel.tsx, src/lib/videoExportFrames.ts, src/adapters/types.ts, src/lib/colorSpace.ts, src/lib/cubehelix.ts, src/lib/perceptualGradient.ts, src/lib/gradientGenerator.ts, src/i18n/uiLabels.ts, src/i18n/messages.ts]
-related_tests: [src/types/gradient.test.ts, src/types/materialField.test.ts, src/lib/materialField.test.ts, src/lib/meshDeformation.test.ts, tests/e2e/ice.spec.ts, src/types/coneView.test.ts, src/lib/flowSimulation.test.ts, src/lib/flowGradientPreset.test.ts, src/lib/meshGradient.test.ts, src/lib/meshCanvasEditing.test.ts, src/lib/proportionalRampEdit.test.ts, src/lib/sceneEvaluation.glass.test.ts, src/lib/gradientPreview.test.ts, src/lib/gradientRampOffset.test.ts, src/lib/webglTextureUpdates.test.ts, src/lib/videoExportFrames.test.ts, src/lib/coneView.test.ts, src/lib/coneSeam.test.ts, src/lib/webglCapability.test.ts, src/lib/processedCanvasClock.test.ts, src/components/ConeApexEditor.test.tsx, src/components/CustomSelect.test.tsx, src/lib/cubehelix.test.ts, src/lib/perceptualGradient.test.ts, src/lib/gradientGenerator.test.ts, src/lib/effectPipeline.test.ts, src/components/PostprocessStackPanel.test.tsx]
+related_code: [src/types/colorRegions.ts, src/lib/colorRegions.ts, src/lib/colorRegionsRenderer.ts, src/features/colorRegions/colorRegionsSourceStore.ts, src/components/ColorRegionsPanel.tsx, src/components/ColorRegionsOverlay.tsx, src/lib/meshSurface.ts, src/lib/boundaryCurve.ts, src/lib/colorFieldRenderer.ts, src/lib/colorSourceHandles.ts, src/components/ColorSourceHandles.tsx, src/components/HandleLabel.tsx, src/components/BoundaryCurveEditor.tsx, src/components/FreeformEditor.tsx, src/types/gradient.ts, src/components/FreeformRampTrack.tsx, src/types/materialField.ts, src/lib/materialField.ts, src/shaders/material-field.glsl, src/types/flowGradient.ts, src/types/imageGradient.ts, src/types/renderView.ts, src/types/coneView.ts, src/store/gradientStore.ts, src/lib/gradientRampUtils.ts, src/lib/flowGradientRenderer.ts, src/lib/flowSimulation.ts, src/lib/gradientPreview.ts, src/lib/meshGradientField.ts, src/lib/meshCanvasEditing.ts, src/components/MeshGradientEditor.tsx, src/lib/sceneEvaluation.ts, src/lib/webgl.ts, src/lib/webglCapability.ts, src/lib/webglShaderSources.ts, src/lib/clothGradientRenderer.ts, src/lib/coneView.ts, src/lib/coneSeam.ts, src/lib/processedCanvasClock.ts, src/lib/presetModel.ts, src/components/GradientRamp.tsx, src/components/CustomSelect.tsx, src/components/ColorPicker.tsx, src/components/ColorPaletteGenerator.tsx, src/components/GradientCanvas.tsx, src/components/SandboxPanel.tsx, src/components/FlowGradientPanel.tsx, src/components/ClothGradientPanel.tsx, src/components/ClothCanvas.tsx, src/components/ConeApexEditor.tsx, src/components/ConeViewPanel.tsx, src/components/ExportPanel.tsx, src/lib/videoExportFrames.ts, src/adapters/types.ts, src/lib/colorSpace.ts, src/lib/cubehelix.ts, src/lib/perceptualGradient.ts, src/lib/gradientGenerator.ts, src/i18n/uiLabels.ts, src/i18n/messages.ts]
+related_tests: [src/types/colorRegions.test.ts, src/lib/colorRegions.test.ts, src/store/gradientStore.colorRegions.test.ts, src/lib/meshSurface.test.ts, src/lib/boundaryCurve.test.ts, src/lib/colorSourceHandles.test.ts, tests/e2e/gradient-editing.spec.ts, src/types/gradient.test.ts, src/types/materialField.test.ts, src/lib/materialField.test.ts, src/lib/meshDeformation.test.ts, tests/e2e/ice.spec.ts, src/types/coneView.test.ts, src/lib/flowSimulation.test.ts, src/lib/flowGradientPreset.test.ts, src/lib/meshGradient.test.ts, src/lib/meshCanvasEditing.test.ts, src/lib/proportionalRampEdit.test.ts, src/lib/sceneEvaluation.glass.test.ts, src/lib/gradientPreview.test.ts, src/lib/gradientRampOffset.test.ts, src/lib/webglTextureUpdates.test.ts, src/lib/videoExportFrames.test.ts, src/lib/coneView.test.ts, src/lib/coneSeam.test.ts, src/lib/webglCapability.test.ts, src/lib/processedCanvasClock.test.ts, src/components/ConeApexEditor.test.tsx, src/components/CustomSelect.test.tsx, src/lib/cubehelix.test.ts, src/lib/perceptualGradient.test.ts, src/lib/gradientGenerator.test.ts, src/lib/effectPipeline.test.ts, src/components/PostprocessStackPanel.test.tsx]
 ---
 
 # Gradient System
@@ -31,7 +31,7 @@ Gradient Systemは、色と透明度のRamp、空間的な配置、画像由来�
 
 通常のグラデーションはUV空間のアンカーを使い、グラデーションの種類に応じて必要なアンカーを解釈します。Bezierは2つの制御点を持ち、アンカーと併せて曲線軸を定義します。利用者が選択したグラデーションの変更は、種類に対応する既定アンカーを適用します。
 
-Meshの辺ハンドルをドラッグするときは、各セルの面積の向きをサンプルし、折り返しの手前で移動量を制限する。読み込みやアニメーションで折り返した場合は、点の位置を保ち、直線に向けて曲率を緩める。直線でも格子が交差する場合は、保存座標とキーを維持し、描画用の格子だけを規則格子に近づけて折り返しを抑える。メッシュ外の未描画部分には周辺の色と論理座標を延長する。Diffuseの設定には依存しない。
+従来のMesh補間（`Smooth`がOFF）で辺ハンドルをドラッグするときは、各セルの面積の向きをサンプルし、折り返しの手前で移動量を制限する。読み込みやアニメーションで折り返した場合は、点の位置を保ち、直線に向けて曲率を緩める。直線でも格子が交差する場合は、保存座標とキーを維持し、描画用の格子だけを規則格子に近づけて折り返しを抑える。メッシュ外の未描画部分には周辺の色と論理座標を延長する。Diffuseの設定には依存しない。
 
 キャンバス上のグラデーションの頂点、接線ハンドル、回転・拡縮の操作は、ドラッグ開始から終了までをUndo／Redoの1単位とする。途中で停止しても分割せず、続けて行ったドラッグは別々に戻せる。種類選択ではMeshを日本語で「メッシュ」、英語で「MESH」と表示する。
 
@@ -47,13 +47,13 @@ Image Gradient Sourceを有効にすると、画像の `luminance`、`red`、`gr
 
 独立した色点を1〜12個配置する。初期状態は4点。左下原点のUV座標、短辺基準の半径、回転、4方向の長さと角度、強さ、柔らかさ、不透明度を保持する。各点の rampPosition（0〜1）で共有ランプの色と透明度を参照する。移動しても参照位置は維持し、ランプの透明度と点の不透明度を乗算する。Presetの gradient.freeform に参照位置がない旧形式は配列順に等間隔で割り当てる。点配列がなければ初期配置を使う。
 
-余白のダブルクリックで追加、ドラッグで移動、Shiftで複数選択、Altドラッグで複製。点線の円で半径、円弧で回転、白い端点で方向と長さを調整する。各方式で余白を左ドラッグすると矩形内の点と表示中の端点に対応する親点を選択する。Shift併用で選択を追加する。
+余白のダブルクリックで追加、ドラッグで移動、Shiftで複数選択、Altドラッグで複製。未選択では点だけを表示する。1点を選ぶと、点線の円と4方向の腕を表示する。円に近づくと最寄りの位置に円弧が現れ、離れると消える。点線の円で半径、円弧で回転（Shiftで15°刻み）、円弧の両端で柔らかさ、腕の端点で方向と長さを調整する。腕の端点はAltで1本だけ、Shiftで4本まとめて動く。変更中は値をハンドルの横に表示する。どのハンドルも掴んだ位置からの差分で動き、掴んだだけでは値が変わらない。表示サイズと操作範囲は画面の倍率によらず一定とする。各方式で余白を左ドラッグすると矩形内の点と表示中の端点に対応する親点を選択する。Shift併用で選択を追加する。
 
 Freeformの点を選択したときだけ、キャンバス左下に折りたたみ可能な選択点パネルを表示する。ランプの共通設定は右サイドバーで編集する。
 
 Freeformの選択中は、Gradient Rampの直下（エディタを含む）に各点の参照位置を示すトラックを表示する。印はランプの同じ横位置に、その点が参照する色で並べ、近接する印は2段に分ける。印の選択はキャンバスの点の選択と共有し、Shiftで複数選択する。印のドラッグ、左右の矢印キー（0.1%、Shiftで1%）、選択時に表示する数値欄で位置を調整する。複数選択では間隔を保って動かし、いずれかの点がランプの端に達した位置で止める。トラックの余白をクリックすると、その参照位置を持つ点を追加する。「点を追加」はランプ上で最も広く空いた区間の中央を参照する。追加した点はキャンバス上で既存の点から最も離れた場所に置いて選択する。上限の12点では追加を無効にする。選択点はトラックの「削除」またはDeleteで削除でき、最後の1点は残す。
 
-Freeformの各点はハンドル連動モード（armMode）を保存する。未指定時は自由。モード変更だけでは形状を変えず、次の端点ドラッグで適用する。自由は1本だけ変更する。他の3方式は直交する4方向を保ち、均等は全長を統一、楕円は対向する長さを統一、非対称は各方向の長さを個別に保つ。
+Freeformの各点はハンドル連動モード（armMode）を保存する。未指定時は自由。モードを選ぶと、選択点の腕をその場で規則に合わせる。読み込みだけでは形状を変えない。自由は1本だけ変更する。他の3方式は直交する4方向を保ち、均等は全長を統一、楕円は対向する長さを統一、非対称は各方向の長さを個別に保つ。
 
 Freeformでは各点の混色（blend）を標準（smooth）、ガウス（gaussian）、シャープ（sharp）から選べる。既定と不明値は標準。ガウスは指数減衰、シャープは標準より急な距離減衰を使い、遠方での数値安定性のため微小な寄与を残す。
 
@@ -80,7 +80,7 @@ Meshの編集はキャンバス上で直接行います。
 - **頂点**: 外側と内部の全頂点をドラッグして変形します。Shift+クリックで複数選択し、まとめて移動できます。Escで色編集を閉じ、もう一度Escで選択を解除します。
 - **エッジの制御点**: 選択中の頂点に接するエッジだけ、白い丸の制御点と頂点から制御点への実線（接線）を表示します。制御点だけでなく実線のどこを掴んでもドラッグでき、掴んだ位置との相対関係を保ったまま制御点を動かして境界を曲げます。新規作成・Reset時は3行×3列で、未選択時は中央の頂点に接する辺の制御点を表示します。
 - **ランプガイド（ランプ対応モード）**: 各カラーストップのv位置を、メッシュ形状に沿って横断する色付きの点線で表示します。点線をドラッグすると、ポインター位置をメッシュの論理座標へ逆写像し、そのvに対応するRamp位置へstopを動かします（Mirror時は0〜0.5、それ以外は0〜1に収めます）。repeat/mirrorで同じstopのガイドが複数あるときは、掴んだガイドがポインターに追従するよう位置を換算します。ガイド上の色チップをクリック、またはガイドをダブルクリックするとstopのColorPickerが開きます。選択中・ホバー中・ドラッグ中のガイドは実線になり、`S番号 · 位置%` を表示します。Rampのrepeatが4回を超える場合は最初のサイクルだけガイドを表示し、ツールバーに繰り返し回数を表示します。
-- **ツールバー**: キャンバス下部のフローティングツールバーで、色モード（Ramp / Direct）、行・列の点数（2〜8）、Straighten（全エッジを直線化）、Resetを操作します。点数の変更時は現在のCoons形状上で頂点を再サンプルします（directモードでは点色も再サンプル）。
+- **ツールバー**: キャンバス下部のフローティングツールバーで、色モード（Ramp / Direct）、行・列の点数（2〜8）、Smooth（GRAD-030）、Straighten（全エッジを直線化）、Resetを操作します。点数の変更時は現在のCoons形状上で頂点を再サンプルします（directモードでは点色も再サンプル）。
 
 右サイドバーのGradient Rampにはメッシュ行とRamp位置の対応表やMesh専用の設定欄を表示しません。directモードのときだけ、このRampがメッシュを塗らないことを1行で示します。
 
@@ -96,7 +96,7 @@ Bezierでは、制御点を個別にキーフレーム記録でき、アニメ�
 
 ### GRAD-006 保存・読込と後方互換性
 
-Gradientの状態はPresetの状態スナップショットに含まれます。古いデータで欠落している任意フィールドは既定値で補完し、未知・非有限・範囲外の値は正規化します。Meshがない旧Presetは従来のGradientとして読み込み、Meshの描画は有効にしません。
+Gradientの状態はPresetの状態スナップショットに含まれます。古いデータで欠落している任意フィールドは既定値で補完し、未知・非有限・範囲外の値は正規化します。Meshがない旧Presetは従来のGradientとして読み込み、Meshの描画は有効にしません。`gradient.freeformEdges`と`gradient.mesh.surface`がないPresetは従来の計算で描画し、読み込みでこれらを追加しません。
 
 既存の `gradientType` 識別値と、Rampの旧値を読み込める互換性は維持します。保存形式を変更する場合は、Gradient Systemの変更仕様と必要なADRを先に作成します。
 
@@ -202,6 +202,30 @@ kgg-control/MCPには、Bezier制御点の移動（`set_bezier_control`）、Mes
 
 2026-12-23に廃止しました。Gradient Rampの入力値は、GradientTypeの形状だけから決まります。旧Presetの`gradient.fieldInput`は読み込み時に無視し、次の保存で取り除くため、構造入力を使っていた旧Presetは通常のグラデーションとして描画されます。`materialField`はIceの内部の値として[ICE-001](./effect-stack)が引き継ぎます。
 
+### GRAD-029 Freeformの境界カーブ
+
+Freeformには色を分ける境界カーブを最大3本置ける。`gradient.freeformEdges`に三次Bezierの4点、始点と終点のぼかし幅、分離の強さ（0〜1）、端を延長するかを保存する。未指定なら従来のFreeformを描く。色点が色とおよその位置を決め、カーブが境目の位置と鋭さを決める。
+
+カーブの両側にある色点は互いの側へ届きにくくなる。分離1では重みが最大1000分の1になる。カーブ上では両側の色が均等に混ざり、ぼかし幅の外側で完全に分かれる。ぼかし幅は短辺基準の0.004〜0.6で、始点から終点へ直線的に変わる。端の延長がONなら両端を接線方向へまっすぐ延ばして画面全体を分け、OFFなら端の周りで色が連続してつながる。自己交差や、色点がカーブを越える操作でも色は連続して変わる。
+
+キャンバス下のツールバーで追加、分離、端の延長、削除を操作する。カーブ本体のドラッグで全体を、4つの点で形を、両端近くの短い棒でその端のぼかし幅を変える。端点は隣の制御点を伴って動き、Altで端点だけ、Shiftで縦横に限定して動く。境界カーブ自体のキーフレームはない。half floatの描画先がないGPUでは境界なしで描く。
+
+### GRAD-030 MeshのSmooth補間
+
+Meshのツールバーの`Smooth`で補間方式を切り替える。選択は`gradient.mesh.surface`に`'smooth'`として保存し、未指定なら従来のCoons Patchを使う。最初にONにしたとき、まっすぐな辺のハンドルを隣の点に合わせて滑らかにする。曲げた辺につながる頂点は変えない。
+
+Smoothではセルの継ぎ目で色の向きがつながる。頂点とハンドルの移動に制限はなく、折り返しても規則格子へ寄せない。面が重なった場所は色を平均してぼかし、外周が内側へ入って空いた場所は周囲の色を滑らかに延ばす。頂点を動かすとハンドルも一緒に動く。一直線にそろったハンドルは反対側も同じ角度で動き、Altで片側だけ、Shiftで長さもそろえる。角度を崩した頂点は、Shiftで再びそろえるまで片側ずつ動く。
+
+描画は1024²の浮動小数テクスチャに行い、プレビューと出力で同じものを使う。half floatの描画先がないGPUと2D Canvas表示では、同じ手順を128²のCPU計算で行う。
+
+### GRAD-031 画像・SVGの色域別グラデーション適用（Color Regions）
+
+PNG／JPG／WebP／SVGを読み込み、元画像のOKLab知覚色空間における類似色域ごとに独立したK-GGグラデーション（最大16色域）を割り当てて合成できる。SVG読み込み時はスクリプト・イベント属性・外部参照を除去した上で本来の色とアルファを保持してラスタライズする。元画像本体はセッション専用ストアに保持し、PortableなPresetへは保存しない（PRESET-002）。
+
+キャンバス上の対象画素をクリックすると、OKLab色差（`tolerance` 0.01〜0.60、`feather` 0〜0.25）で類似する色域全体を選択し、未割り当ての色域であれば既定の合成モード`softLight`・不透明度100%で新規色域を作成して外接矩形（バウンディングボックス）へアンカーを自動フィットする。既存の割り当て済み色域をクリックした場合はその色域を選択し、右サイドバーのGradient Rampおよびキャンバス上のグラデーションハンドルと双方向同期する。Shift+クリックで類似色の追加（最大8色）、Alt+クリックで除外色の追加（最大4色）、横ドラッグで許容値のライブ調整、`contiguous`（連結領域のみ）の切替、自動抽出された主要色チップからの選択、ワンクリック調和配色、元画像とのBefore/After比較を提供する。合成モードは`softLight`を既定とし、`normal`、`overlay`、`multiply`、`screen`、`hardLight`、`linearLight`、`color`、`darken`、`lighten`から色域ごとに選択できる。
+
+各色域のグラデーションは既存のEffect Stack（Noise、Slit、Diffuse、Glass等）を通して評価した上で、WebGL2専用合成パス（`ColorRegionsRenderer`）により元の画像・SVGの鮮明な輪郭とマスクの内側だけへ合成する。これによりSVGの輪郭や元画像のディテールを崩さず、グラデーション側だけにエフェクトを適用できる。Preview・静止画／連番／動画Export・タイル出力で同一経路を共有し、画像未読込時やThumbnail生成時は通常のグラデーション描画へ安全にフォールバックする。
+
 ## 他領域との関係
 
 - Preset Systemは、Gradientの設定、キーフレーム、関連するエフェクト設定を状態スナップショットとして保存します。
@@ -218,6 +242,7 @@ kgg-control/MCPには、Bezier制御点の移動（`set_bezier_control`）、Mes
 
 この現行仕様の初期整理に参照したLegacy Change Specificationは次のとおりです。
 
+- 2026-12-25: Freeformの境界カーブ（GRAD-029）とMeshのSmooth補間（GRAD-030）を追加し、色点のハンドルを段階表示に変更。
 - 2026-09-18: Color Palette GeneratorへCubehelix／Perceptual Gradient Generatorを追加し、GRAD-026として連続軌道・gamut mapping・適用条件を現行仕様化。
 
 - [SPEC-009 Image Gradient Source](../SPEC-009-image-gradient-source)

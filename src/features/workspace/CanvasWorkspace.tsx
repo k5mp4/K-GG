@@ -5,6 +5,7 @@ import { BezierEasingEditor } from '../../components/BezierEasingEditor';
 import { ClothCanvas } from '../../components/ClothCanvas';
 import { ConeApexEditor } from '../../components/ConeApexEditor';
 import { DistortOverlay } from '../../components/DistortOverlay';
+import { ColorRegionsOverlay } from '../../components/ColorRegionsOverlay';
 import { GradientAnchorEditor } from '../../components/GradientAnchorEditor';
 import { GradientCanvas } from '../../components/GradientCanvas';
 import { Icon } from '../../components/Icon';
@@ -375,8 +376,17 @@ export function CanvasWorkspace({
               alt=""
             />
           )}
+          {!compact && !editingFluid && (
+            <ColorRegionsOverlay
+              active={renderViewMode === 'canvas'}
+              width={displayW}
+              height={displayH}
+              canvasW={canvasW}
+              canvasH={canvasH}
+            />
+          )}
           {!compact && !editingFluid && showGradientAnchors && <GradientTransformBox width={displayW} height={displayH} zoom={zoom} />}
-          <GradientAnchorEditor width={displayW} height={displayH} visible={!compact && !editingFluid && showGradientAnchors} />
+          <GradientAnchorEditor width={displayW} height={displayH} visible={!compact && !editingFluid && showGradientAnchors} zoom={compact ? 1 : zoom} />
           {!compact && renderViewMode === 'canvas' && <SlitOverlay width={displayW} height={displayH} canvasW={canvasW} canvasH={canvasH} />}
         </div>
         {!compact && renderViewMode === 'canvas' && exportProgress === null && <GradientOverlay />}

@@ -1,6 +1,7 @@
 import { pngInjectSrgb } from './pngIcc';
 import { renderBridge } from './renderBridge';
 import { useGradientStore } from '../store/gradientStore';
+import { aeEffectsRuntime, getAePreviewTiming } from './aeEffectsRuntime';
 import {
   canvas2dToJpegBlob,
   canvas2dToPngBlob,
@@ -12,6 +13,12 @@ import {
 export type ExportCanvasOptions = {
   logTiledRender?: boolean;
 };
+
+async function waitForAnimationFrames(count: number): Promise<void> {
+  for (let i = 0; i < count; i++) {
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+  }
+}
 
 /**
  * 高解像度エクスポート用: drawingBuffer 限界を超える場合はタイルレンダリングで合成。
@@ -31,21 +38,24 @@ export async function getExportSourceCanvas(
     // 現在の再生位置を維持してタイル描画
     const t = renderBridge.getCurrentTime();
     const nt = renderBridge.getCurrentNormalizedTime();
+    const { seamless, aeEffects, animation } = useGradientStore.getState();
     return await renderTiledToCanvas2D({
       canvas,
       fullWidth: fullW,
       fullHeight: fullH,
       time: t,
       normalizedTime: nt,
-      seamless: useGradientStore.getState().seamless,
+      seamless,
+      aeEffects,
+      aeTiming: getAePreviewTiming(animation, nt),
     });
   }
 
   // 通常パス: 既存の WebGL canvas をそのまま使用
   // GPU→CPU 同期のため複数フレーム待機
-  for (let i = 0; i < 3; i++) {
-    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-  }
+  await waitForAnimationFrames(3);
+  // 3D表示のCanvasは、エフェクト適用後のフレームを次の描画で取り込む
+  if (await aeEffectsRuntime.settlePreview()) await waitForAnimationFrames(2);
   await new Promise<void>((resolve) => setTimeout(resolve, 50));
   return canvas;
 }

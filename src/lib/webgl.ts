@@ -1,3 +1,4 @@
+import { releaseAeEffectsPass } from './aeEffectsPass';
 import type { ClothGradientConfig } from '../types/clothGradient';
 import { ClothGradientRenderer } from './clothGradientRenderer';
 import { normalizeFlowGradientConfig, type FlowGradientConfig } from '../types/flowGradient';
@@ -61,6 +62,14 @@ import {
   type NoiseProgramVariants,
 } from './sceneRenderPlan';
 import { buildDiffuseBezierLut, normalizeDiffuseBezier } from './diffuseCurve';
+import { normalizeBoundaryCurves } from './boundaryCurve';
+import { createColorFieldRenderer, type ColorFieldRenderer } from './colorFieldRenderer';
+import {
+  createColorRegionsRenderer,
+  type ColorRegionsCompositeRegionInput,
+  type ColorRegionsFrameBeginInput,
+  type ColorRegionsRenderer,
+} from './colorRegionsRenderer';
 import { packPoints, sampleFreePoints } from './freeform';
 import { buildMeshGradientField, MESH_FIELD_SIZE, MESH_FIELD_SUBDIVISIONS } from './meshGradientField';
 import { DEFAULT_MATERIAL_FIELD, normalizeMaterialFieldConfig, type MaterialFieldConfig } from '../types/materialField';
@@ -285,6 +294,10 @@ export type WebGLContext = {
   gradientRampTexture: WebGLTexture; // TEXTURE1: グラデーションランプ
   meshGradientTexture: WebGLTexture; // TEXTURE2: 前方向テッセレーション済みMeshフィールド
   meshGradientTextureSignature: string;
+  /** Smooth Mesh and bounded Freeform fields. Created on first use; null when unsupported. */
+  colorField?: ColorFieldRenderer | null;
+  /** Per-region composited gradient renderer for loaded images/SVGs. */
+  colorRegionsRenderer?: ColorRegionsRenderer | null;
   diffuseCurveTexture: WebGLTexture; // TEXTURE8: Diffuse輝度カーブLUT
   diffuseCurveSignature: string;
   diffuseAsciiTexture: WebGLTexture; // TEXTURE9: Diffuse ASCIIグリフアトラス
@@ -840,6 +853,7 @@ export function disposeWebGL(ctx: WebGLContext): void {
   ctx.simulation?.dispose();
   if (ctx.disposed) return;
   ctx.disposed = true;
+  releaseAeEffectsPass(ctx);
   const { gl } = ctx;
   const canvas = gl.canvas as HTMLCanvasElement;
   const isRegisteredContext = registeredWebGLContexts.get(canvas) === gl;
@@ -852,6 +866,10 @@ export function disposeWebGL(ctx: WebGLContext): void {
 
   ctx.performanceProfiler?.dispose();
   gradientRampCache.delete(ctx);
+  ctx.colorField?.dispose();
+  ctx.colorField = null;
+  ctx.colorRegionsRenderer?.dispose();
+  ctx.colorRegionsRenderer = null;
 
   const transition = effectStackTransitionResources.get(ctx);
   if (transition) {
@@ -2326,13 +2344,70 @@ function uploadGradientRampTexture(ctx: WebGLContext, data: Uint8Array): void {
   gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, RAMP_TEX_WIDTH, 1, gl.RGBA, gl.UNSIGNED_BYTE, data);
 }
 
-function meshFieldSignature(mesh: MeshGradientConfig, rampData: Uint8Array): string {
+function hashRamp(rampData: Uint8Array): number {
   let hash = 2166136261;
   for (let index = 0; index < rampData.length; index += 1) {
     hash ^= rampData[index];
     hash = Math.imul(hash, 16777619);
   }
-  return `${JSON.stringify(mesh)}:${hash >>> 0}:${MESH_FIELD_SIZE}:${MESH_FIELD_SUBDIVISIONS}`;
+  return hash >>> 0;
+}
+
+function meshFieldSignature(mesh: MeshGradientConfig, rampData: Uint8Array): string {
+  return `${JSON.stringify(mesh)}:${hashRamp(rampData)}:${MESH_FIELD_SIZE}:${MESH_FIELD_SUBDIVISIONS}`;
+}
+
+/**
+ * Renders the fields that live in their own pass and returns the texture to
+ * sample as a Mesh, or null when the main shader evaluates the gradient itself.
+ * Changes the program, framebuffer and viewport, so call it before setting them.
+ */
+function getColorRegionsRenderer(ctx: WebGLContext): ColorRegionsRenderer | null {
+  if (ctx.disposed || ctx.gl.isContextLost()) return null;
+  if (ctx.colorRegionsRenderer === undefined) {
+    try {
+      ctx.colorRegionsRenderer = createColorRegionsRenderer(ctx.gl);
+    } catch (error) {
+      if (!ctx.gl.isContextLost()) console.warn('ColorRegions renderer init failed:', error);
+      ctx.colorRegionsRenderer = null;
+      return null;
+    }
+  }
+  return ctx.colorRegionsRenderer ?? null;
+}
+
+export function beginColorRegionsPass(ctx: WebGLContext, input: ColorRegionsFrameBeginInput): boolean {
+  return getColorRegionsRenderer(ctx)?.beginFrame(input) ?? false;
+}
+
+export function compositeColorRegionPass(ctx: WebGLContext, input: ColorRegionsCompositeRegionInput): boolean {
+  return getColorRegionsRenderer(ctx)?.compositeFromBackbuffer(input) ?? false;
+}
+
+export function presentColorRegionsPass(ctx: WebGLContext): boolean {
+  const ok = getColorRegionsRenderer(ctx)?.present() ?? false;
+  if (ok) ctx.hasPresentedFrame = true;
+  return ok;
+}
+
+function renderColorField(ctx: WebGLContext, gradient: GradientConfig, width: number, height: number): WebGLTexture | null {
+  const curves = gradient.gradientType === 'freeform' ? normalizeBoundaryCurves(gradient.freeformEdges) : [];
+  const smoothMesh = gradient.gradientType === 'mesh' && gradient.mesh?.surface === 'smooth';
+  if (!curves.length && !smoothMesh) return null;
+  if (ctx.colorField === undefined) ctx.colorField = createColorFieldRenderer(ctx.gl);
+  if (!ctx.colorField) return null;
+  const rampData = updateGradientRampTexture(ctx, gradient);
+  try {
+    const rendered = smoothMesh
+      ? ctx.colorField.renderMesh(normalizeMeshGradientConfig(gradient.mesh), ctx.gradientRampTexture, String(hashRamp(rampData)))
+      : ctx.colorField.renderFreeform(sampleFreePoints(gradient.freeform, rampData), curves, width, height);
+    return rendered ? ctx.colorField.texture : null;
+  } catch (error) {
+    if (!ctx.gl.isContextLost()) console.warn('GPU color field failed:', error);
+    ctx.colorField.dispose();
+    ctx.colorField = null;
+    return null;
+  }
 }
 
 function uploadMeshGradientTexture(ctx: WebGLContext, gradient: GradientConfig, rampData: Uint8Array): void {
@@ -4155,6 +4230,7 @@ function presentClothGradTextureToScreen(
   tileOy: number,
 ): void {
   const { gl } = ctx;
+  const colorField = ctx.postprocessProgram ? null : renderColorField(ctx, gradient, width, height);
   gl.useProgram(ctx.postprocessProgram ?? ctx.program);
   gl.viewport(0, 0, vpW, vpH);
   gl.activeTexture(gl.TEXTURE2);
@@ -4167,8 +4243,12 @@ function presentClothGradTextureToScreen(
   } else {
     setUniform1i(gl, ctx.uniforms.u_gradientRamp, 2);
     gl.uniform2f(ctx.uniforms.u_resolution, width, height);
-    setUniform1i(gl, ctx.uniforms.u_gradientType, GRADIENT_TYPE_MAP[gradient.gradientType ?? 'linear']);
-    if (gradient.gradientType === 'freeform') {
+    setUniform1i(gl, ctx.uniforms.u_gradientType, GRADIENT_TYPE_MAP[colorField ? 'mesh' : gradient.gradientType ?? 'linear']);
+    if (colorField) {
+      gl.activeTexture(gl.TEXTURE3);
+      gl.bindTexture(gl.TEXTURE_2D, colorField);
+      setUniform1i(gl, ctx.uniforms.u_meshGradient, 3);
+    } else if (gradient.gradientType === 'freeform') {
       const data = packPoints(sampleFreePoints(gradient.freeform, updateGradientRampTexture(ctx, gradient)));
       gl.uniform4fv(ctx.uniforms.u_freePoints, data);
       setUniform1i(gl, ctx.uniforms.u_freeCount, data.length / 20);
@@ -4424,11 +4504,12 @@ export function render(
     );
   }
 
+  const colorField = renderColorField(ctx, gradient, width, height);
   gl.useProgram(program);
   gl.viewport(0, 0, vpW, vpH);
   gl.uniform2f(uniforms.u_tileOffset, tileOx, tileOy);
   gl.uniform2f(uniforms.u_tileSize, vpW, vpH);
-  setUniform1i(gl, uniforms.u_gradientType, GRADIENT_TYPE_MAP[gradient.gradientType ?? 'linear']);
+  setUniform1i(gl, uniforms.u_gradientType, GRADIENT_TYPE_MAP[colorField ? 'mesh' : gradient.gradientType ?? 'linear']);
   // アンカーポイントをシェーダーに渡す（フォールバックはデフォルト値）
   const anchors = gradient.anchors ?? GRADIENT_ANCHOR_DEFAULTS[gradient.gradientType ?? 'linear'];
   gl.uniform2f(uniforms.u_gradAnchor0, anchors[0][0], anchors[0][1]);
@@ -4545,19 +4626,19 @@ export function render(
   gl.uniform1f(uniforms.u_diffuseAsciiRows, ctx.diffuseAsciiRows);
   gl.uniform1f(uniforms.u_diffuseAsciiRotation, ((diffuse.asciiRotation ?? 0) * Math.PI) / 180);
   const rampData = updateGradientRampTexture(ctx, gradient);
-  if (gradient.gradientType === 'freeform') {
+  if (gradient.gradientType === 'freeform' && !colorField) {
     const data = packPoints(sampleFreePoints(gradient.freeform, rampData));
     gl.uniform4fv(uniforms.u_freePoints, data);
     setUniform1i(gl, uniforms.u_freeCount, data.length / 20);
   }
 
-  if ((gradient.gradientType ?? 'linear') === 'mesh') uploadMeshGradientTexture(ctx, gradient, rampData);
+  if ((gradient.gradientType ?? 'linear') === 'mesh' && !colorField) uploadMeshGradientTexture(ctx, gradient, rampData);
   if (diffuse.enabled && !isV2Pipeline) publishDiffuseInputHistogram(ctx, gradient, imageGradientSource ?? sourceImageCanvas);
   gl.activeTexture(gl.TEXTURE1);
   gl.bindTexture(gl.TEXTURE_2D, gradientRampTexture);
   setUniform1i(gl, uniforms.u_gradientRamp, 1);
   gl.activeTexture(gl.TEXTURE2);
-  gl.bindTexture(gl.TEXTURE_2D, meshGradientTexture);
+  gl.bindTexture(gl.TEXTURE_2D, colorField ?? meshGradientTexture);
   setUniform1i(gl, uniforms.u_meshGradient, 2);
   gl.uniform1f(uniforms.u_rampRepeat, Math.max(1, Math.min(20, Math.round(gradient.rampRepeat ?? 1))));
   gl.activeTexture(gl.TEXTURE4);

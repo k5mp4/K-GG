@@ -1,0 +1,11 @@
+# aexlo uses after-effects-sys. When AESDK_ROOT points to an After Effects SDK,
+# that crate regenerates its bindings and needs libclang; when it is empty, it
+# uses the bindings shipped with the crate. Keep every K-GG build on the latter.
+[env]
+AESDK_ROOT = { value = "", force = true }
+
+# aexlo converts every pixel of a frame between RGBA and After Effects layouts
+# and runs the plugins' per-pixel callbacks. Unoptimized, a 1080p frame takes
+# seconds instead of milliseconds in `npm run tauri:dev`.
+[profile.dev.package.aexlo]
+opt-level = 3

@@ -13,6 +13,8 @@ import type {
 import { createDefaultEffectPipeline, normalizeEffectPipelineConfig } from './effectPipeline';
 import { resolveDiffuseBezier } from './diffuseCurve';
 import type { ImageGradientConfig } from '../types/imageGradient';
+import { normalizeColorRegionsConfig, type ColorRegionsConfig } from '../types/colorRegions';
+import { normalizeBoundaryCurves } from './boundaryCurve';
 import { normalizeFreeform } from './freeform';
 import { normalizeMeshGradientConfig, type GradientConfig } from '../types/gradient';
 import type { PropertyTrack } from '../types/keyframe';
@@ -34,6 +36,8 @@ import { normalizeDistortChromaConfig } from '../types/distortChroma';
 import { normalizeIceConfig, type IceConfig } from '../types/ice';
 import type { ShapesConfig } from '../types/shapes';
 import { normalizeShapesConfig } from '../types/shapes';
+import type { AeEffectsConfig } from '../types/aeEffects';
+import { normalizeAeEffectsConfig } from '../types/aeEffects';
 import type { FlowGradientConfig } from '../types/flowGradient';
 import { normalizeFlowGradientConfig } from '../types/flowGradient';
 import { isRemovedAnimationProperty } from './animationRegistry';
@@ -45,6 +49,7 @@ export type StoreSnapshot = {
   noiseDistortion: NoiseDistortionConfig;
   diffuse: DiffuseConfig;
   imageGradient?: ImageGradientConfig;
+  colorRegions?: ColorRegionsConfig;
   slitScan: SlitScanConfig;
   stretch?: StretchConfig;
   animation: AnimationConfig;
@@ -57,6 +62,7 @@ export type StoreSnapshot = {
   distortChroma?: DistortChromaConfig;
   ice?: IceConfig;
   shapes?: ShapesConfig;
+  aeEffects?: AeEffectsConfig;
   flowGradient?: FlowGradientConfig;
   datamosh?: DatamoshConfig;
   /**
@@ -244,7 +250,11 @@ export function makePreset(
     )))
     : state.keyframeTracks;
   const gradient = state.gradient?.gradientType === 'freeform'
-    ? { ...state.gradient, freeform: normalizeFreeform(state.gradient.freeform) }
+    ? {
+        ...state.gradient,
+        freeform: normalizeFreeform(state.gradient.freeform),
+        ...(state.gradient.freeformEdges ? { freeformEdges: normalizeBoundaryCurves(state.gradient.freeformEdges) } : {}),
+      }
     : state.gradient?.gradientType === 'mesh'
     ? { ...state.gradient, mesh: normalizeMeshGradientConfig(state.gradient.mesh) }
     : state.gradient;
@@ -258,6 +268,7 @@ export function makePreset(
     state: compactPresetState({
       ...state,
       gradient: gradient ? omitRetiredGradientFields(gradient) : gradient,
+      colorRegions: normalizeColorRegionsConfig(state.colorRegions),
       diffuse,
       slitScan,
       keyframeTracks,
@@ -269,6 +280,7 @@ export function makePreset(
       distortChroma: normalizeDistortChromaConfig(state.distortChroma),
       ice: normalizeIceConfig(state.ice),
       shapes: normalizeShapesConfig(state.shapes),
+      aeEffects: normalizeAeEffectsConfig(state.aeEffects),
       flowGradient: normalizeFlowGradientConfig(state.flowGradient),
       datamosh: resolvePersistedDatamosh(sourceState),
       effectPipeline: state.effectPipeline
