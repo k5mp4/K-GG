@@ -2,16 +2,18 @@
 type: change
 id: CHANGE-20261225-print-film-pattern-noises
 title: 光のヴェール、鱗と羽、準結晶、特色の版ずれ、薄膜の干渉色をNoiseの種類として追加
-status: review
+status: archived
 change_kind: F
 owners: [maintainer]
 created: 2026-12-25
-updated: 2026-12-25
+updated: 2026-12-26
 current_specs: [CURRENT-GRADIENT, CURRENT-PRESET, CURRENT-WEBGL-PERFORMANCE]
 related_adrs: [ADR-20260929-noise-shader-variants]
 related_code: [src/lib/veil.ts, src/lib/scales.ts, src/lib/quasicrystal.ts, src/lib/misregistration.ts, src/lib/thinFilm.ts, src/lib/surfacePatterns.ts, src/shaders/gradient.frag.glsl, src/lib/webgl.ts, src/lib/webglShaderSources.ts, src/components/SurfacePatternPanel.tsx, packages/kgg-control/src/parameterLimits.ts]
 related_tests: [src/lib/surfacePatterns.test.ts, tests/e2e/flow-lines.spec.ts, tests/e2e/shaders.spec.ts]
-human_review: required
+human_review: completed
+outcome: follow-up
+follow_up: "issue-needed: Release Gateの未確認項目（validation.md参照）"
 ---
 
 # 光のヴェール、鱗と羽、準結晶、特色の版ずれ、薄膜の干渉色をNoiseの種類として追加
@@ -47,3 +49,10 @@ GRAD-038〜042、PRESET-032、PERF-010。詳細は[delta.md](delta.md)。
 
 - 特色の版ずれの紙の色と薄膜の虹色は、Rampにない色を含む。
 - 種類を初めて選んだとき、専用Generatorの準備が終わるまで元のグラデーションが表示される。
+
+## Finalization
+
+- Finalized: 2026-12-26
+- Outcome: `follow-up`
+- Mode: normal implementation finalization.
+- Follow-up: issue-needed: Release Gateの未確認項目（validation.md参照）

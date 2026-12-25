@@ -2,16 +2,18 @@
 type: change
 id: CHANGE-20261225-flow-lines-gradient
 title: 流れの線グラデーションとShapes輪郭への追従
-status: review
+status: archived
 change_kind: F
 owners: [maintainer]
 created: 2026-12-25
-updated: 2026-12-25
+updated: 2026-12-26
 current_specs: [CURRENT-GRADIENT, CURRENT-EFFECT-STACK, CURRENT-PRESET]
 related_adrs: []
 related_code: [src/lib/flowLines.ts, src/components/SurfacePatternPanel.tsx, src/components/GradientTypeSelector.tsx, src/components/ShapesPanel.tsx, src/shaders/gradient.frag.glsl, src/shaders/shapes.frag.glsl, src/lib/webgl.ts, src/lib/renderFrame.ts, src/types/shapes.ts]
 related_tests: [src/lib/surfacePatterns.test.ts, src/lib/renderFrame.test.ts, src/types/shapes.test.ts, src/lib/presetModel.shapes.test.ts, tests/e2e/flow-lines.spec.ts]
-human_review: required
+human_review: completed
+outcome: follow-up
+follow_up: "issue-needed: Release Gateの未確認項目（validation.md参照）"
 ---
 
 # 流れの線グラデーションとShapes輪郭への追従
@@ -40,3 +42,10 @@ GRAD-032、SHAPES-005、PRESET-028。詳細は[delta.md](delta.md)。
 - 折り目（D）と干渉模様（E）の形式
 - 形状の生成、読み込んだSVGのPreset保存
 - キーフレームによる流れの線の各値の制御
+
+## Finalization
+
+- Finalized: 2026-12-26
+- Outcome: `follow-up`
+- Mode: normal implementation finalization.
+- Follow-up: issue-needed: Release Gateの未確認項目（validation.md参照）

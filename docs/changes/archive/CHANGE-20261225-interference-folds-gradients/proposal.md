@@ -2,16 +2,18 @@
 type: change
 id: CHANGE-20261225-interference-folds-gradients
 title: 干渉の帯とひだのグラデーション、模様ごとのシェーダー
-status: review
+status: archived
 change_kind: F
 owners: [maintainer]
 created: 2026-12-25
-updated: 2026-12-25
+updated: 2026-12-26
 current_specs: [CURRENT-GRADIENT, CURRENT-PRESET, CURRENT-WEBGL-PERFORMANCE]
 related_adrs: [ADR-20260929-noise-shader-variants]
 related_code: [src/lib/interference.ts, src/lib/folds.ts, src/lib/surfacePatterns.ts, src/shaders/gradient.frag.glsl, src/lib/webglShaderSources.ts, src/lib/sceneRenderPlan.ts, src/lib/webgl.ts, src/lib/shaderWarmup.ts, src/lib/exportCanvas.ts, src/lib/presetThumbnail.ts, src/components/SurfacePatternPanel.tsx]
 related_tests: [src/lib/surfacePatterns.test.ts, src/lib/webglExportPrograms.test.ts, tests/e2e/flow-lines.spec.ts, tests/e2e/shaders.spec.ts]
-human_review: required
+human_review: completed
+outcome: follow-up
+follow_up: "issue-needed: Release Gateの未確認項目（validation.md参照）"
 ---
 
 # 干渉の帯とひだのグラデーション、模様ごとのシェーダー
@@ -46,3 +48,10 @@ GRAD-036、GRAD-037、PRESET-031、PERF-010。詳細は[delta.md](delta.md)。
 
 - 模様を初めて選んだとき、準備が終わるまで数秒間Linearが表示される。
 - 他のシェーダーの準備中に選ぶと、その完了まで待つ。
+
+## Finalization
+
+- Finalized: 2026-12-26
+- Outcome: `follow-up`
+- Mode: normal implementation finalization.
+- Follow-up: issue-needed: Release Gateの未確認項目（validation.md参照）

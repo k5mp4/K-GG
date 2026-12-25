@@ -10,6 +10,17 @@
 
 ## Merge Gate
 
+PR #155のcommit f54f61cでの結果。人間レビューは2026-12-26に完了。
+
+| Check | Command | Status | 補足 |
+| --- | --- | --- | --- |
+| Change / docs | `npm run change:check`、`npm run docs:check` | pass | |
+| Fast | CI `fast-check`（`npm run check:fast`） | pass | 1337件成功、1件skip |
+| Shader / E2E | CI `e2e-check`（`npm run check:e2e`） | pass | 53件成功、再試行なし。ローカルでは準備処理の`page.evaluate`が「Resulting promise was garbage collected」で時々失敗し、原因は未特定 |
+| Rust | `npm run check:native` | not-applicable | Rustの変更なし |
+
+## 実装時の検証記録
+
 | Check | Command | Status |
 | --- | --- | --- |
 | Change / docs | `npm run change:check`、`npm run check:docs` | pass |

@@ -2,16 +2,18 @@
 type: change
 id: CHANGE-20261225-reaction-diffusion-gradient
 title: 反応拡散グラデーション
-status: review
+status: archived
 change_kind: F
 owners: [maintainer]
 created: 2026-12-25
-updated: 2026-12-25
+updated: 2026-12-26
 current_specs: [CURRENT-GRADIENT, CURRENT-PRESET]
 related_adrs: []
 related_code: [src/lib/reactionDiffusion.ts, src/lib/reactionDiffusionRenderer.ts, src/lib/surfacePatterns.ts, src/components/SurfacePatternPanel.tsx, src/components/GradientTypeSelector.tsx, src/components/GradientCanvas.tsx, src/shaders/gradient.frag.glsl, src/lib/webgl.ts, src/lib/renderFrame.ts, src/lib/exportCanvas.ts]
 related_tests: [src/lib/reactionDiffusion.test.ts, src/lib/renderFrame.test.ts, tests/e2e/reaction-diffusion.spec.ts, tests/e2e/shaders.spec.ts]
-human_review: required
+human_review: completed
+outcome: follow-up
+follow_up: "issue-needed: Release Gateの未確認項目（validation.md参照）"
 ---
 
 # 反応拡散グラデーション
@@ -44,3 +46,10 @@ GRAD-035、PRESET-030。詳細は[delta.md](delta.md)。
 - 供給率・除去率の直接編集
 - 画像の明暗による模様の制御
 - キーフレームによる各値の制御
+
+## Finalization
+
+- Finalized: 2026-12-26
+- Outcome: `follow-up`
+- Mode: normal implementation finalization.
+- Follow-up: issue-needed: Release Gateの未確認項目（validation.md参照）
