@@ -92,6 +92,6 @@ test('every WebGL program compiles and links in a real WebGL2 context', async ({
   expect(failures, JSON.stringify(failures, null, 2)).toEqual([]);
   // 34 base programs (3D has one per shape), 13 Noise types for each of the 3
   // Noise-dependent programs, 4 programs for the smooth Mesh and Freeform boundaries,
-  // and 3 programs for Color Regions compositing (base, composite, present).
-  expect(results).toHaveLength(34 + 13 * 3 + 4 + 3);
+  // and 5 programs for Color Regions compositing (base, mask, blurMask, composite, present).
+  expect(results).toHaveLength(34 + 13 * 3 + 4 + 5);
 });
