@@ -1,10 +1,23 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { WebGLContext } from './webgl';
-import { render, renderShapesPass } from './webgl';
+import {
+  beginColorRegionsPass,
+  compositeColorRegionPass,
+  presentColorRegionsPass,
+  render,
+  renderShapesPass,
+} from './webgl';
 import type { RenderFrameRequest } from '../types/rendering';
 import { renderFrame } from './renderFrame';
+import { createColorRegion } from '../types/colorRegions';
 
-vi.mock('./webgl', () => ({ render: vi.fn(), renderShapesPass: vi.fn() }));
+vi.mock('./webgl', () => ({
+  render: vi.fn(),
+  renderShapesPass: vi.fn(),
+  beginColorRegionsPass: vi.fn(() => true),
+  compositeColorRegionPass: vi.fn(() => true),
+  presentColorRegionsPass: vi.fn(() => true),
+}));
 
 describe('renderFrame compatibility adapter', () => {
   it('composites the live simulation before Shapes on full preview frames only', () => {
@@ -114,6 +127,45 @@ describe('renderFrame compatibility adapter', () => {
       request.iceSurfacePhase,
     );
     expect(vi.mocked(renderShapesPass)).not.toHaveBeenCalled();
+  });
+
+  it('runs the Effect Stack per enabled color region and composites onto the crisp source image', () => {
+    vi.clearAllMocks();
+    const callOrder: string[] = [];
+    vi.mocked(beginColorRegionsPass).mockImplementationOnce(() => { callOrder.push('begin'); return true; });
+    vi.mocked(render).mockImplementation(() => { callOrder.push('render-gradient-stack'); });
+    vi.mocked(compositeColorRegionPass).mockImplementation(() => { callOrder.push('composite'); return true; });
+    vi.mocked(presentColorRegionsPass).mockImplementationOnce(() => { callOrder.push('present'); return true; });
+
+    const r1 = createColorRegion({ id: 'r1', seedColor: '#3B6FA8', blendMode: 'softLight' });
+    const r2 = { ...createColorRegion({ id: 'r2', seedColor: '#E65C4F' }), enabled: false };
+    const sourceCanvas = { width: 512, height: 512 } as HTMLCanvasElement;
+    const request = {
+      gradient: { gradientType: 'linear' },
+      diffuse: { enabled: true, mode: 'smooth' },
+      imageGradient: { enabled: true, channel: 'luminance', anchorInfluence: 0.5 },
+      width: 800,
+      height: 800,
+      colorRegions: { enabled: true, fitMode: 'contain', activeRegionId: 'r1', regions: [r1, r2] },
+      colorRegionsSource: sourceCanvas,
+      colorRegionsSourceVersion: 1,
+      colorRegionsCompareOriginal: false,
+    } as unknown as RenderFrameRequest;
+
+    renderFrame({} as WebGLContext, request);
+
+    expect(callOrder).toEqual(['begin', 'render-gradient-stack', 'composite', 'present']);
+    expect(vi.mocked(render)).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(render).mock.calls[0][1]).toEqual(r1.gradient);
+    expect(vi.mocked(compositeColorRegionPass)).toHaveBeenCalledTimes(1);
+
+    // Compare-original bypasses all Effect Stack / gradient passes and presents the crisp source.
+    vi.clearAllMocks();
+    renderFrame({} as WebGLContext, { ...request, colorRegionsCompareOriginal: true });
+    expect(vi.mocked(beginColorRegionsPass)).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(render)).not.toHaveBeenCalled();
+    expect(vi.mocked(compositeColorRegionPass)).not.toHaveBeenCalled();
+    expect(vi.mocked(presentColorRegionsPass)).toHaveBeenCalledTimes(1);
   });
 
   it('runs the Shapes pass after the frame with the same size, tile, and loop phase', () => {

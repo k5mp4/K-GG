@@ -20,6 +20,7 @@ import type { KggControlProjectAdapter, KggControlUiAdapter } from '../lib/kggCo
 import type { LatestState } from '../types/latestState';
 import { FIELD_MODEL_CHANGED_EVENT } from '../lib/fieldModelRuntime';
 import { useShapesMaskStore } from '../features/shapes/shapesMaskStore';
+import { useColorRegionsSourceStore } from '../features/colorRegions/colorRegionsSourceStore';
 import { useSimulationStore } from '../store/simulationStore';
 import { attachSimulation } from '../lib/webgl';
 
@@ -51,8 +52,19 @@ export function GradientCanvas({ width = 800, height = 800, animLoopRef, seekVer
     staticRenderSchedulerRef.current = new LatestFrameScheduler();
   }
 
-  const { gradient, noiseDistortion, diffuse, imageGradient, slitScan, stretch, animation, normalMap, manualDistort, postprocess, effectPipeline, keyframeTracks, currentTime, clothGradient, coneView, seamless, materialField, texture, distortChroma, ice, shapes, flowGradient, datamosh } = useGradientStore(useShallow(selectRenderState));
+  const { gradient, noiseDistortion, diffuse, imageGradient, colorRegions, slitScan, stretch, animation, normalMap, manualDistort, postprocess, effectPipeline, keyframeTracks, currentTime, clothGradient, coneView, seamless, materialField, texture, distortChroma, ice, shapes, flowGradient, datamosh } = useGradientStore(useShallow(selectRenderState));
   const shapesCustomMask = useShapesMaskStore(state => state.customMask);
+  const {
+    sourceCanvas: colorRegionsSource,
+    sourceVersion: colorRegionsSourceVersion,
+    analysis: colorRegionsAnalysis,
+    compareOriginal: colorRegionsCompareOriginal,
+  } = useColorRegionsSourceStore(useShallow(state => ({
+    sourceCanvas: state.sourceCanvas,
+    sourceVersion: state.sourceVersion,
+    analysis: state.analysis,
+    compareOriginal: state.compareOriginal,
+  })));
   const clothGradientForCanvas = disableClothBase
     ? { ...clothGradient, enabled: false }
     : clothGradient;
@@ -168,7 +180,7 @@ export function GradientCanvas({ width = 800, height = 800, animLoopRef, seekVer
 
   // latestRef を毎レンダー更新（ブラウザ描画前に同期更新し、RAFループが即座に最新値を参照できるようにする）
   useLayoutEffect(() => {
-    latestRef.current = { gradient, noiseDistortion, diffuse, imageGradient, slitScan, stretch, normalMap, manualDistort, postprocess, effectPipeline, animation, keyframeTracks, width, height, animDirection: animation.direction, sourceImageCanvas, imageGradientSource, imageMaskSource, imageMaskEnabled, textureImageSource, distortChromaImageSource, clothGradient: clothGradientForCanvas, coneView, seamless, materialField, texture, distortChroma, ice, shapes, shapesCustomMask, flowGradient, datamosh };
+    latestRef.current = { gradient, noiseDistortion, diffuse, imageGradient, colorRegions, slitScan, stretch, normalMap, manualDistort, postprocess, effectPipeline, animation, keyframeTracks, width, height, animDirection: animation.direction, sourceImageCanvas, imageGradientSource, imageMaskSource, imageMaskEnabled, textureImageSource, distortChromaImageSource, clothGradient: clothGradientForCanvas, coneView, seamless, materialField, texture, distortChroma, ice, shapes, shapesCustomMask, colorRegionsSource, colorRegionsSourceVersion, colorRegionsAnalysis, colorRegionsCompareOriginal, flowGradient, datamosh };
   });
 
   // 静止レンダリング（アニメーション停止中の状態変化に反応）
@@ -192,7 +204,7 @@ export function GradientCanvas({ width = 800, height = 800, animLoopRef, seekVer
         publishProcessedCanvasFrame(normalizedTime);
       });
     });
-  }, [gradient, noiseDistortion, diffuse, imageGradient, slitScan, stretch, normalMap, manualDistort, postprocess, effectPipeline, clothGradient, coneView, seamless, materialField, texture, distortChroma, ice, shapes, shapesCustomMask, flowGradient, datamosh, disableClothBase, width, height, animation.enabled, animation.speed, animation.rampOffsetSpeed, animation.direction, animation.easing, animation.affectNoise, animation.affectSlit, animation.affectRamp, animation.affectStretch, keyframeTracks, currentTime, lazyProgramReadyCount, seekVersion, isWebGLReady, sourceImageCanvas, imageGradientSource, imageMaskSource, imageMaskEnabled, textureImageSource, distortChromaImageSource]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [gradient, noiseDistortion, diffuse, imageGradient, colorRegions, slitScan, stretch, normalMap, manualDistort, postprocess, effectPipeline, clothGradient, coneView, seamless, materialField, texture, distortChroma, ice, shapes, shapesCustomMask, colorRegionsSource, colorRegionsSourceVersion, colorRegionsAnalysis, colorRegionsCompareOriginal, flowGradient, datamosh, disableClothBase, width, height, animation.enabled, animation.speed, animation.rampOffsetSpeed, animation.direction, animation.easing, animation.affectNoise, animation.affectSlit, animation.affectRamp, animation.affectStretch, keyframeTracks, currentTime, lazyProgramReadyCount, seekVersion, isWebGLReady, sourceImageCanvas, imageGradientSource, imageMaskSource, imageMaskEnabled, textureImageSource, distortChromaImageSource]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // アニメーションループの管理。
   // フレーム描画は latestRef から最新の設定を読むため、時計に関わる設定が変わったときだけ作り直す。

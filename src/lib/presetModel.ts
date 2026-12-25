@@ -13,6 +13,7 @@ import type {
 import { createDefaultEffectPipeline, normalizeEffectPipelineConfig } from './effectPipeline';
 import { resolveDiffuseBezier } from './diffuseCurve';
 import type { ImageGradientConfig } from '../types/imageGradient';
+import { normalizeColorRegionsConfig, type ColorRegionsConfig } from '../types/colorRegions';
 import { normalizeBoundaryCurves } from './boundaryCurve';
 import { normalizeFreeform } from './freeform';
 import { normalizeMeshGradientConfig, type GradientConfig } from '../types/gradient';
@@ -46,6 +47,7 @@ export type StoreSnapshot = {
   noiseDistortion: NoiseDistortionConfig;
   diffuse: DiffuseConfig;
   imageGradient?: ImageGradientConfig;
+  colorRegions?: ColorRegionsConfig;
   slitScan: SlitScanConfig;
   stretch?: StretchConfig;
   animation: AnimationConfig;
@@ -263,6 +265,7 @@ export function makePreset(
     state: compactPresetState({
       ...state,
       gradient: gradient ? omitRetiredGradientFields(gradient) : gradient,
+      colorRegions: normalizeColorRegionsConfig(state.colorRegions),
       diffuse,
       slitScan,
       keyframeTracks,

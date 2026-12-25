@@ -9,6 +9,7 @@ import { PresetPanel } from './components/PresetPanel';
 import { SandboxPanel } from './components/SandboxPanel';
 import { PostprocessPanel } from './components/PostprocessPanel';
 import { GradientRamp } from './components/GradientRamp';
+import { ColorRegionsPanel } from './components/ColorRegionsPanel';
 import { ImageGradientSourcePanel } from './components/ImageGradientSourcePanel';
 import { SliderField } from './components/SliderField';
 import { CanvasSizeInput } from './components/CanvasSizeInput';
@@ -184,6 +185,7 @@ export default function App() {
   const oscPort = oscStatus.listening ? oscStatus.port : null;
   const viewportModified = Math.abs(zoom - 1) > 0.005 || Math.abs(pan.x) > 1 || Math.abs(pan.y) > 1;
   const [showHistogramSection, setShowHistogramSection] = useState(true);
+  const [showColorRegionsSection, setShowColorRegionsSection] = useState(false);
   const popOutEffectStack = effectStackWindow.supported ? effectStackWindow.open : undefined;
   const layersSegment = layout.panels === 'overlay';
   const showLayersSegment = layersSegment && leftOverlaySection === 'layers' && !effectStackWindow.isOpen;
@@ -438,6 +440,16 @@ export default function App() {
                 </button>
               </div>
             </div>
+              <SidebarSection
+                id="color-regions"
+                title={t('colorRegions.title')}
+                description={t('colorRegions.description')}
+                open={showColorRegionsSection}
+                onToggle={() => setShowColorRegionsSection(value => !value)}
+              >
+                <ColorRegionsPanel canvasW={canvasW} canvasH={canvasH} />
+              </SidebarSection>
+
               <SidebarSection
                 id="gradient-ramp"
                 title={t('gradient.title')}

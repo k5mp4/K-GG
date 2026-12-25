@@ -11,6 +11,8 @@ import type {
 } from './distortion';
 import type { GradientConfig } from './gradient';
 import type { ImageGradientConfig } from './imageGradient';
+import type { ColorRegionsConfig } from './colorRegions';
+import type { ColorRegionAnalysis } from '../lib/colorRegions';
 import type { PropertyTrack } from './keyframe';
 import type { ClothGradientConfig } from './clothGradient';
 import type { ConeViewConfig } from './coneView';
@@ -29,6 +31,7 @@ export type LatestState = {
   noiseDistortion: NoiseDistortionConfig;
   diffuse: DiffuseConfig;
   imageGradient: ImageGradientConfig;
+  colorRegions?: ColorRegionsConfig;
   slitScan: SlitScanConfig;
   stretch: StretchConfig;
   normalMap: NormalMapConfig;
@@ -60,4 +63,9 @@ export type LatestState = {
   distortChromaImageSource?: HTMLCanvasElement | null;
   /** Session-only rasterized custom SVG for SANDBOX Shapes; never saved in a Preset. */
   shapesCustomMask?: ShapesMask | null;
+  /** Session-only source image/SVG for Color Regions; never saved in a Preset. */
+  colorRegionsSource?: HTMLCanvasElement | null;
+  colorRegionsSourceVersion?: number;
+  colorRegionsAnalysis?: ColorRegionAnalysis | null;
+  colorRegionsCompareOriginal?: boolean;
 };

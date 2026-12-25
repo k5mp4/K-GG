@@ -28,6 +28,7 @@ export const selectDocumentState = (state: GradientStore): DocumentState => ({
   noiseDistortion: state.noiseDistortion,
   diffuse: state.diffuse,
   imageGradient: state.imageGradient,
+  colorRegions: state.colorRegions,
   slitScan: state.slitScan,
   stretch: state.stretch,
   animation: state.animation,

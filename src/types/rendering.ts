@@ -1,5 +1,6 @@
 import type { LatestState } from './latestState';
 import type { ShapesMask } from '../lib/shapesLibrary';
+import type { ColorRegionAnalysis } from '../lib/colorRegions';
 
 /** Tile coordinates are expressed in final-output pixel space. */
 export type TileRenderOptions = {
@@ -34,6 +35,11 @@ export type RenderFrameRequest = {
   sourceImageCanvas?: LatestState['sourceImageCanvas'];
   imageGradientSource?: LatestState['imageGradientSource'];
   imageGradient: LatestState['imageGradient'];
+  colorRegions?: LatestState['colorRegions'];
+  colorRegionsSource?: HTMLCanvasElement | null;
+  colorRegionsSourceVersion?: number;
+  colorRegionsAnalysis?: ColorRegionAnalysis | null;
+  colorRegionsCompareOriginal?: boolean;
   noiseLoopPeriod?: number;
   animationSpeed?: number;
   imageMaskSource?: LatestState['imageMaskSource'];

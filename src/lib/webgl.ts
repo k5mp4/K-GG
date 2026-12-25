@@ -63,6 +63,12 @@ import {
 import { buildDiffuseBezierLut, normalizeDiffuseBezier } from './diffuseCurve';
 import { normalizeBoundaryCurves } from './boundaryCurve';
 import { createColorFieldRenderer, type ColorFieldRenderer } from './colorFieldRenderer';
+import {
+  createColorRegionsRenderer,
+  type ColorRegionsCompositeRegionInput,
+  type ColorRegionsFrameBeginInput,
+  type ColorRegionsRenderer,
+} from './colorRegionsRenderer';
 import { packPoints, sampleFreePoints } from './freeform';
 import { buildMeshGradientField, MESH_FIELD_SIZE, MESH_FIELD_SUBDIVISIONS } from './meshGradientField';
 import { DEFAULT_MATERIAL_FIELD, normalizeMaterialFieldConfig, type MaterialFieldConfig } from '../types/materialField';
@@ -289,6 +295,8 @@ export type WebGLContext = {
   meshGradientTextureSignature: string;
   /** Smooth Mesh and bounded Freeform fields. Created on first use; null when unsupported. */
   colorField?: ColorFieldRenderer | null;
+  /** Per-region composited gradient renderer for loaded images/SVGs. */
+  colorRegionsRenderer?: ColorRegionsRenderer | null;
   diffuseCurveTexture: WebGLTexture; // TEXTURE8: Diffuse輝度カーブLUT
   diffuseCurveSignature: string;
   diffuseAsciiTexture: WebGLTexture; // TEXTURE9: Diffuse ASCIIグリフアトラス
@@ -858,6 +866,8 @@ export function disposeWebGL(ctx: WebGLContext): void {
   gradientRampCache.delete(ctx);
   ctx.colorField?.dispose();
   ctx.colorField = null;
+  ctx.colorRegionsRenderer?.dispose();
+  ctx.colorRegionsRenderer = null;
 
   const transition = effectStackTransitionResources.get(ctx);
   if (transition) {
@@ -2350,6 +2360,34 @@ function meshFieldSignature(mesh: MeshGradientConfig, rampData: Uint8Array): str
  * sample as a Mesh, or null when the main shader evaluates the gradient itself.
  * Changes the program, framebuffer and viewport, so call it before setting them.
  */
+function getColorRegionsRenderer(ctx: WebGLContext): ColorRegionsRenderer | null {
+  if (ctx.disposed || ctx.gl.isContextLost()) return null;
+  if (ctx.colorRegionsRenderer === undefined) {
+    try {
+      ctx.colorRegionsRenderer = createColorRegionsRenderer(ctx.gl);
+    } catch (error) {
+      if (!ctx.gl.isContextLost()) console.warn('ColorRegions renderer init failed:', error);
+      ctx.colorRegionsRenderer = null;
+      return null;
+    }
+  }
+  return ctx.colorRegionsRenderer ?? null;
+}
+
+export function beginColorRegionsPass(ctx: WebGLContext, input: ColorRegionsFrameBeginInput): boolean {
+  return getColorRegionsRenderer(ctx)?.beginFrame(input) ?? false;
+}
+
+export function compositeColorRegionPass(ctx: WebGLContext, input: ColorRegionsCompositeRegionInput): boolean {
+  return getColorRegionsRenderer(ctx)?.compositeFromBackbuffer(input) ?? false;
+}
+
+export function presentColorRegionsPass(ctx: WebGLContext): boolean {
+  const ok = getColorRegionsRenderer(ctx)?.present() ?? false;
+  if (ok) ctx.hasPresentedFrame = true;
+  return ok;
+}
+
 function renderColorField(ctx: WebGLContext, gradient: GradientConfig, width: number, height: number): WebGLTexture | null {
   const curves = gradient.gradientType === 'freeform' ? normalizeBoundaryCurves(gradient.freeformEdges) : [];
   const smoothMesh = gradient.gradientType === 'mesh' && gradient.mesh?.surface === 'smooth';

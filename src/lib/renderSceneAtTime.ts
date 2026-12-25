@@ -46,6 +46,25 @@ function renderSceneFrame(
     sourceImageCanvas: state.sourceImageCanvas ?? null,
     imageGradientSource: state.imageGradientSource ?? null,
     imageGradient: state.imageGradient,
+    colorRegions: (() => {
+      if (!state.colorRegions?.enabled) return state.colorRegions;
+      const offsetDelta = (scene.gradient.rampOffset ?? 0) - (state.gradient.rampOffset ?? 0);
+      if (Math.abs(offsetDelta) <= 1e-6) return state.colorRegions;
+      return {
+        ...state.colorRegions,
+        regions: state.colorRegions.regions.map(region => ({
+          ...region,
+          gradient: {
+            ...region.gradient,
+            rampOffset: (region.gradient.rampOffset ?? 0) + offsetDelta,
+          },
+        })),
+      };
+    })(),
+    colorRegionsSource: state.colorRegionsSource ?? null,
+    colorRegionsSourceVersion: state.colorRegionsSourceVersion ?? 0,
+    colorRegionsAnalysis: state.colorRegionsAnalysis ?? null,
+    colorRegionsCompareOriginal: options.renderSessionId === 'export' ? false : Boolean(state.colorRegionsCompareOriginal),
     noiseLoopPeriod: scene.noiseLoopPeriod,
     animationSpeed: scene.animationSpeed,
     imageMaskSource: state.imageMaskSource ?? null,

@@ -20,6 +20,11 @@ export type ApplicationCommands = Pick<GradientStore,
   | 'setNoiseDistortion'
   | 'setDiffuse'
   | 'setImageGradient'
+  | 'setColorRegions'
+  | 'selectColorRegion'
+  | 'upsertColorRegion'
+  | 'updateColorRegion'
+  | 'removeColorRegion'
   | 'setSlitScan'
   | 'setStretch'
   | 'setAnimation'
@@ -67,6 +72,11 @@ const APPLICATION_COMMAND_KEYS = [
   'setNoiseDistortion',
   'setDiffuse',
   'setImageGradient',
+  'setColorRegions',
+  'selectColorRegion',
+  'upsertColorRegion',
+  'updateColorRegion',
+  'removeColorRegion',
   'setSlitScan',
   'setStretch',
   'setAnimation',
@@ -125,6 +135,11 @@ export function createApplicationCommands(
     setNoiseDistortion: value => getState().setNoiseDistortion(value),
     setDiffuse: value => getState().setDiffuse(value),
     setImageGradient: value => getState().setImageGradient(value),
+    setColorRegions: value => getState().setColorRegions(value),
+    selectColorRegion: regionId => getState().selectColorRegion(regionId),
+    upsertColorRegion: (region, select) => getState().upsertColorRegion(region, select),
+    updateColorRegion: (regionId, patch) => getState().updateColorRegion(regionId, patch),
+    removeColorRegion: regionId => getState().removeColorRegion(regionId),
     setSlitScan: value => getState().setSlitScan(value),
     setStretch: value => getState().setStretch(value),
     setAnimation: value => getState().setAnimation(value),
