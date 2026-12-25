@@ -113,6 +113,11 @@ export type MeshGradientConfig = {
    */
   pointColors?: string[];
   colorInterpolation: 'bilinear';
+  /**
+   * `'smooth'` renders a C1 bicubic surface that tolerates folds. Omitted means
+   * the classic Coons patches, so presets saved before it existed keep their look.
+   */
+  surface?: 'smooth';
   /** Grid point positions in UV space, row-major (row 0 = bottom). Length is `rows * columns`. */
   points: Vec2Tuple[];
   /** Shared per-edge Bezier control points. Omitted/partial entries fall back to straight 1/3–2/3 handles. */
@@ -263,6 +268,7 @@ function cloneVec2(value: Vec2Tuple): Vec2Tuple {
 function cloneMeshGradient(value: MeshGradientConfig): MeshGradientConfig {
   return {
     ...(value.rowPositions ? { rowPositions: [...value.rowPositions] } : {}),
+    ...(value.surface === 'smooth' ? { surface: 'smooth' as const } : {}),
     rows: value.rows,
     columns: value.columns,
     corners: value.corners.map(cloneVec2) as MeshGradientConfig['corners'],
@@ -490,6 +496,7 @@ export function normalizeMeshGradientConfig(value: unknown): MeshGradientConfig 
     positions.every((v,i) => Number.isFinite(v) && (!i || v > positions[i-1]));
   return cloneMeshGradient({
     ...(validRows ? { rowPositions: positions } : {}),
+    ...(source.surface === 'smooth' ? { surface: 'smooth' as const } : {}),
     rows,
     columns,
     ...projection,
@@ -518,6 +525,8 @@ export type GradientConfig = {
   bezierControls?: [[number, number], [number, number]];
   /** Mesh Gradation's structured single Coons Patch data. */
   freeform?: import('../lib/freeform').FreePoint[];
+  /** Curves that separate the Freeform colors on their two sides. Omitted means none. */
+  freeformEdges?: import('../lib/boundaryCurve').BoundaryCurve[];
   mesh?: MeshGradientConfig;
   rampMirror?: boolean;  // mirrorモード：ストップ範囲を0–0.5に制限し左右対称にレンダリング
 };

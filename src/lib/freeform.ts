@@ -1,3 +1,5 @@
+import { boundaryFactor, boundarySide, normalizeBoundaryCurves, prepareBoundaries } from './boundaryCurve';
+
 export const MAX_POINTS = 12;
 export const armModes = ['free', 'uniform', 'ellipse', 'asymmetric'] as const;
 export const blendModes = ['smooth', 'gaussian', 'sharp'] as const;
@@ -108,9 +110,12 @@ export function packPoints(value: unknown) {
   );
 }
 
-// Match sampleFreeform in gradient.frag.glsl for the 2D fallback.
-export function freeformField(value: unknown, w: number, h: number) {
+// Match sampleFreeform in gradient.frag.glsl (and colorFieldRenderer.ts with
+// boundary curves) for the 2D fallback.
+export function freeformField(value: unknown, w: number, h: number, edges?: unknown) {
   const data = packPoints(value);
+  const boundaries = prepareBoundaries(normalizeBoundaryCurves(edges), normalizeFreeform(value), w, h);
+  const size = Math.min(w, h);
   const pixels = new Uint8ClampedArray(w * h * 4);
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
@@ -119,6 +124,9 @@ export function freeformField(value: unknown, w: number, h: number) {
         b = 0,
         a = 0,
         total = 0;
+      const sides = boundaries.map((c) =>
+        boundarySide(c.vertices, c.softness, (x + 0.5) / size, (y + 0.5) / size),
+      );
       for (let i = 0; i < data.length; i += 20) {
         const dx = x + 0.5 - data[i] * w,
           dy = data[i + 1] * h - y - 0.5;
@@ -137,6 +145,9 @@ export function freeformField(value: unknown, w: number, h: number) {
             (data[i + 3] * Math.exp(-q / spreadBase)) / (spreadBase * spreadBase),
           );
         if (data[i + 17] === 2) weight *= Math.max(1e-5, (spreadBase / falloff) ** 2);
+        boundaries.forEach((c, k) => {
+          weight *= boundaryFactor(c.pointSides[i / 20], sides[k], c.strength);
+        });
         total += weight;
         const alpha = weight * data[i + 7];
         r += alpha * data[i + 4];
@@ -148,20 +159,6 @@ export function freeformField(value: unknown, w: number, h: number) {
       pixels.set([r * scale, g * scale, b * scale, (255 * a) / total], (y * w + x) * 4);
     }
   return pixels;
-}
-
-export function dragArm(p: FreePoint, index: number, angle: number, length: number) {
-  const mode = p.armMode ?? 'free';
-  return p.arms.map((arm, i) => {
-    if (mode === 'free') return i === index ? { angle, length } : arm;
-    const paired = (i - index) % 2 === 0;
-    const oppositeLength = p.arms[i % 2].length;
-    const linkedLength = mode === 'uniform' || (mode === 'ellipse' && paired);
-    return {
-      angle: (angle + (i - index) * 90) % 360,
-      length: i === index || linkedLength ? length : mode === 'ellipse' ? oppositeLength : arm.length,
-    };
-  });
 }
 
 export function hasFreeformMotion(value: unknown) {

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>K-GG gradient lab</title>
+<style>
+  body { margin: 24px; font: 13px/1.6 system-ui, sans-serif; color: #eee; background: #16161c; }
+  h1 { font-size: 18px; } h2 { font-size: 15px; margin: 28px 0 8px; }
+  p { max-width: 80ch; color: #bbb; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 8px 0; }
+  button { font: inherit; color: inherit; background: #2a2a34; border: 1px solid #444; padding: 4px 10px; border-radius: 4px; cursor: pointer; }
+  button[aria-pressed=true] { border-color: #8f95ff; background: #33345a; }
+  .views { display: flex; flex-wrap: wrap; gap: 16px; }
+  figure { margin: 0; width: 256px; }
+  figure div { position: relative; touch-action: none; }
+  canvas { display: block; width: 256px; height: 256px; }
+  svg { position: absolute; inset: 0; overflow: visible; }
+  circle { fill: #fff; stroke: #000; cursor: move; }
+  path { fill: none; stroke: #fff; stroke-opacity: .5; pointer-events: none; }
+  figcaption { font-variant-numeric: tabular-nums; }
+</style>
+<h1>グラデーション補間の比較</h1>
+<p>点をドラッグすると、すべての方式が同じ入力で描き直されます。数値は隣接画素の最大差（段差）と、CPUでの1回の計算時間です。GPUの時間は「計測」で別に測ります。</p>
+<h2>メッシュ（3×3、直接色）</h2>
+<div class="bar" id="mesh-bar"></div>
+<div class="views" id="mesh"></div>
+<h2>4色と境界カーブ</h2>
+<div class="bar" id="four-bar"></div>
+<div class="views" id="four"></div>
+<h2>計測</h2>
+<div class="bar"><button id="run">計測する</button></div>
+<pre id="result"></pre>
+<script type="module" src="./lab.mjs"></script>
+</html>

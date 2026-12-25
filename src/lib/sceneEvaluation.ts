@@ -1,3 +1,4 @@
+import { editMeshPoints } from './gradientLayout';
 import { animateFreeform, hasFreeformMotion } from './freeform';
 import type { LatestState } from '../types/latestState';
 import type {
@@ -208,7 +209,9 @@ function applyGradientTracks(
     // Direct-mode point color tracks (r/g/b are 0..1 keyframe values) update
     // the per-point hex colors. Ramp mode ignores color tracks because the
     // ramp drives every point.
-    let updatedMesh: import('../types/gradient').MeshGradientConfig = { ...mesh, points };
+    let updatedMesh: import('../types/gradient').MeshGradientConfig = mesh.surface === 'smooth'
+      ? editMeshPoints(mesh, points)
+      : { ...mesh, points };
     if (mesh.colorMode === 'direct' && mesh.pointColors) {
       const hasColorOverride = [...meshPointOverrides.values()].some(override => (
         override.r !== undefined || override.g !== undefined || override.b !== undefined

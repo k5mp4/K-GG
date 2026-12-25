@@ -23,6 +23,8 @@ type Props = {
   width: number;
   height: number;
   visible?: boolean;
+  /** Scale of the canvas on screen, so handles keep their size. */
+  zoom?: number;
 };
 
 /**
@@ -56,7 +58,7 @@ function computeAnchorColors(
   return { fill };
 }
 
-export function GradientAnchorEditor({ width, height, visible = true }: Props) {
+export function GradientAnchorEditor({ width, height, visible = true, zoom = 1 }: Props) {
   const { gradient, keyframeTracks, currentTime, animation, selectedGradientAnchors } = useGradientStore(useShallow(state => ({
     gradient: state.gradient,
     keyframeTracks: state.keyframeTracks,
@@ -356,8 +358,8 @@ export function GradientAnchorEditor({ width, height, visible = true }: Props) {
   const showKfButton = animation.enabled;
 
   if (!visible) return null;
-  if (gradientType === 'freeform') return <FreeformEditor width={width} height={height}/>;
-  if (gradientType === 'mesh') return <MeshGradientEditor width={width} height={height} visible={visible} />;
+  if (gradientType === 'freeform') return <FreeformEditor width={width} height={height} zoom={zoom} />;
+  if (gradientType === 'mesh') return <MeshGradientEditor width={width} height={height} visible={visible} zoom={zoom} />;
 
   // アニメーション再生中はキーフレームを補間した位置を使用
   const effectiveAnchors: typeof anchors = anchors.map((anchor, idx) => {

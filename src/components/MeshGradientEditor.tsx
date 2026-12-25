@@ -19,12 +19,17 @@ import {
   stopPositionFromGuideV,
   type MeshRampGuideOccurrence,
 } from '../lib/meshCanvasEditing';
+import { handlesAreLinked, moveMeshHandle } from '../lib/meshSurface';
+import { smoothStraightVertices } from '../lib/gradientLayout';
+import { useLanguage } from '../i18n/LanguageProvider';
 import { ColorPicker } from './ColorPicker';
 
 type Props = {
   width: number;
   height: number;
   visible?: boolean;
+  /** Scale of the canvas on screen, so handles keep their size. */
+  zoom?: number;
 };
 
 const MESH_RAMP_GUIDE_SAMPLES = 28;
@@ -135,7 +140,7 @@ function Stepper({ label, value, onChange }: { label: string; value: number; onC
   );
 }
 
-export function MeshGradientEditor({ width, height, visible = true }: Props) {
+export function MeshGradientEditor({ width, height, visible = true, zoom = 1 }: Props) {
   const {
     gradient,
     keyframeTracks,
@@ -164,6 +169,8 @@ export function MeshGradientEditor({ width, height, visible = true }: Props) {
     setSelectedGradientAnchors,
     setSelectedStops,
   } = applicationCommands;
+  const ja = useLanguage().language === 'ja';
+  const px = 1 / zoom;
   const containerRef = useRef<HTMLDivElement>(null);
   const selectedRef = useRef<number[]>(selectedGradientAnchors);
   const [picker, setPicker] = useState<PickerTarget | null>(null);
@@ -214,6 +221,7 @@ export function MeshGradientEditor({ width, height, visible = true }: Props) {
 
   const rows = mesh.rows;
   const columns = mesh.columns;
+  const smooth = mesh.surface === 'smooth';
   const pointCount = rows * columns;
 
   // Existing position keyframes (e.g. from older presets) still play back and
@@ -349,8 +357,18 @@ export function MeshGradientEditor({ width, height, visible = true }: Props) {
     event.preventDefault();
     event.stopPropagation();
     const offset = offsetFromUV(event, edgeHandleUV(orientation, row, col, handleIndex));
+    const ref = { orientation, row, col, handleIndex };
+    const aspect = width / height;
+    // A corner that was broken on purpose stays broken until Shift aligns it again.
+    const linked = smooth && handlesAreLinked(mesh, ref, aspect);
     trackPointer(
       moveEvent => {
+        if (smooth) {
+          const link = moveEvent.altKey ? 'free' : moveEvent.shiftKey ? 'symmetric' : linked ? 'smooth' : 'free';
+          const next = { ...mesh, edgeHandles: moveMeshHandle(mesh, ref, getPointerUV(moveEvent, offset), link, aspect) };
+          setGradient({ mesh: { ...next, ...legacyProjection(next) } });
+          return;
+        }
         const edgeHandles = cloneEdgeHandles(mesh.edgeHandles);
         const table = orientation === 'h' ? edgeHandles.horizontal : edgeHandles.vertical;
         table[row][col][handleIndex] = getPointerUV(moveEvent, offset);
@@ -491,8 +509,8 @@ export function MeshGradientEditor({ width, height, visible = true }: Props) {
         <g aria-hidden="true">
           {edgePaths.map((d, index) => (
             <g key={`edge-${index}`}>
-              <path d={d} fill="none" stroke="rgba(0,0,0,.35)" strokeWidth={2.5} />
-              <path d={d} fill="none" stroke="rgba(255,255,255,.7)" strokeWidth={1} />
+              <path d={d} fill="none" stroke="rgba(0,0,0,.35)" strokeWidth={2.5 * px} />
+              <path d={d} fill="none" stroke="rgba(255,255,255,.7)" strokeWidth={px} />
             </g>
           ))}
         </g>
@@ -528,15 +546,15 @@ export function MeshGradientEditor({ width, height, visible = true }: Props) {
           const hovered = hoveredTangent === entry.key;
           return (
             <g key={`tangent-${entry.key}`}>
-              <line x1={entry.anchor.x} y1={entry.anchor.y} x2={entry.handle.x} y2={entry.handle.y} stroke="rgba(0,0,0,.5)" strokeWidth={hovered ? 3.5 : 3} pointerEvents="none" />
-              <line x1={entry.anchor.x} y1={entry.anchor.y} x2={entry.handle.x} y2={entry.handle.y} stroke="white" strokeWidth={hovered ? 3 : handleTheme.armWidth} pointerEvents="none" />
+              <line x1={entry.anchor.x} y1={entry.anchor.y} x2={entry.handle.x} y2={entry.handle.y} stroke="rgba(0,0,0,.5)" strokeWidth={(hovered ? 3.5 : 3) * px} pointerEvents="none" />
+              <line x1={entry.anchor.x} y1={entry.anchor.y} x2={entry.handle.x} y2={entry.handle.y} stroke="white" strokeWidth={(hovered ? 3 : handleTheme.armWidth) * px} pointerEvents="none" />
               <line
                 x1={entry.anchor.x}
                 y1={entry.anchor.y}
                 x2={entry.handle.x}
                 y2={entry.handle.y}
                 stroke="transparent"
-                strokeWidth={12}
+                strokeWidth={14 * px}
                 pointerEvents="stroke"
                 style={{ cursor: 'grab' }}
                 onPointerDown={handleEdgeHandlePointerDown(entry.orientation, entry.row, entry.col, entry.handleIndex)}
@@ -551,12 +569,13 @@ export function MeshGradientEditor({ width, height, visible = true }: Props) {
       </svg>
 
       {tangentEntries.map(entry => (
-        <div key={`handle-${entry.key}`} style={{ position: 'absolute', left: entry.handle.x, top: entry.handle.y, transform: 'translate(-50%, -50%)', pointerEvents: 'auto', zIndex: 19 }}>
+        <div key={`handle-${entry.key}`} style={{ position: 'absolute', left: entry.handle.x, top: entry.handle.y, transform: `translate(-50%, -50%) scale(${px})`, pointerEvents: 'auto', zIndex: 19 }}>
           <div
             title="Edge curve handle — drag to bend"
             onPointerDown={handleEdgeHandlePointerDown(entry.orientation, entry.row, entry.col, entry.handleIndex)}
             onPointerEnter={() => setHoveredTangent(entry.key)}
             onPointerLeave={() => setHoveredTangent(current => (current === entry.key ? null : current))}
+            className="gradient-hit-area"
             style={handleTheme.tip}
           />
         </div>
@@ -567,9 +586,9 @@ export function MeshGradientEditor({ width, height, visible = true }: Props) {
         const color = pointColorAt(gradient, mesh, index);
 
         return (
-          <div key={`p-${index}`} style={{ position: 'absolute', left: position.x, top: position.y, transform: 'translate(-50%, -50%)', zIndex: selected ? 21 : 20 }}>
+          <div key={`p-${index}`} style={{ position: 'absolute', left: position.x, top: position.y, transform: `translate(-50%, -50%) scale(${px})`, zIndex: selected ? 21 : 20 }}>
             <div
-              className="gradient-control-point"
+              className="gradient-control-point gradient-hit-area"
               data-selected={selected}
               role="button"
               tabIndex={-1}
@@ -671,6 +690,21 @@ export function MeshGradientEditor({ width, height, visible = true }: Props) {
             </button>
           ))}
         </span>
+        <ToolbarDivider />
+        <button
+          type="button"
+          aria-pressed={smooth}
+          title={ja ? 'セルの継ぎ目を滑らかにし、折り返しても色が破綻しない補間' : 'Smooth across cells and stable when the mesh folds'}
+          onClick={() => setGradient({ mesh: smooth ? { ...mesh, surface: undefined } : smoothStraightVertices({ ...mesh, surface: 'smooth' }) })}
+          style={{
+            ...toolbarButtonStyle,
+            background: smooth ? 'rgba(209,20,2,.22)' : 'transparent',
+            borderColor: smooth ? ACCENT : 'transparent',
+            color: smooth ? '#ffb4a8' : 'rgba(240,234,217,.75)',
+          }}
+        >
+          Smooth
+        </button>
         <ToolbarDivider />
         <Stepper label="Rows" value={rows} onChange={next => setMeshGridSize(next, columns)} />
         <Stepper label="Cols" value={columns} onChange={next => setMeshGridSize(rows, next)} />
