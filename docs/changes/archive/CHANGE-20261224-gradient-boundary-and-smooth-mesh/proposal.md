@@ -2,16 +2,19 @@
 type: change
 id: CHANGE-20261224-gradient-boundary-and-smooth-mesh
 title: Add Freeform boundary curves, Smooth Mesh and staged source handles
-status: review
+status: archived
 change_kind: F
 owners: [maintainer]
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-25
 current_specs: [CURRENT-GRADIENT, CURRENT-UI-CONTROLS]
 related_adrs: [ADR-20261224-gradient-color-field-pass]
 related_code: [src/lib/meshSurface.ts, src/lib/boundaryCurve.ts, src/lib/colorFieldRenderer.ts, src/lib/colorSourceHandles.ts, src/components/ColorSourceHandles.tsx, src/components/HandleLabel.tsx, src/components/BoundaryCurveEditor.tsx, src/components/FreeformEditor.tsx, src/components/MeshGradientEditor.tsx, src/lib/webgl.ts, src/lib/presetModel.ts, tools/gradient-lab/index.html]
 related_tests: [src/lib/meshSurface.test.ts, src/lib/boundaryCurve.test.ts, src/lib/colorSourceHandles.test.ts, tests/e2e/gradient-editing.spec.ts, tests/e2e/shaders.spec.ts]
 human_review: required
+outcome: follow-up
+migration: historical
+follow_up: "issue-needed: 人間レビュー、Tauri・FFmpeg・After Effects・Spout・別GPU・高DPI・タッチ実機の確認"
 ---
 
 # Add Freeform boundary curves, Smooth Mesh and staged source handles
@@ -57,3 +60,10 @@ half floatの描画先がない環境では見た目が変わる。旧バージ�
 ## 未決定事項
 
 Smoothを新規Meshの既定にするか。現在は利用者が選んだときだけ使う。
+
+## Finalization
+
+- Finalized: 2026-12-25
+- Outcome: `follow-up`
+- Mode: historical migration; this move does not claim that every acceptance criterion passed.
+- Follow-up: issue-needed: 人間レビュー、Tauri・FFmpeg・After Effects・Spout・別GPU・高DPI・タッチ実機の確認

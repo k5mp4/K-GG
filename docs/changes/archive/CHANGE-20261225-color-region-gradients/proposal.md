@@ -2,7 +2,7 @@
 type: change
 id: CHANGE-20261225-color-region-gradients
 title: 画像・SVGの色域別グラデーション適用（Color Regions）
-status: review
+status: archived
 change_kind: F
 owners: [maintainer]
 created: 2026-12-25
@@ -12,6 +12,9 @@ related_adrs: [ADR-20261224-gradient-color-field-pass]
 related_code: [src/types/colorRegions.ts, src/lib/colorRegions.ts, src/lib/colorRegionsRenderer.ts, src/features/colorRegions/colorRegionsSourceStore.ts, src/components/ColorRegionsPanel.tsx, src/components/ColorRegionsOverlay.tsx, src/store/documentSlice.ts, src/store/documentModel.ts, src/store/documentActions.ts, src/lib/webgl.ts, src/lib/presetModel.ts, src/lib/applyPreset.ts, src/lib/history.ts]
 related_tests: [src/types/colorRegions.test.ts, src/lib/colorRegions.test.ts, src/store/gradientStore.colorRegions.test.ts, src/lib/presetModel.colorRegions.test.ts, tests/e2e/shaders.spec.ts]
 human_review: required
+outcome: follow-up
+migration: historical
+follow_up: "issue-needed: 人間レビュー、実GPU・Tauri UIの手動確認"
 ---
 
 # 画像・SVGの色域別グラデーション適用（Color Regions）
@@ -63,3 +66,10 @@ human_review: required
 ## 未決定事項
 
 - なし（初回実装スコープについてユーザー合意済み）
+
+## Finalization
+
+- Finalized: 2026-12-25
+- Outcome: `follow-up`
+- Mode: historical migration; this move does not claim that every acceptance criterion passed.
+- Follow-up: issue-needed: 人間レビュー、実GPU・Tauri UIの手動確認

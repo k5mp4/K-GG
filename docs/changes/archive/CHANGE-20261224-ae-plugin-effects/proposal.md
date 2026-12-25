@@ -2,16 +2,19 @@
 type: change
 id: CHANGE-20261224-ae-plugin-effects
 title: After Effectsプラグインを完成画像へ適用する
-status: draft
+status: archived
 change_kind: F
 owners: [maintainer]
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-25
 current_specs: [CURRENT-EFFECT-STACK, CURRENT-PRESET, CURRENT-UI-CONTROLS, CURRENT-VIDEO-EXPORT]
 related_adrs: [ADR-20261224-ae-plugin-worker]
 related_code: [src-tauri/src/ae_effects/mod.rs, src/lib/aeEffectsRuntime.ts, src/components/AeEffectsPanel.tsx]
 related_tests: [src-tauri/tests/ae_effects_worker.rs, src/lib/aeEffectsRuntime.test.ts, src/lib/presetModel.aeEffects.test.ts, src/adapters/tauri/aeEffectsService.test.ts, src/components/AeEffectsPanel.test.tsx]
 human_review: required
+outcome: follow-up
+migration: historical
+follow_up: "issue-needed: 人間レビュー、利用者のシーンと7分を超える連続再生の確認"
 ---
 
 # After Effectsプラグインを完成画像へ適用する
@@ -59,3 +62,10 @@ macOS、16／32bit処理、Effect Stackの途中への挿入、追加レイヤ�
 ## 未決定事項
 
 - 検索範囲をAfter Effects本体の同梱フォルダーへ広げるか。
+
+## Finalization
+
+- Finalized: 2026-12-25
+- Outcome: `follow-up`
+- Mode: historical migration; this move does not claim that every acceptance criterion passed.
+- Follow-up: issue-needed: 人間レビュー、利用者のシーンと7分を超える連続再生の確認
