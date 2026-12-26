@@ -332,13 +332,13 @@ export function ColorRegionsOverlay({ active, width, height, canvasW, canvasH }:
         className="pointer-events-none absolute inset-0 h-full w-full"
       />
       {compareOriginal && (
-        <div className="pointer-events-none absolute left-3 top-3 z-20 border border-fire/80 bg-k-bg/92 px-2.5 py-1 font-display text-[10px] font-bold uppercase tracking-wider text-fire shadow-md">
+        <div className="pointer-events-none absolute left-3 top-3 z-20 border border-k-control bg-k-bg/92 px-2.5 py-1 font-display text-[10px] font-bold uppercase tracking-wider text-k-blue-text shadow-md">
           ORIGINAL · 元画像
         </div>
       )}
       {dragToleranceLabel && (
         <div
-          className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full border border-fire/70 bg-k-bg/95 px-2 py-0.5 font-mono text-[10px] text-cream shadow-lg"
+          className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full border border-k-control bg-k-bg/95 px-2 py-0.5 font-mono text-[10px] text-k-text shadow-lg"
           style={{ left: dragToleranceLabel.x, top: Math.max(24, dragToleranceLabel.y - 12) }}
         >
           Tolerance {Math.round(dragToleranceLabel.tolerance * 100)}%
@@ -356,8 +356,8 @@ export function ColorRegionsOverlay({ active, width, height, canvasW, canvasH }:
             className="inline-block h-2.5 w-2.5 shrink-0 border border-white/40"
             style={{ backgroundColor: hoveredSample.hex }}
           />
-          <span className="font-mono text-[10px] text-cream">{hoveredSample.hex}</span>
-          <span className="text-[9px] text-deep">
+          <span className="font-mono text-[10px] text-k-text">{hoveredSample.hex}</span>
+          <span className="text-[9px] text-k-label">
             {hoveredSample.matchedRegionId ? '編集' : '+色域'}
           </span>
         </div>

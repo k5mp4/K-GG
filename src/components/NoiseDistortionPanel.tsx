@@ -7,7 +7,8 @@ import { Collapsible } from './Collapsible';
 import { Toggle } from './Toggle';
 import { CustomSelect } from './CustomSelect';
 import { Icon } from './Icon';
-import { InputDrum, InputShuffle, fromNumber } from 'tweeq';
+import { InputDrum, fromNumber } from 'tweeq';
+import { ShuffleButton } from './ShuffleButton';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { getNoiseSeedField } from '../lib/noiseSeed';
 import { VORONOI_FEATURES, VORONOI_METRICS } from '../lib/voronoi';
@@ -178,7 +179,7 @@ export function NoiseDistortionPanel() {
                 limitKey="noise.seed"
               />
             </div>
-            <InputShuffle
+            <ShuffleButton
               value={seed}
               onChange={(seed) => setNoiseDistortion({ [seedField]: seed })}
               generate={fromNumber(0, 100, 0)}
@@ -236,13 +237,13 @@ export function NoiseDistortionPanel() {
                 />
               )}
               <div>
-                <label className="block text-xs mb-1 text-deep">Feature</label>
+                <label className="block text-xs mb-1 text-k-label">Feature</label>
                 <div className="flex gap-1">
                   {VORONOI_FEATURES.map(([val, label]) => (
                     <button
                       key={val}
                       onClick={() => setNoiseDistortion({ voronoiFeature: val })}
-                      className={`flex-1 text-xs py-1 rounded-none ${noiseDistortion.voronoiFeature === val ? 'bg-fire text-k-text' : 'bg-k-muted hover:bg-k-muted/70 text-k-text'}`}
+                      className={`flex-1 text-xs py-1 rounded-none ${noiseDistortion.voronoiFeature === val ? 'k-blue-face text-k-text' : 'bg-k-muted hover:bg-k-muted/70 text-k-text'}`}
                     >
                       {label}
                     </button>
@@ -390,7 +391,7 @@ export function NoiseDistortionPanel() {
                 onChange={(val) => setNoiseDistortion({ chladniMode: val as NoiseDistortionConfig['chladniMode'] })}
               />
               <div>
-                <label className="block text-xs mb-1 text-deep">Pattern Count</label>
+                <label className="block text-xs mb-1 text-k-label">Pattern Count</label>
                 <InputDrum
                   value={noiseDistortion.chladniPatternCount ?? D.chladniPatternCount}
                   options={CHLADNI_PATTERN_COUNTS}
@@ -720,7 +721,7 @@ export function NoiseDistortionPanel() {
 
           {isDWAnim && (
             <>
-              <div className="border-t border-cream/40 pt-2">
+              <div className="border-t border-k-control pt-2">
                 <p className="text-xs text-tab-inactive mb-2">Domain Warp</p>
 
                 <SliderField

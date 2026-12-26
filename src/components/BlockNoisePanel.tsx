@@ -106,7 +106,7 @@ export function DiffusePanel() {
         <Collapsible isOpen={diffuse.enabled}>
           <div className="space-y-4 pt-2">
             <div>
-              <p className="text-xs text-deep mb-1">Mode</p>
+              <p className="text-xs text-k-label mb-1">Mode</p>
               <InputDrum
                 value={diffuse.mode}
                 options={DIFFUSE_MODE_VALUES}
@@ -119,7 +119,7 @@ export function DiffusePanel() {
 
             {(diffuse.mode === 'block' || diffuse.mode === 'smooth') && (
               <div>
-                <p className="mb-1 text-xs text-deep">Apply</p>
+                <p className="mb-1 text-xs text-k-label">Apply</p>
                 <InputRadio
                   value={normalizeDiffuseApplyMode(diffuse.applyMode)}
                   options={DIFFUSE_APPLY_MODES}
@@ -155,7 +155,7 @@ export function DiffusePanel() {
             {diffuse.mode === 'halftone' && (
               <>
                 <div>
-                  <p className="mb-1 text-xs text-deep">Shape</p>
+                  <p className="mb-1 text-xs text-k-label">Shape</p>
                   <InputRadio
                     value={diffuse.halftoneShape}
                     options={HALFTONE_SHAPES}
@@ -177,7 +177,7 @@ export function DiffusePanel() {
 
             {diffuse.mode === 'ascii' && (
               <div className="space-y-1">
-                <p className="text-xs text-deep">ASCII Characters</p>
+                <p className="text-xs text-k-label">ASCII Characters</p>
                 <InputString
                   value={diffuse.asciiCharset}
                   onChange={(asciiCharset) => setDiffuse({ asciiCharset })}
@@ -187,7 +187,7 @@ export function DiffusePanel() {
                 />
                 <p className="text-[9px] text-tab-inactive">Dark to light, left to right</p>
                 <div>
-                  <p className="mb-1 text-xs text-deep">Font</p>
+                  <p className="mb-1 text-xs text-k-label">Font</p>
                   <InputDropdown
                     value={diffuse.asciiFont}
                     options={asciiFontOptions}
@@ -205,7 +205,7 @@ export function DiffusePanel() {
                   limitKey="diffuse.asciiFontSize"
                 />
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-xs text-deep">Rotation</span>
+                  <span className="text-xs text-k-label">Rotation</span>
                   <div className="tq-input-angle w-[112px]">
                     <InputAngle
                       value={toTweeqAngle(diffuse.asciiRotation)}
@@ -222,7 +222,7 @@ export function DiffusePanel() {
 
             {(diffuse.mode === 'halftone' || diffuse.mode === 'ascii') && (
               <div className="flex items-center justify-between gap-3">
-                <span className="text-xs text-deep">Background Color</span>
+                <span className="text-xs text-k-label">Background Color</span>
                 <div className="tq-color-input w-[180px]">
                   <InputColor
                     value={diffuse.backgroundColor}
@@ -246,15 +246,15 @@ export function DiffusePanel() {
 
             {diffuse.mode !== 'legacy' && (
               <>
-                <div className="flex items-center justify-between border-t border-k-muted/40 pt-3">
+                <div className="flex items-center justify-between border-t border-k-border pt-3">
                   <div>
-                    <p className="text-xs text-deep">Adaptive Diffuse</p>
+                    <p className="text-xs text-k-label">Adaptive Diffuse</p>
                     <p className="text-[10px] text-tab-inactive">Amount responds to color properties</p>
                   </div>
                   <Toggle checked={diffuse.adaptiveEnabled ?? false} onChange={(v) => setDiffuse({ adaptiveEnabled: v })} />
                 </div>
                 <div>
-                  <p className="mb-1 text-xs text-deep">Adaptive Source</p>
+                  <p className="mb-1 text-xs text-k-label">Adaptive Source</p>
                   <InputDrum
                     value={diffuse.adaptiveChannel}
                     options={ADAPTIVE_CHANNELS}
@@ -273,7 +273,7 @@ export function DiffusePanel() {
                 />
                 <button
                   type="button"
-                  className="w-full border border-k-muted/60 bg-k-surface px-2 py-1 text-[10px] text-tab-inactive hover:border-k-text hover:text-k-text"
+                  className="w-full border border-k-border bg-k-surface px-2 py-1 text-[10px] text-tab-inactive hover:border-k-control hover:text-k-text"
                   onClick={() => setDiffuse({
                     luminanceBezier: [...IDENTITY_DIFFUSE_BEZIER] as DiffuseConfig['luminanceBezier'],
                     grainBezier: [...IDENTITY_DIFFUSE_BEZIER] as DiffuseConfig['grainBezier'],
@@ -282,8 +282,8 @@ export function DiffusePanel() {
                   {t('diffuse.resetCurve')}
                 </button>
 
-                <div className="flex items-center justify-between border-t border-k-muted/40 pt-3">
-                  <p className="hint-label text-xs text-deep" title="Change cell size with the same source">Adaptive Grain</p>
+                <div className="flex items-center justify-between border-t border-k-border pt-3">
+                  <p className="hint-label text-xs text-k-label" title="Change cell size with the same source">Adaptive Grain</p>
                   <Toggle checked={diffuse.grainAdaptiveEnabled ?? false} onChange={(v) => setDiffuse({ grainAdaptiveEnabled: v })} />
                 </div>
                 <SliderField

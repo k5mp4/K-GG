@@ -75,8 +75,8 @@ export function AnimationPropertyControls({ trackId, label, value, compact = fal
   const modeColor = mode === 'auto'
     ? 'border-emerald-400/60 text-emerald-300 bg-emerald-400/10'
     : mode === 'keys'
-      ? 'border-fire/70 text-fire bg-fire/10'
-      : 'border-k-muted/50 text-tab-inactive bg-k-bg';
+      ? 'k-blue-face text-k-text border-transparent'
+      : 'border-k-border text-tab-inactive bg-k-bg';
 
   return (
     <div
@@ -109,11 +109,11 @@ export function AnimationPropertyControls({ trackId, label, value, compact = fal
         aria-label={keyAtTime ? t('animation.removeKey', { label }) : t('animation.addKey', { label })}
         title={keyAtTime ? t('animation.removeKey', { label }) : t('animation.addKey', { label })}
         className={`${compact ? 'h-4 w-4' : 'h-5 w-5'} flex items-center justify-center bg-transparent p-0 transition-colors ${
-          mode === 'keys' ? 'text-fire hover:text-cream' : 'text-k-muted hover:text-fire'
+          mode === 'keys' ? 'text-k-blue-text hover:text-k-text' : 'text-k-label hover:text-k-blue-text'
         }`}
       >
         <span className={`${compact ? 'h-1.5 w-1.5' : 'h-2 w-2'} rotate-45 border ${
-          keyAtTime ? 'border-fire bg-fire' : 'border-current bg-transparent'
+          keyAtTime ? 'border-k-blue-line bg-k-blue-line' : 'border-current bg-transparent'
         }`} />
       </button>
       <button

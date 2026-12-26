@@ -6,29 +6,29 @@
   }
 }
 
-/* Tweeq theme: 篝火の炭色、生成り、火種レッドを入力UIへ継承する。 */
+/* Tweeqの線・端・フォーカスは明るい青（accent）、広い面は下の個別指定で基本の青を使う。 */
 .TqViewport {
-  --tq-color-accent: var(--color-fire);
-  --tq-color-on-accent: #fff7ec;
-  --tq-color-accent-hover: #ef3d24;
-  --tq-color-accent-soft: color-mix(in srgb, var(--color-fire) 22%, transparent);
-  --tq-color-accent-soft-hover: color-mix(in srgb, var(--color-fire) 34%, transparent);
+  --tq-color-accent: var(--color-k-blue-line);
+  --tq-color-on-accent: var(--color-k-text);
+  --tq-color-accent-hover: var(--color-k-blue-text);
+  --tq-color-accent-soft: var(--color-k-blue-fill);
+  --tq-color-accent-soft-hover: color-mix(in srgb, var(--color-k-blue-fill) 70%, var(--color-k-blue));
 
   --tq-color-background: var(--color-k-bg);
   --tq-color-text: var(--color-k-text);
-  --tq-color-text-mute: color-mix(in srgb, var(--color-cream) 58%, transparent);
-  --tq-color-text-subtle: color-mix(in srgb, var(--color-cream) 36%, transparent);
-  --tq-color-surface: color-mix(in srgb, var(--color-k-surface) 94%, transparent);
-  --tq-color-border: color-mix(in srgb, var(--color-cream) 18%, transparent);
-  --tq-color-border-subtle: color-mix(in srgb, var(--color-cream) 10%, transparent);
+  --tq-color-text-mute: var(--color-k-label);
+  --tq-color-text-subtle: var(--color-k-label);
+  --tq-color-surface: color-mix(in srgb, var(--color-k-surface) 96%, transparent);
+  --tq-color-border: var(--color-k-border);
+  --tq-color-border-subtle: var(--color-k-border);
   --tq-color-shadow: rgba(0, 0, 0, 0.78);
 
-  --tq-color-input: color-mix(in srgb, var(--color-k-bg) 90%, var(--color-cream) 10%);
-  --tq-color-input-hover: color-mix(in srgb, var(--color-k-bg) 82%, var(--color-cream) 18%);
-  --tq-color-neutral: var(--color-k-muted);
-  --tq-color-neutral-hover: color-mix(in srgb, var(--color-k-muted) 78%, var(--color-cream) 22%);
-  --tq-color-selection: color-mix(in srgb, var(--color-fire) 36%, var(--color-k-bg));
-  --tq-color-on-selection: var(--color-cream);
+  --tq-color-input: var(--color-k-muted);
+  --tq-color-input-hover: color-mix(in srgb, var(--color-k-muted) 70%, var(--color-k-border));
+  --tq-color-neutral: var(--color-k-border);
+  --tq-color-neutral-hover: var(--color-k-control);
+  --tq-color-selection: var(--color-k-blue);
+  --tq-color-on-selection: var(--color-k-text);
 
   --tq-font-ui: var(--font-body);
   --tq-font-heading: var(--font-display);
@@ -37,7 +37,7 @@
   --tq-rem: 12px;
 
   --tq-input-height: 26px;
-  --tq-radius-input: 3px;
+  --tq-radius-input: 5px;
   --tq-radius-popup: 7px;
   --tq-radius-pane: 7px;
   --tq-popup-width: 252px;
@@ -53,6 +53,12 @@
   color-scheme: dark;
 }
 
+/* 青い面の上では、補足の灰色と青い文字が読みにくいので白にそろえる。 */
+.k-blue-face:is(.text-tab-inactive, .text-k-label, .text-k-blue-text),
+.k-blue-face :is(.text-tab-inactive, .text-k-label, .text-k-blue-text) {
+  color: var(--color-k-text);
+}
+
 /* Keep rectangular controls visually consistent with Tweeq's input radius. */
 .TqViewport button:not(.rounded-full):not([role='switch']) {
   border-radius: var(--tq-radius-input);
@@ -63,34 +69,31 @@
 }
 
 .TqViewport .tq-input-number {
-  border: 1px solid color-mix(in srgb, var(--color-cream) 12%, transparent);
+  border: 1px solid transparent;
   border-radius: var(--tq-radius-input);
-  box-shadow: inset 0 1px 0 rgba(255, 247, 236, 0.035);
   transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
 }
 
 .TqViewport .tq-input-number:hover {
-  border-color: color-mix(in srgb, var(--color-cream) 26%, transparent);
-  box-shadow: inset 0 1px 0 rgba(255, 247, 236, 0.05), 0 3px 12px rgba(0, 0, 0, 0.18);
+  border-color: var(--color-k-control);
 }
 
 .TqViewport .tq-input-number:focus-within {
-  border-color: color-mix(in srgb, var(--color-fire) 78%, var(--color-cream));
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-fire) 42%, transparent),
-    inset 0 1px 0 rgba(255, 247, 236, 0.06);
+  border-color: var(--color-k-edge);
+  box-shadow: none;
 }
 
 .TqViewport .tq-input-number input {
   color: var(--color-k-text);
-  caret-color: var(--color-fire);
+  caret-color: var(--color-k-blue-line);
   font-family: var(--font-display);
   font-size: 12px;
   letter-spacing: 0.015em;
 }
 
 .TqViewport .tq-input-number input::selection {
-  background: color-mix(in srgb, var(--color-fire) 62%, transparent);
-  color: var(--color-cream);
+  background: var(--color-k-blue);
+  color: var(--color-k-text);
 }
 
 .TqViewport .tq-input-number [data-number-scrub] {
@@ -109,7 +112,7 @@
   bottom: 1px;
   left: var(--tq-value-position);
   width: 0;
-  border-left: 1px dashed var(--color-fire);
+  border-left: 1px dashed var(--color-k-blue-line);
   opacity: 0;
   pointer-events: none;
   content: '';
@@ -119,6 +122,73 @@
 .TqViewport .tq-input-number-shell:focus-within::after,
 .TqViewport .tq-input-number-shell:has([class*='tweaking'])::after {
   opacity: 0.9;
+}
+
+/* Tweeqの入力中・フォーカスの枠は、アクセント色ではなく無彩色にする。 */
+.TqViewport :is([data-tq-component='input-text-base'], [data-tq-component='input-radio']):focus-within,
+.TqViewport [data-tq-component='input-text-base'][data-tq-active],
+.TqViewport :is([data-tq-component='input-button'], [data-tq-component='input-button-toggle'], [data-tq-component='input-drum']):focus-visible,
+.TqViewport [data-tq-component='input-checkbox'] [data-tq-part='track']:has([data-tq-part='input']:focus-visible) {
+  box-shadow: 0 0 0 1px var(--color-k-edge);
+}
+
+.TqViewport :is([data-tq-component='input-translate']:focus-visible, [data-tq-component='input-rotary']:focus)::before {
+  border-color: var(--color-k-edge);
+}
+
+/* 値の端は常に明るい線で示す。値の面と地の色の差だけに頼らない。 */
+.TqViewport [data-tq-input-number] > [data-tq-part='number-handle'] {
+  width: 2px;
+  background: var(--color-k-blue-line);
+  opacity: 1;
+}
+
+/* 値の面には、値の端へ集まる粒子を重ねる。大きさを固定して端に寄せ、ドラッグのたびに描き直さない。
+   Tweeqはホバー時にbackgroundをまとめて書き換えるため、!importantで残す。 */
+.TqViewport [data-tq-input-number] > [data-tq-part='number-bar'] {
+  background-image: var(--k-value-grain) !important;
+  background-position: right center !important;
+  background-size: 200px 100% !important;
+  background-repeat: no-repeat !important;
+}
+
+.TqViewport [data-bar-side='left'] [data-tq-input-number] > [data-tq-part='number-bar'] {
+  background-image: var(--k-value-grain-left) !important;
+  background-position: left center !important;
+}
+
+/* 単位は値の面に重なることがあるので、補足の灰色より明るくする。 */
+.TqViewport [data-tq-input-number] [data-tq-part='number-display'] > :is([data-tq-part='prefix'], [data-tq-part='suffix']) {
+  color: color-mix(in srgb, var(--color-k-text) 82%, var(--color-k-blue-fill));
+}
+
+/* 選択中の広い面は基本の青に粒子を重ねる（k-blue-faceと同じ）。 */
+.TqViewport [data-tq-component='input-radio'] > [data-tq-part='indicator'],
+.TqViewport [data-tq-component='input-radio']:has(> [data-tq-part^='option-'] > [data-tq-active]:hover) > [data-tq-part='indicator'] {
+  background: var(--k-blue-grain) border-box, var(--color-k-blue);
+}
+
+/* ドロップダウンの一覧はViewportの外へ描かれることがある。 */
+[data-tq-component='input-dropdown-list'] > [data-tq-part='listbox'] > [data-tq-option][data-tq-active] {
+  background: var(--k-blue-grain) border-box, var(--color-k-blue);
+}
+
+.TqViewport [data-tq-component='input-rotary'] > [data-tq-part='rotary'] [data-tq-part='circle'] {
+  r: 15px;
+  fill: var(--color-k-blue);
+  stroke: none;
+}
+
+.TqViewport [data-tq-component='input-rotary'] > [data-tq-part='rotary'] [data-tq-part='tip'] {
+  stroke: var(--color-k-text);
+}
+
+.TqViewport [data-tq-component='input-cubic-bezier'] {
+  background: var(--k-blue-grain) border-box, var(--color-k-blue);
+}
+
+.TqViewport [data-tq-component='input-cubic-bezier'] [data-tq-part='icon'] path {
+  stroke: var(--color-k-text);
 }
 
 /* The global button padding squeezes the drag pad's icon to zero width. */
@@ -175,7 +245,7 @@
 
 .TqViewport .tq-input-angle > [data-tq-component='input-angle'] > [data-tq-component='input-rotary']:hover,
 .TqViewport .tq-input-angle > [data-tq-component='input-angle'] > [data-tq-component='input-rotary']:focus-visible {
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-fire) 22%, transparent);
+  box-shadow: 0 0 0 1px var(--color-k-control);
 }
 
 .TqViewport .tq-input-angle > [data-tq-component='input-angle'] > [data-tq-component='input-rotary']::before {
@@ -186,25 +256,23 @@
   flex: 1 1 auto;
   width: auto;
   min-width: 0;
-  border: 1px solid color-mix(in srgb, var(--color-cream) 12%, transparent);
+  border: 1px solid transparent;
   border-radius: var(--tq-radius-input);
-  box-shadow: inset 0 1px 0 rgba(255, 247, 236, 0.035);
   transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
 }
 
 .TqViewport .tq-input-angle > [data-tq-component='input-angle'] > [font='numeric']:hover {
-  border-color: color-mix(in srgb, var(--color-cream) 26%, transparent);
+  border-color: var(--color-k-control);
 }
 
 .TqViewport .tq-input-angle > [data-tq-component='input-angle'] > [font='numeric']:focus-within {
-  border-color: color-mix(in srgb, var(--color-fire) 78%, var(--color-cream));
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-fire) 42%, transparent),
-    inset 0 1px 0 rgba(255, 247, 236, 0.06);
+  border-color: var(--color-k-edge);
+  box-shadow: none;
 }
 
 .TqViewport .tq-input-angle input {
   color: var(--color-k-text);
-  caret-color: var(--color-fire);
+  caret-color: var(--color-k-blue-line);
   font-family: var(--font-display);
   font-size: 12px;
   letter-spacing: 0.015em;
@@ -218,15 +286,15 @@
 }
 
 .TqViewport [data-tq-component='input-shuffle']:focus-visible {
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-fire) 72%, transparent);
+  box-shadow: 0 0 0 1px var(--color-k-edge);
 }
 
 .k-color-picker {
   position: relative;
   overflow: hidden;
-  background: color-mix(in srgb, var(--color-k-surface) 92%, var(--color-fire) 8%) !important;
-  border-color: color-mix(in srgb, var(--color-cream) 18%, transparent) !important;
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 247, 236, 0.05) !important;
+  background: var(--color-k-surface) !important;
+  border-color: var(--color-k-border) !important;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.52) !important;
 }
 
 .k-color-picker::before {
@@ -236,22 +304,21 @@
   left: 16px;
   right: 16px;
   height: 1px;
-  background: linear-gradient(90deg, transparent, var(--color-fire), transparent);
-  opacity: 0.72;
+  background: var(--color-k-border);
   pointer-events: none;
 }
 
 .k-color-picker__title {
-  color: color-mix(in srgb, var(--color-cream) 54%, transparent) !important;
+  color: var(--color-k-label) !important;
 }
 
 .k-color-picker__close {
-  color: color-mix(in srgb, var(--color-cream) 56%, transparent) !important;
+  color: var(--color-k-label) !important;
 }
 
 .k-color-picker__close:hover {
-  color: var(--color-cream) !important;
-  background-color: color-mix(in srgb, var(--color-fire) 18%, transparent) !important;
+  color: var(--color-k-text) !important;
+  background-color: color-mix(in srgb, var(--color-k-blue-line) 18%, transparent) !important;
 }
 
 /* The native popup uses the input's screen bounds as its anchor. */
@@ -299,8 +366,8 @@
     border-radius: 9999px;
     background: linear-gradient(
       to right,
-      var(--color-deep) 0%,
-      var(--color-fire) var(--slider-pct, 0%),
+      var(--color-k-blue) 0%,
+      var(--color-k-blue-line) var(--slider-pct, 0%),
       var(--color-k-muted) var(--slider-pct, 0%),
       var(--color-k-muted) 100%
     );
@@ -320,10 +387,10 @@
   }
   &:hover::-webkit-slider-thumb {
     transform: scale(1.2);
-    box-shadow: 0 0 0 3px rgba(209, 20, 2, 0.4);
+    box-shadow: 0 0 0 3px var(--color-k-control);
   }
   &:focus-visible::-webkit-slider-thumb {
-    box-shadow: 0 0 0 3px rgba(209, 20, 2, 0.5);
+    box-shadow: 0 0 0 3px var(--color-k-edge);
   }
 
   &::-moz-range-thumb {
@@ -343,7 +410,7 @@
   &::-moz-range-progress {
     height: 4px;
     border-radius: 9999px;
-    background: var(--color-fire);
+    background: var(--color-k-blue-line);
   }
 }
 
@@ -366,7 +433,7 @@
     transition: background-color 0.2s;
   }
   &::-webkit-scrollbar-thumb:hover {
-    background-color: var(--color-deep);
+    background-color: var(--color-k-control);
   }
   &::-webkit-scrollbar-corner {
     background: transparent;

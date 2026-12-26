@@ -1,29 +1,42 @@
 /**
- * 篝火 Design Tokens
+ * K-GG Design Tokens（黒・白・青）
  * ──────────────────────────────────────────────────────────────
  */
 
 @theme {
-  /* Brand Colors */
-  --color-fire: #D11402;
-  --color-cream: #ECDBBE;
-  --color-deep: #6075A4;
+  /* 地と文字。黒地を主役にし、面の差は線と入力欄の地だけで付ける */
+  --color-k-bg: #0B0C0F;
+  --color-k-surface: #0B0C0F;
+  --color-k-muted: #202126;  /* 入力欄・ボタンの地 */
+  --color-k-border: #343434; /* 装飾の区切り線。線はすべて無彩色の単色 */
+  --color-k-control: #6E6E6E; /* 部品の輪郭（入力欄の地に対して3:1以上） */
+  --color-k-edge: #E8E8E8;   /* 選択中の枠とフォーカス */
+  --color-k-text: #E6EEFF;
+  --color-k-label: #898E99;  /* 補足の文字（入力欄の地に対して4.5:1以上） */
 
-  /* Surface / Structural Colors */
-  --color-k-bg: #141414;
-  --color-k-surface: #0D0D0D;
-  --color-k-border: #1A1A1A;
-  --color-k-muted: #2E2E2E;
-  --color-k-text: #F0EAD9;
+  /* 青は役割で使い分ける。基本の青は黒地に対して約1.8:1なので、文字・線・小さな印には使わない */
+  --color-k-blue: #0125BA;      /* 選択中・実行ボタンの広い面 */
+  --color-k-blue-fill: #081D56; /* スライダーの値の面 */
+  --color-k-blue-line: #285FF1; /* 青い面の粒子、値の端、小さな印 */
+  --color-k-blue-text: #4B81FF; /* 黒地に置く青い文字とアイコン */
 
   /* Border Tokens - ここを編集すれば境界線が一括で変わります */
-  --color-panel-border: rgba(236, 219, 190, 0.18); /* 境界線の色 (#ECDBBE の 18%)。強調が必要な箇所は fire/cream を個別に使う */
+  --color-panel-border: var(--color-k-border);
   --border-width-panel: 1px;                      /* 境界線の太さ */
 
   /* Component-Level Tokens */
-  --color-tab-inactive: #7A7A7A;
+  --color-tab-inactive: var(--color-k-label);
 
   /* Typography */
   --font-display: 'Open Sans', sans-serif;
   --font-body: 'Noto Sans JP', sans-serif;
+}
+
+/* 青い広い面に重ねる粒子。右下へ行くほど k-blue-line の粒が密になる。
+   画像の中ではトークンを参照できないため、色は k-blue-line と同じ値を直接書く。 */
+:root {
+  --k-blue-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3ClinearGradient id='d' x2='1' y2='.6'%3E%3Cstop offset='.1' stop-opacity='.1'/%3E%3Cstop offset='.6' stop-opacity='.27'/%3E%3Cstop offset='1' stop-opacity='.62'/%3E%3C/linearGradient%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='7'/%3E%3CfeComposite in2='SourceGraphic' operator='arithmetic' k2='1' k3='1' k4='-.92'/%3E%3CfeComponentTransfer result='m'%3E%3CfeFuncA type='linear' slope='9'/%3E%3C/feComponentTransfer%3E%3CfeFlood flood-color='%23285FF1'/%3E%3CfeComposite in2='m' operator='in'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' fill='url(%23d)' filter='url(%23g)'/%3E%3C/svg%3E");
+  /* スライダーの値の面に重ねる粒子。値の端へ行くほど密になる。-left は値が基準点より左にあるとき。 */
+  --k-value-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3ClinearGradient id='d' x2='1' y2='.4'%3E%3Cstop offset='.1' stop-opacity='.04'/%3E%3Cstop offset='.65' stop-opacity='.2'/%3E%3Cstop offset='1' stop-opacity='.55'/%3E%3C/linearGradient%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='7'/%3E%3CfeComposite in2='SourceGraphic' operator='arithmetic' k2='1' k3='1' k4='-.92'/%3E%3CfeComponentTransfer result='m'%3E%3CfeFuncA type='linear' slope='9'/%3E%3C/feComponentTransfer%3E%3CfeFlood flood-color='%231F4FDB'/%3E%3CfeComposite in2='m' operator='in'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' fill='url(%23d)' filter='url(%23g)'/%3E%3C/svg%3E");
+  --k-value-grain-left: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3ClinearGradient id='d' x1='1' x2='0' y2='.4'%3E%3Cstop offset='.1' stop-opacity='.04'/%3E%3Cstop offset='.65' stop-opacity='.2'/%3E%3Cstop offset='1' stop-opacity='.55'/%3E%3C/linearGradient%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='7'/%3E%3CfeComposite in2='SourceGraphic' operator='arithmetic' k2='1' k3='1' k4='-.92'/%3E%3CfeComponentTransfer result='m'%3E%3CfeFuncA type='linear' slope='9'/%3E%3C/feComponentTransfer%3E%3CfeFlood flood-color='%231F4FDB'/%3E%3CfeComposite in2='m' operator='in'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' fill='url(%23d)' filter='url(%23g)'/%3E%3C/svg%3E");
 }

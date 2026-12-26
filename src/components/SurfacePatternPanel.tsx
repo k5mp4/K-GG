@@ -146,10 +146,10 @@ export function SurfacePatternPanel({ type }: { type: SurfacePatternType }) {
       {'contourReach' in config && field({ key: 'contourReach', label: 'pattern.reach', format: percent }, !shapesEnabled || config.contourFollow === 0)}
       {(!shapesEnabled || recoloured) && (
         <div className="space-y-1.5">
-          <p className="text-[10px] leading-relaxed text-deep">{t(shapesEnabled ? 'pattern.recoloured' : 'pattern.needsShape')}</p>
+          <p className="text-[10px] leading-relaxed text-k-label">{t(shapesEnabled ? 'pattern.recoloured' : 'pattern.needsShape')}</p>
           <button
             type="button"
-            className="w-full rounded border border-current/20 py-1 text-xs text-deep hover:bg-current/5"
+            className="w-full rounded border border-current/20 py-1 text-xs text-k-label hover:bg-current/5"
             onClick={() => applicationCommands.setShapes({ enabled: true, colorMode: 'original' })}
           >
             {t('pattern.showOnShape')}

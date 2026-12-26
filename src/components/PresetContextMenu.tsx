@@ -69,7 +69,7 @@ export function PresetContextMenu({ x, y, count, name, folders, currentFolderId,
   }
 
   const destinations: PresetMenuFolder[] = [{ id: '', label: t('preset.root') }, ...folders];
-  const itemClass = 'block w-full truncate px-3 py-1.5 text-left text-[11px] outline-none focus:bg-fire/20 enabled:hover:bg-fire/20 disabled:opacity-40';
+  const itemClass = 'block w-full truncate px-3 py-1.5 text-left text-[11px] outline-none focus:bg-k-blue-line/20 enabled:hover:bg-k-blue-line/20 disabled:opacity-40';
 
   return createPortal(
     <div
@@ -79,13 +79,13 @@ export function PresetContextMenu({ x, y, count, name, folders, currentFolderId,
       onKeyDown={moveFocus}
       onContextMenu={event => event.preventDefault()}
       style={{ left: position.left, top: position.top }}
-      className="fixed z-50 flex max-h-[70vh] w-56 flex-col border border-cream/25 bg-k-bg py-1 text-k-text shadow-xl"
+      className="fixed z-50 flex max-h-[70vh] w-56 flex-col border border-k-border bg-k-bg py-1 text-k-text shadow-xl"
     >
       <p className="truncate px-3 py-1 text-[10px] text-tab-inactive">{count > 1 ? t('preset.selectedCount', { count }) : name}</p>
       <button type="button" role="menuitem" onClick={onDelete} className={`${itemClass} text-red-400`}>
         {count > 1 ? t('preset.deleteSelected', { count }) : t('common.delete')}
       </button>
-      <div role="separator" className="my-1 border-t border-cream/15" />
+      <div role="separator" className="my-1 border-t border-k-border" />
       <p className="px-3 py-1 text-[10px] text-tab-inactive">{t('preset.moveTo')}</p>
       <div className="min-h-0 overflow-y-auto scrollbar-thin">
         {destinations.map(destination => {

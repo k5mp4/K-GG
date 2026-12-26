@@ -16,7 +16,7 @@ export function SeamlessPanel() {
       >
         <SliderField
           label="Blend Width"
-          labelClassName="hint-label text-xs text-deep"
+          labelClassName="hint-label text-xs text-k-label"
           value={seamless.blendWidth}
           limitKey="seamless.blendWidth"
           format={(value) => `${Math.round(value * 100)}%`}

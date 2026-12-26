@@ -18,10 +18,10 @@ type Point = {
 };
 
 const GUIDE_FILL = 'rgba(99, 179, 237, 0.07)';
-const GUIDE_FILL_ALT = 'rgba(240, 234, 217, 0.045)';
-const GUIDE_STROKE = 'rgba(240, 234, 217, 0.52)';
+const GUIDE_FILL_ALT = 'rgba(230,238,255, 0.045)';
+const GUIDE_STROKE = 'rgba(230,238,255, 0.52)';
 const GUIDE_ACCENT = 'rgba(99, 179, 237, 0.68)';
-const GUIDE_TEXT = 'rgba(240, 234, 217, 0.74)';
+const GUIDE_TEXT = 'rgba(230,238,255, 0.74)';
 
 function wedgePath(cx: number, cy: number, radius: number, start: number, end: number): string {
   const startPoint = polarPoint(cx, cy, radius, start);
@@ -47,7 +47,7 @@ function labelStyle(x: number, y: number): React.CSSProperties {
     padding: '2px 5px',
     color: GUIDE_TEXT,
     background: 'rgba(0, 0, 0, 0.26)',
-    border: '1px solid rgba(240, 234, 217, 0.12)',
+    border: '1px solid var(--color-k-border)',
     fontSize: 9,
     fontFamily: 'monospace',
     lineHeight: 1.2,
@@ -67,7 +67,7 @@ function MirrorGuide({ width, height, mode }: { width: number; height: number; m
       <svg className="pointer-events-none absolute inset-0" width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
         <defs>
           <pattern id="mirror-guide-hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <line x1="0" y1="0" x2="0" y2="10" stroke="rgba(240,234,217,0.09)" strokeWidth="3" />
+            <line x1="0" y1="0" x2="0" y2="10" stroke="rgba(230,238,255,0.09)" strokeWidth="3" />
           </pattern>
           <marker id="mirror-guide-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
             <path d="M0,0 L8,4 L0,8 Z" fill={GUIDE_STROKE} />
@@ -188,7 +188,7 @@ function KaleidoscopeLatticeGuide({ width, height, postprocess }: { width: numbe
             y1={segment.from.y}
             x2={segment.to.x}
             y2={segment.to.y}
-            stroke={segment.accent ? GUIDE_ACCENT : 'rgba(240,234,217,0.38)'}
+            stroke={segment.accent ? GUIDE_ACCENT : 'rgba(230,238,255,0.38)'}
             strokeOpacity={segment.accent ? 1 : 0.72}
             strokeWidth={segment.accent ? 1.4 : 0.8}
             strokeDasharray={segment.accent ? 'none' : '7 6'}
@@ -236,7 +236,7 @@ function KaleidoscopeGuide({ width, height, postprocess }: { width: number; heig
               key={idx}
               d={wedgePath(cx, cy, radius, a0, a1)}
               fill={idx % 2 === 0 ? GUIDE_FILL : GUIDE_FILL_ALT}
-              stroke="rgba(240,234,217,0.13)"
+              stroke="rgba(230,238,255,0.13)"
               strokeWidth={0.75}
             />
           );
@@ -259,7 +259,7 @@ function KaleidoscopeGuide({ width, height, postprocess }: { width: number; heig
               y1={cy}
               x2={p.x}
               y2={p.y}
-              stroke={idx === 0 ? GUIDE_ACCENT : 'rgba(240,234,217,0.38)'}
+              stroke={idx === 0 ? GUIDE_ACCENT : 'rgba(230,238,255,0.38)'}
               strokeOpacity={idx === 0 ? 1 : 0.72}
               strokeWidth={idx === 0 ? 1.4 : 0.8}
               strokeDasharray={idx === 0 ? 'none' : '7 6'}
@@ -268,7 +268,7 @@ function KaleidoscopeGuide({ width, height, postprocess }: { width: number; heig
         })}
 
         <circle cx={cx} cy={cy} r={Math.max(4, Math.min(width, height) * 0.008)} fill={GUIDE_TEXT} />
-        <circle cx={cx} cy={cy} r={Math.max(zoomRadius, 8)} fill="none" stroke="rgba(240,234,217,0.36)" strokeWidth="1" strokeDasharray="5 6" filter="url(#kaleido-guide-soft)" />
+        <circle cx={cx} cy={cy} r={Math.max(zoomRadius, 8)} fill="none" stroke="rgba(230,238,255,0.36)" strokeWidth="1" strokeDasharray="5 6" filter="url(#kaleido-guide-soft)" />
       </svg>
 
       <div style={labelStyle(cx, cy - Math.min(height * 0.28, 90))}>{`${slices} SLICES`}</div>

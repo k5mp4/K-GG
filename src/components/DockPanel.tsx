@@ -129,7 +129,7 @@ export function DockPanel({
         <div
           className={`
             ${styles.resize}
-            ${resizing ? 'bg-fire/40 shadow-[0_0_18px_rgba(209,20,2,0.55)]' : 'hover:bg-fire/40'}
+            ${resizing ? 'bg-k-blue-line/40 shadow-[0_0_18px_rgba(40,95,241,0.55)]' : 'hover:bg-k-blue-line/40'}
             absolute bottom-0 top-0 z-20 ${overlay || !visible ? 'hidden' : 'block'} w-3 cursor-col-resize touch-none transition-colors
           `}
           onPointerDown={onResizeStart}

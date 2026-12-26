@@ -25,7 +25,7 @@ const pixels = (value: number) => `${value.toFixed(1)} px`;
 function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   const { language } = useLanguage();
   return (
-    <div className="space-y-3 border border-cream/25 bg-k-surface/35 p-3">
+    <div className="space-y-3 border border-k-border bg-k-surface/35 p-3">
       <span className={`block w-fit font-display text-[10px] font-semibold uppercase tracking-[0.16em] text-cyan-100${hint ? ' hint-label' : ''}`} title={hint}>{localizeUiLabel(title, language)}</span>
       {children}
     </div>
@@ -106,14 +106,14 @@ export function DistortChromaPanel({ imageSource, imageName, onImageLoad, onImag
                 type="button"
                 onClick={() => inputRef.current?.click()}
                 disabled={loading}
-                className="bg-cream/10 px-2 py-0.5 text-[10px] text-cream transition-all hover:bg-cream/20 hover:text-k-text disabled:opacity-50"
+                className="bg-k-text/10 px-2 py-0.5 text-[10px] text-k-text transition-all hover:bg-k-text/20 hover:text-k-text disabled:opacity-50"
               >
                 {loading ? 'Loading...' : t('distortChroma.imageLoad')}
               </button>
               <input ref={inputRef} type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
             </div>
             {imageSource ? (
-              <p className="truncate text-[10px] text-deep">{imageName}</p>
+              <p className="truncate text-[10px] text-k-label">{imageName}</p>
             ) : (
               <p className="text-[10px] text-amber-300">{t('distortChroma.imageMissing')}</p>
             )}
@@ -204,7 +204,7 @@ export function DistortChromaPanel({ imageSource, imageName, onImageLoad, onImag
         />
         {COLOR_ROWS.map(({ key, label }) => (
           <div key={key} className="flex items-center justify-between gap-3">
-            <span className="text-xs text-deep font-display uppercase tracking-wider">{label}</span>
+            <span className="text-xs text-k-label font-display uppercase tracking-wider">{label}</span>
             <div className={COLOR_INPUT_CLASS}>
               <InputColor
                 value={config[key]}
@@ -216,7 +216,7 @@ export function DistortChromaPanel({ imageSource, imageName, onImageLoad, onImag
           </div>
         ))}
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs text-deep font-display uppercase tracking-wider">White Balance</span>
+          <span className="text-xs text-k-label font-display uppercase tracking-wider">White Balance</span>
           <Toggle
             variant="switch"
             size="xs"

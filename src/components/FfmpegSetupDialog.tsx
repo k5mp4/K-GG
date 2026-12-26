@@ -54,16 +54,16 @@ export function FfmpegSetupDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="ffmpeg-dialog-title"
-        className="relative flex max-h-[88vh] w-full max-w-xl flex-col overflow-hidden border border-cream/40 bg-k-surface shadow-[0_28px_90px_rgba(0,0,0,0.65)]"
+        className="relative flex max-h-[88vh] w-full max-w-xl flex-col overflow-hidden border border-k-control bg-k-surface shadow-[0_28px_90px_rgba(0,0,0,0.65)]"
       >
-        <div className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-transparent via-fire to-transparent" />
-        <header className="flex items-center justify-between border-b border-cream/30 bg-k-bg/80 px-5 py-4">
+        <div className="absolute inset-x-0 top-0 h-px bg-k-border" />
+        <header className="flex items-center justify-between border-b border-k-border bg-k-bg/80 px-5 py-4">
           <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center border border-fire/60 bg-fire/10 text-fire">
+            <span className="flex h-9 w-9 items-center justify-center border border-k-control bg-k-muted/60 text-k-blue-text">
               <Icon name="warning" className="text-[20px]" />
             </span>
             <div>
-              <p className="text-[9px] font-display font-semibold uppercase tracking-[0.24em] text-fire">
+              <p className="text-[9px] font-display font-semibold uppercase tracking-[0.24em] text-k-blue-text">
                 {t('ffmpeg.dependency')}
               </p>
               <h2 id="ffmpeg-dialog-title" className="font-display text-lg font-bold uppercase tracking-wider text-k-text">
@@ -102,7 +102,7 @@ export function FfmpegSetupDialog({
             )}
           </ol>
 
-          <div className="border border-cream/20 bg-k-bg/55 p-4 text-xs leading-relaxed text-tab-inactive">
+          <div className="border border-k-border bg-k-bg/55 p-4 text-xs leading-relaxed text-tab-inactive">
             {t(isMacOs ? 'ffmpeg.macosPathDescription' : 'ffmpeg.pathDescription')}
           </div>
 
@@ -130,7 +130,7 @@ export function FfmpegSetupDialog({
             <button
               type="button"
               onClick={onOpenBuildsPage}
-              className="flex items-center justify-center border border-fire bg-fire/15 px-4 py-2.5 text-xs font-display font-bold uppercase tracking-wider text-fire hover:bg-fire hover:text-k-bg"
+              className="flex items-center justify-center border border-k-control bg-k-muted/60 px-4 py-2.5 text-xs font-display font-bold uppercase tracking-wider text-k-blue-text hover:k-blue-face hover:text-k-text"
             >
               {t(isMacOs ? 'ffmpeg.openHomebrew' : 'ffmpeg.openBuilds')}
             </button>
@@ -138,7 +138,7 @@ export function FfmpegSetupDialog({
               <button
                 type="button"
                 onClick={onOpenFolder}
-                className="border border-cream/35 px-4 py-2.5 text-xs font-display font-semibold uppercase tracking-wider text-k-text hover:border-cream"
+                className="border border-k-control px-4 py-2.5 text-xs font-display font-semibold uppercase tracking-wider text-k-text hover:border-k-control"
               >
                 {t('ffmpeg.openFolder')}
               </button>
@@ -150,7 +150,7 @@ export function FfmpegSetupDialog({
               type="button"
               onClick={onClose}
               disabled={checking}
-              className="border border-cream/30 px-4 py-2 text-xs font-display font-semibold uppercase tracking-wider text-tab-inactive hover:text-k-text disabled:opacity-40"
+              className="border border-k-border px-4 py-2 text-xs font-display font-semibold uppercase tracking-wider text-tab-inactive hover:text-k-text disabled:opacity-40"
             >
               {t('common.notNow')}
             </button>
@@ -158,7 +158,7 @@ export function FfmpegSetupDialog({
               type="button"
               onClick={onCheckAgain}
               disabled={checking}
-              className="min-w-32 border border-fire bg-fire px-4 py-2 text-xs font-display font-bold uppercase tracking-wider text-k-bg hover:bg-cream disabled:cursor-wait disabled:opacity-50"
+              className="min-w-32 border border-transparent k-blue-face px-4 py-2 text-xs font-display font-bold uppercase tracking-wider text-k-text hover:bg-k-text hover:text-k-bg disabled:cursor-wait disabled:opacity-50"
             >
               {checking ? t('common.checking') : t('common.checkAgain')}
             </button>

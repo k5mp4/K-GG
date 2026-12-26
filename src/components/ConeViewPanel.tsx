@@ -98,8 +98,8 @@ function isLinearEasing([p1x, p1y, p2x, p2y]: readonly number[]): boolean {
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
-    <div className="space-y-3 border border-cream/25 bg-k-surface/35 p-3">
-      <span className={`block w-fit font-display text-[9px] font-semibold uppercase tracking-[0.14em] text-cream/60${hint ? ' hint-label' : ''}`} title={hint}>{title}</span>
+    <div className="space-y-3 border border-k-border bg-k-surface/35 p-3">
+      <span className={`block w-fit font-display text-[9px] font-semibold uppercase tracking-[0.14em] text-k-text/60${hint ? ' hint-label' : ''}`} title={hint}>{title}</span>
       {children}
     </div>
   );
@@ -135,9 +135,9 @@ function FieldModelLoader({ setConeView }: { setConeView: SetConeView }) {
   }
 
   return (
-    <div className="space-y-1.5 border border-cream/20 bg-k-bg/30 px-2.5 py-2" data-field-model-loader>
+    <div className="space-y-1.5 border border-k-border bg-k-bg/30 px-2.5 py-2" data-field-model-loader>
       <div className="flex items-center justify-between gap-2">
-        <span className="font-display text-[9px] font-semibold uppercase tracking-[0.12em] text-cream/70">Model</span>
+        <span className="font-display text-[9px] font-semibold uppercase tracking-[0.12em] text-k-text/70">Model</span>
         <div className="flex items-center gap-2">
           {model && (
             <button
@@ -152,14 +152,14 @@ function FieldModelLoader({ setConeView }: { setConeView: SetConeView }) {
             type="button"
             onClick={() => inputRef.current?.click()}
             disabled={loading}
-            className="px-2 py-0.5 text-[10px] text-cream transition-all hover:text-k-text bg-cream/10 hover:bg-cream/20 disabled:opacity-50"
+            className="px-2 py-0.5 text-[10px] text-k-text transition-all hover:text-k-text bg-k-text/10 hover:bg-k-text/20 disabled:opacity-50"
           >
             {loading ? t('cone.fieldModelLoading') : t('cone.fieldModelLoad')}
           </button>
           <input ref={inputRef} type="file" accept=".glb,model/gltf-binary" onChange={handleChange} className="hidden" />
         </div>
       </div>
-      <p className="truncate text-[9px] leading-relaxed text-cream/55">
+      <p className="truncate text-[9px] leading-relaxed text-k-text/55">
         {model
           ? t('cone.fieldModelStatus', { name: model.name, count: model.triangleCount.toLocaleString() })
           : t('cone.fieldModelEmpty')}
@@ -1062,7 +1062,7 @@ function CameraControls({ coneView, setConeView }: { coneView: ConeViewConfig; s
         onChange={(cameraPitch) => setConeView({ cameraPitch })}
       />
       <div className="space-y-3" data-three-d-camera-loop>
-        <span className="hint-label block w-fit font-display text-[9px] font-semibold uppercase tracking-[0.12em] text-cream/60" title={t('cone.cameraLoopHint')}>Angle Loop</span>
+        <span className="hint-label block w-fit font-display text-[9px] font-semibold uppercase tracking-[0.12em] text-k-text/60" title={t('cone.cameraLoopHint')}>Angle Loop</span>
         <SliderField
           label="Roll Loop"
           value={coneView.cameraRollLoop}
@@ -1087,10 +1087,10 @@ function CameraControls({ coneView, setConeView }: { coneView: ConeViewConfig; s
       </div>
       <div className="space-y-1" data-three-d-camera-position>
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs text-deep">Camera Position</span>
+          <span className="text-xs text-k-label">Camera Position</span>
           <button
             type="button"
-            className="text-[9px] text-cream/55 transition-colors hover:text-fire disabled:opacity-0"
+            className="text-[9px] text-k-text/55 transition-colors hover:text-k-blue-text disabled:opacity-0"
             disabled={coneView.cameraX === DEFAULT_CONE_VIEW.cameraX && coneView.cameraY === DEFAULT_CONE_VIEW.cameraY}
             onClick={() => setConeView({ cameraX: DEFAULT_CONE_VIEW.cameraX, cameraY: DEFAULT_CONE_VIEW.cameraY })}
           >
@@ -1133,11 +1133,11 @@ function CameraControls({ coneView, setConeView }: { coneView: ConeViewConfig; s
         onChange={(wiggleSpeed) => setConeView({ wiggleSpeed })}
       />
       <div className={`flex items-center justify-between gap-2${wiggleOff ? ' opacity-40' : ''}`} data-camera-wiggle-easing>
-        <span className="hint-label text-xs text-deep" title={t('cone.wiggleEasingHint')}>Wiggle Easing</span>
+        <span className="hint-label text-xs text-k-label" title={t('cone.wiggleEasingHint')}>Wiggle Easing</span>
         <div className="flex items-center gap-2">
           <button
             type="button"
-            className="text-[9px] text-cream/55 transition-colors hover:text-fire disabled:opacity-0"
+            className="text-[9px] text-k-text/55 transition-colors hover:text-k-blue-text disabled:opacity-0"
             disabled={wiggleOff || isLinearEasing(coneView.wiggleEasing)}
             onClick={() => setConeView({ wiggleEasing: [...LINEAR_CAMERA_WIGGLE_EASING] })}
           >
@@ -1184,7 +1184,7 @@ export function ConeViewPanel() {
             </div>
             <button
               type="button"
-              className="shrink-0 border border-cream/25 px-2 py-1 font-display text-[9px] font-semibold uppercase tracking-[0.08em] text-cream/75 transition-colors hover:border-fire/60 hover:bg-fire/10 hover:text-fire focus:outline-none focus-visible:ring-2 focus-visible:ring-fire"
+              className="shrink-0 border border-k-border px-2 py-1 font-display text-[9px] font-semibold uppercase tracking-[0.08em] text-k-text/75 transition-colors hover:border-k-control hover:bg-k-blue-line/10 hover:text-k-blue-text focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge"
               onClick={() => setConeView({ apexX: DEFAULT_CONE_VIEW.apexX, apexY: DEFAULT_CONE_VIEW.apexY })}
             >
               {t('cone.resetPosition')}

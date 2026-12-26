@@ -404,7 +404,7 @@ export function GradientAnchorEditor({ width, height, visible = true, zoom = 1 }
   if (isABVertical) {
     snapLineColor = 'rgba(34,197,94,0.9)'; // 緑
   } else if (isABHorizontal) {
-    snapLineColor = 'rgba(209,20,2,0.9)'; // 赤
+    snapLineColor = 'rgba(40,95,241,0.9)'; // 赤
   } else if (isSnappedToEdgeCenter) {
     snapLineColor = 'rgba(251,146,60,0.9)'; // オレンジ
   }
@@ -519,7 +519,7 @@ export function GradientAnchorEditor({ width, height, visible = true, zoom = 1 }
                 height: 16,
                 borderRadius: 0,
                 lineHeight: 1,
-                color: '#D11402',
+                color: '#285ff1',
               }}
             >
               <Icon name="timer" style={{ fontSize: 10 }} />
@@ -570,7 +570,7 @@ export function GradientAnchorEditor({ width, height, visible = true, zoom = 1 }
                   height: 16,
                   borderRadius: 0,
                   lineHeight: 1,
-                  color: '#D11402',
+                  color: '#285ff1',
                 }}
               >
                 <Icon name="timer" style={{ fontSize: 10 }} />

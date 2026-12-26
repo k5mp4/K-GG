@@ -52,7 +52,7 @@ export function SliderField({
   value,
   onChange,
   format,
-  labelClassName = 'text-xs text-deep',
+  labelClassName = 'text-xs text-k-label',
   defaultValue,
   trackId,
   control = 'number',
@@ -205,7 +205,7 @@ export function SliderField({
           />
         </div>
       ) : (
-        <div className={`${compact ? 'w-[118px]' : 'w-full'} tq-input-number-shell ${disabled ? 'pointer-events-none' : ''}`} style={numberShellStyle}>
+        <div className={`${compact ? 'w-[118px]' : 'w-full'} tq-input-number-shell ${disabled ? 'pointer-events-none' : ''}`} style={numberShellStyle} data-bar-side={displayValue < displayBar ? 'left' : undefined}>
           <InputNumber
             key={`bounded-input-${inputRevision}`}
             className="tq-input-number w-full"

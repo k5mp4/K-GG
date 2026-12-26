@@ -6,7 +6,8 @@ import { Collapsible } from './Collapsible';
 import { Toggle } from './Toggle';
 import { AnimationPropertyControls } from './AnimationPropertyControls';
 import { Icon } from './Icon';
-import { InputColor, InputShuffle, fromNumber } from 'tweeq';
+import { InputColor, fromNumber } from 'tweeq';
+import { ShuffleButton } from './ShuffleButton';
 import { useLanguage } from '../i18n/LanguageProvider';
 
 const D = STORE_DEFAULTS.stretch;
@@ -53,7 +54,7 @@ export function StretchPanel({ showEnabledToggle = true }: StretchPanelProps = {
         <div className="space-y-4 pt-2">
           <div className="flex items-center justify-between border-b border-panel-border/30 pb-3">
             <div>
-              <p className="text-xs text-deep">Scan Position</p>
+              <p className="text-xs text-k-label">Scan Position</p>
               <p className="text-[9px] text-tab-inactive">Auto loops across the composition</p>
             </div>
             <AnimationPropertyControls trackId="stretch.__scan" label="Scan Position" value={0} />
@@ -92,7 +93,7 @@ export function StretchPanel({ showEnabledToggle = true }: StretchPanelProps = {
                 limitKey="stretch.seed"
               />
             </div>
-            <InputShuffle
+            <ShuffleButton
               value={stretch.seed}
               onChange={(seed) => setStretch({ seed })}
               generate={fromNumber(0, 100, 1)}
@@ -101,13 +102,13 @@ export function StretchPanel({ showEnabledToggle = true }: StretchPanelProps = {
               title={t('common.shuffle')}
             />
           </div>
-          <div className="border-t border-cream/40 pt-3 space-y-4">
+          <div className="border-t border-k-control pt-3 space-y-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-deep font-display uppercase tracking-wider">Glow</span>
+              <span className="text-xs text-k-label font-display uppercase tracking-wider">Glow</span>
               <Toggle variant="switch" size="xs" checked={stretch.glowEnabled ?? false} onChange={(v) => setStretch({ glowEnabled: v })} />
             </div>
             <div className="flex items-center justify-between gap-3">
-              <span className="text-xs text-deep font-display uppercase tracking-wider">Glow Tint</span>
+              <span className="text-xs text-k-label font-display uppercase tracking-wider">Glow Tint</span>
               <div className="tq-color-input w-[180px]">
                 <InputColor
                   value={stretch.glowTint ?? D.glowTint}

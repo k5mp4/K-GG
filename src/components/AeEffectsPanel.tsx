@@ -12,7 +12,7 @@ import { PointPositionInput } from './PointPositionInput';
 import { SliderField } from './SliderField';
 import { Toggle } from './Toggle';
 
-const buttonClass = 'bg-cream/10 px-2 py-0.5 text-[10px] text-cream transition-all hover:bg-cream/20 hover:text-k-text disabled:opacity-50';
+const buttonClass = 'bg-k-text/10 px-2 py-0.5 text-[10px] text-k-text transition-all hover:bg-k-text/20 hover:text-k-text disabled:opacity-50';
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 /** A step that divides the range into a few hundred round values. */
@@ -43,14 +43,14 @@ function AeParamControl({ param, value, onChange }: ParamProps) {
     case 'checkbox':
       return (
         <div className="flex items-center justify-between gap-3">
-          <span className="text-xs text-deep">{name}</span>
+          <span className="text-xs text-k-label">{name}</span>
           <Toggle variant="switch" size="xs" checked={value === true} ariaLabel={name} onChange={onChange} />
         </div>
       );
     case 'color':
       return (
         <div className="flex items-center justify-between gap-3" role="group" aria-label={name}>
-          <span className="text-xs text-deep">{name}</span>
+          <span className="text-xs text-k-label">{name}</span>
           <ColorSwatch color={typeof value === 'string' ? value : '#000000'} onChange={onChange} />
         </div>
       );
@@ -132,7 +132,7 @@ function AeEffectRow({ effect, index, count, status, open, onOpenChange, onChang
           type="button"
           aria-expanded={open}
           onClick={() => onOpenChange(!open)}
-          className={`min-w-0 flex-1 truncate bg-transparent text-left text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-fire ${effect.enabled ? 'text-k-text' : 'text-tab-inactive'}`}
+          className={`min-w-0 flex-1 truncate bg-transparent text-left text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge ${effect.enabled ? 'text-k-text' : 'text-tab-inactive'}`}
           title={effect.name}
         >
           {effect.name}
@@ -149,7 +149,7 @@ function AeEffectRow({ effect, index, count, status, open, onOpenChange, onChang
       )}
       {open && (
         <div className="space-y-3 pt-3">
-          {!params && !error && <p className="text-[10px] text-deep">{t('aeEffects.loading')}</p>}
+          {!params && !error && <p className="text-[10px] text-k-label">{t('aeEffects.loading')}</p>}
           {error && <p className="break-words text-[10px] text-red-400">{error}</p>}
           {visible.map(param => (param.kind === 'groupStart' ? (
             <span key={param.index} className="block font-display text-[10px] font-semibold tracking-wide text-cyan-100">{param.name}</span>
@@ -232,7 +232,7 @@ export function AeEffectsPanel() {
 
   return (
     <div className="space-y-3 text-[11px]" data-ae-effects-panel>
-      <p className="text-[10px] text-deep">{t('aeEffects.hint')}</p>
+      <p className="text-[10px] text-k-label">{t('aeEffects.hint')}</p>
       {!service.supported && <p className="text-[10px] text-amber-300">{t('aeEffects.unsupported')}</p>}
       {effects.length > 0 && (
         <ul>
@@ -289,15 +289,15 @@ export function AeEffectsPanel() {
                 </li>
               ))}
             </ul>
-            {catalog && matches.length === 0 && <p className="text-[10px] text-deep">{t('aeEffects.none')}</p>}
-            {!catalog && !error && <p className="text-[10px] text-deep">{t('aeEffects.loading')}</p>}
+            {catalog && matches.length === 0 && <p className="text-[10px] text-k-label">{t('aeEffects.none')}</p>}
+            {!catalog && !error && <p className="text-[10px] text-k-label">{t('aeEffects.loading')}</p>}
             {full && <p className="text-[10px] text-amber-300">{t('aeEffects.full', { count: AE_EFFECTS_MAX })}</p>}
           </div>
           <div className="space-y-1">
-            {catalog?.sharedFolder && <p className="truncate text-[10px] text-deep" title={catalog.sharedFolder}>{catalog.sharedFolder}</p>}
+            {catalog?.sharedFolder && <p className="truncate text-[10px] text-k-label" title={catalog.sharedFolder}>{catalog.sharedFolder}</p>}
             {catalog?.folders.map(folder => (
               <div key={folder} className="flex items-center gap-2">
-                <span className="min-w-0 flex-1 truncate text-[10px] text-deep" title={folder}>{folder}</span>
+                <span className="min-w-0 flex-1 truncate text-[10px] text-k-label" title={folder}>{folder}</span>
                 <button type="button" className={buttonClass} disabled={busy} onClick={() => void load(service.removeFolder(folder))} aria-label={`${t('aeEffects.remove')}: ${folder}`}>×</button>
               </div>
             ))}
@@ -309,7 +309,7 @@ export function AeEffectsPanel() {
         </>
       )}
       {error && <p className="break-words text-[10px] text-red-400">{error}</p>}
-      <p className="text-[10px] text-deep">{t('aeEffects.legal')}</p>
+      <p className="text-[10px] text-k-label">{t('aeEffects.legal')}</p>
     </div>
   );
 }

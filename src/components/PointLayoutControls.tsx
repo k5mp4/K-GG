@@ -37,7 +37,7 @@ export function PointLayoutControls({
               key={axis}
               type="button"
               disabled={disabled || (mode === 'space' && count < 3)}
-              className="bg-k-bg/60 py-1 hover:bg-k-muted disabled:opacity-30"
+              className="bg-k-muted/60 py-1 hover:bg-k-muted disabled:opacity-30"
               onClick={() => onApply(axis, mode)}
             >
               {axis === 0 ? 'X' : 'Y'}
@@ -68,7 +68,7 @@ export function PointLayoutControls({
         <button
           type="button"
           disabled={disabled || (!degrees && scale === 100)}
-          className="mt-1 w-full bg-k-muted py-1 hover:text-fire disabled:opacity-40"
+          className="mt-1 w-full bg-k-muted py-1 hover:text-k-blue-text disabled:opacity-40"
           onClick={() => {
             const ok = onTransform(aspect, degrees, scale / 100);
             setBlocked(!ok);

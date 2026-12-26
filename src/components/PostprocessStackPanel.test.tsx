@@ -160,7 +160,7 @@ describe('Effect Stack accessibility', () => {
 });
 
 describe('Effect Stack row switch', () => {
-  it('keeps a small ON/OFF text inside the row switch', () => {
+  it('names the layer and exposes the state on the row switch', () => {
     const html = renderToStaticMarkup(
       <LanguageProvider>
         <EffectStackPanelView
@@ -177,7 +177,7 @@ describe('Effect Stack row switch', () => {
         />
       </LanguageProvider>,
     );
-    expect(html).toMatch(/role="switch"[^>]*aria-label="Enable Noise"[^]*?text-\[7px\][^>]*>Off</);
+    expect(html).toMatch(/role="switch" aria-checked="false" aria-label="Enable Noise"/);
   });
 });
 

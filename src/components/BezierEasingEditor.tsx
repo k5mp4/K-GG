@@ -124,7 +124,7 @@ export function BezierEasingEditor({ compact = false }: { compact?: boolean }) {
       {/* Enable toggle */}
       <div className="flex items-center justify-start gap-2 pr-6">
         <div>
-          <span className="block text-xs text-deep">{t('animation.loopTiming')}</span>
+          <span className="block text-xs text-k-label">{t('animation.loopTiming')}</span>
           <span className="block text-[9px] text-tab-inactive">{t('animation.autoTracksOnly')}</span>
         </div>
         <Toggle
@@ -151,7 +151,7 @@ export function BezierEasingEditor({ compact = false }: { compact?: boolean }) {
           aria-label={t('animation.cubicBezier')}
           title={t('animation.cubicBezier')}
           onClick={() => setCurveOpen(open => !open)}
-          className={`mx-auto flex h-9 w-9 items-center justify-center border bg-fire/10 transition-colors disabled:opacity-40 ${curveOpen ? 'border-fire' : 'border-fire/50 hover:border-fire'}`}
+          className={`mx-auto flex h-9 w-9 items-center justify-center border bg-k-blue-line/10 transition-colors disabled:opacity-40 ${curveOpen ? 'border-k-edge' : 'border-k-border hover:border-k-control'}`}
         >
           <svg viewBox="0 0 1 1" aria-hidden="true" className="h-6 w-6 overflow-visible">
             <path
@@ -160,7 +160,7 @@ export function BezierEasingEditor({ compact = false }: { compact?: boolean }) {
               stroke="currentColor"
               strokeWidth="0.09"
               strokeLinecap="round"
-              className="text-fire"
+              className="text-k-blue-text"
             />
           </svg>
         </button>
@@ -211,7 +211,7 @@ export function BezierEasingEditor({ compact = false }: { compact?: boolean }) {
               setAnimation({ easing: { ...easing, p2: newP2, linkMode: key } });
             }}
             className={`flex-1 py-1 rounded-none text-[10px] ${
-              easing.linkMode === key ? 'bg-fire text-k-text' : 'bg-k-surface hover:bg-k-muted text-k-text/80'
+              easing.linkMode === key ? 'k-blue-face text-k-text' : 'bg-k-surface hover:bg-k-muted text-k-text/80'
             }`}
           >
             {label}
@@ -233,7 +233,7 @@ export function BezierEasingEditor({ compact = false }: { compact?: boolean }) {
               key={key}
               onClick={() => applyPreset(key)}
               className={`text-[10px] py-1 rounded-none transition-colors ${
-                isActive ? 'bg-fire text-k-text' : 'bg-k-surface hover:bg-k-muted text-k-text/80'
+                isActive ? 'k-blue-face text-k-text' : 'bg-k-surface hover:bg-k-muted text-k-text/80'
               }`}
             >
               {localizeUiLabel(label, language)}
@@ -244,7 +244,7 @@ export function BezierEasingEditor({ compact = false }: { compact?: boolean }) {
 
       <div className="space-y-2 border-t border-panel-border/30 pt-3">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs text-deep">{t('animation.beatSync')}</span>
+          <span className="text-xs text-k-label">{t('animation.beatSync')}</span>
           <Toggle
             variant="switch"
             size="xs"
@@ -274,13 +274,13 @@ export function BezierEasingEditor({ compact = false }: { compact?: boolean }) {
                     e.currentTarget.blur();
                   }
                 }}
-                className="mt-1 w-full bg-k-bg border border-k-muted/50 px-2 py-1 text-xs text-k-text outline-none focus:border-fire"
+                className="mt-1 w-full bg-k-bg border border-k-border px-2 py-1 text-xs text-k-text outline-none focus:border-k-edge"
               />
             </label>
             <button
               type="button"
               onClick={tapBpm}
-              className="mt-4 flex h-[26px] items-center justify-center border border-fire/50 bg-fire/10 px-2 text-[10px] font-display uppercase tracking-wider text-fire transition-colors hover:bg-fire hover:text-k-text focus:outline-none focus-visible:ring-2 focus-visible:ring-fire"
+              className="mt-4 flex h-[26px] items-center justify-center border border-k-control bg-k-muted/60 px-2 text-[10px] font-display uppercase tracking-wider text-k-blue-text transition-colors hover:k-blue-face hover:text-k-text focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge"
               title="Tap BPM"
             >
               {tapCount > 1 ? `${tapCount} Tap` : 'Tap'}
@@ -298,7 +298,7 @@ export function BezierEasingEditor({ compact = false }: { compact?: boolean }) {
                   onClick={() => updateBeatSync({ rate })}
                   className={`py-1 rounded-none text-[10px] ${
                     beatRate === rate
-                      ? 'bg-fire text-k-text'
+                      ? 'k-blue-face text-k-text'
                       : 'bg-k-surface hover:bg-k-muted text-k-text/80'
                   }`}
                 >
@@ -311,7 +311,7 @@ export function BezierEasingEditor({ compact = false }: { compact?: boolean }) {
           <div className="grid grid-cols-2 gap-2">
             <div className="block text-[10px] text-tab-inactive">
               Loop
-              <div className="mt-1 flex h-[26px] items-center border border-k-muted/50 bg-k-bg px-2 text-xs text-k-text">
+              <div className="mt-1 flex h-[26px] items-center border border-k-border bg-k-bg px-2 text-xs text-k-text">
                 {BEAT_SYNC_BEATS_PER_LOOP} beats
               </div>
             </div>
@@ -325,7 +325,7 @@ export function BezierEasingEditor({ compact = false }: { compact?: boolean }) {
                     onClick={() => updateBeatSync({ subdivision })}
                     className={`py-1 rounded-none text-[10px] ${
                       beatSync.subdivision === subdivision
-                        ? 'bg-fire text-k-text'
+                        ? 'k-blue-face text-k-text'
                         : 'bg-k-surface hover:bg-k-muted text-k-text/80'
                     }`}
                   >

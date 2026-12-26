@@ -39,11 +39,11 @@ export function PropertyModulesSettingsPanel({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden border border-cream/40 bg-k-surface shadow-2xl animate-in fade-in zoom-in duration-200"
+        className="relative flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden border border-k-control bg-k-surface shadow-2xl animate-in fade-in zoom-in duration-200"
       >
-        <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between border-b border-cream/40 bg-k-surface p-4">
+        <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between border-b border-k-control bg-k-surface p-4">
           <h2 id={titleId} className="flex items-center gap-2 text-lg font-display font-bold text-k-text">
-            <Icon name="settings" className="text-[20px] text-fire" />
+            <Icon name="settings" className="text-[20px] text-k-blue-text" />
             {t('settings.title')}
           </h2>
           <IconButton
@@ -56,18 +56,18 @@ export function PropertyModulesSettingsPanel({
         </div>
 
         <div className="space-y-5 overflow-y-auto p-6 scrollbar-thin">
-          {onLayoutModeChange && <div className="border border-cream/20 bg-k-bg/55 p-4">
+          {onLayoutModeChange && <div className="border border-k-border bg-k-bg/55 p-4">
             <p className="text-sm font-display font-semibold text-k-text">{t('settings.layout')}</p>
             <p className="mt-1 text-xs leading-relaxed text-tab-inactive">{t('settings.vjDescription')}</p>
             <div className="mt-3 grid grid-cols-2 gap-2" role="radiogroup" aria-label={t('settings.layout')}>
               {(['editor', 'vj'] as const).map(mode => <button key={mode} type="button" role="radio" aria-checked={layoutMode === mode}
                 onClick={() => onLayoutModeChange(mode)}
-                className={`border px-3 py-2 text-xs font-display font-bold focus-visible:ring-2 focus-visible:ring-fire ${layoutMode === mode ? 'border-fire bg-fire/15 text-cream' : 'border-cream/20 bg-k-surface text-tab-inactive'}`}>
+                className={`border px-3 py-2 text-xs font-display font-bold focus-visible:ring-2 focus-visible:ring-k-edge ${layoutMode === mode ? 'k-blue-face text-k-text border-transparent' : 'border-k-border bg-k-surface text-tab-inactive'}`}>
                 {t(mode === 'editor' ? 'settings.editorLayout' : 'settings.vjLayout')}
               </button>)}
             </div>
           </div>}
-          <div className="border border-cream/20 bg-k-bg/55 p-4">
+          <div className="border border-k-border bg-k-bg/55 p-4">
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-display font-semibold uppercase tracking-wider text-k-text">
@@ -89,16 +89,16 @@ export function PropertyModulesSettingsPanel({
             </div>
           </div>
 
-          <div className="flex items-center justify-between border-t border-cream/20 pt-4">
-            <span className="text-[10px] font-display font-semibold uppercase tracking-widest text-deep">
+          <div className="flex items-center justify-between border-t border-k-border pt-4">
+            <span className="text-[10px] font-display font-semibold uppercase tracking-widest text-k-label">
               {t('settings.currentMode')}
             </span>
-            <span className={`text-[10px] font-display font-bold uppercase tracking-widest ${hoverSwitchEnabled ? 'text-fire' : 'text-cream'}`}>
+            <span className={`text-[10px] font-display font-bold uppercase tracking-widest ${hoverSwitchEnabled ? 'text-k-blue-text' : 'text-k-text'}`}>
               {hoverSwitchEnabled ? t('settings.hover') : t('settings.clickOnly')}
             </span>
           </div>
 
-          {onHistogramEnabledChange && <div className="border border-cream/20 bg-k-bg/55 p-4">
+          {onHistogramEnabledChange && <div className="border border-k-border bg-k-bg/55 p-4">
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-display font-semibold uppercase tracking-wider text-k-text">{t('settings.histogram')}</p>
@@ -115,7 +115,7 @@ export function PropertyModulesSettingsPanel({
             </div>
           </div>}
 
-          <div className="border border-cream/20 bg-k-bg/55 p-4">
+          <div className="border border-k-border bg-k-bg/55 p-4">
             <p className="text-sm font-display font-semibold uppercase tracking-wider text-k-text">{t('settings.language')}</p>
             <p className="mt-1 text-xs leading-relaxed text-tab-inactive">{t('settings.languageDescription')}</p>
             <div className="mt-3 grid grid-cols-2 gap-2" role="radiogroup" aria-label={t('settings.language')}>
@@ -126,7 +126,7 @@ export function PropertyModulesSettingsPanel({
                   role="radio"
                   aria-checked={language === option}
                   onClick={() => setLanguage(option)}
-                  className={`border px-3 py-2 text-xs font-display font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-fire ${language === option ? 'border-fire bg-fire/15 text-cream' : 'border-cream/20 bg-k-surface text-tab-inactive hover:text-k-text'}`}
+                  className={`border px-3 py-2 text-xs font-display font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge ${language === option ? 'k-blue-face text-k-text border-transparent' : 'border-k-border bg-k-surface text-tab-inactive hover:text-k-text'}`}
                 >
                   {t(option === 'ja' ? 'settings.japanese' : 'settings.english')}
                 </button>
@@ -147,7 +147,7 @@ export function PropertyModulesSettingsPanel({
               <button
                 type="button"
                 onClick={onRefreshApp}
-                className="inline-flex shrink-0 items-center gap-1.5 border border-amber-300/50 bg-amber-300/10 px-3 py-2 text-[10px] font-display font-bold uppercase tracking-wider text-amber-200 transition-colors hover:bg-amber-300/20 hover:text-k-text focus:outline-none focus-visible:ring-2 focus-visible:ring-fire"
+                className="inline-flex shrink-0 items-center gap-1.5 border border-amber-300/50 bg-amber-300/10 px-3 py-2 text-[10px] font-display font-bold uppercase tracking-wider text-amber-200 transition-colors hover:bg-amber-300/20 hover:text-k-text focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge"
               >
                 <Icon name="restart" className="text-[14px]" />
                 {t('common.refreshApp')}

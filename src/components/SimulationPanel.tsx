@@ -23,7 +23,7 @@ export function SimulationPanel() {
     useSimulationStore.setState({ editing: true });
     return () => useSimulationStore.setState({ editing: false });
   }, [session, values?.paused]);
-  const button = 'border border-panel-border px-2 py-2 text-xs hover:border-fire focus-visible:outline-fire';
+  const button = 'border border-panel-border px-2 py-2 text-xs hover:border-k-control focus-visible:outline-k-edge';
   if (failed) return <p role="status" className="text-xs text-red-300">{t('simulation.failed')}</p>;
   if (!enabled || !values) return <p className="text-xs text-tab-inactive">{t(enabled ? 'stack.status.loading' : 'simulation.launch')}</p>;
   return (
@@ -31,7 +31,7 @@ export function SimulationPanel() {
       <p className="text-xs leading-relaxed text-tab-inactive">{t('simulation.hint')}</p>
       <div className="grid grid-cols-3">
         {(['fluid', 'dots', 'both'] as const).map((mode, i) =>
-          <button key={mode} type="button" className={button + ' aria-pressed:bg-fire/20 aria-pressed:text-fire'} aria-pressed={values.mode === i} onClick={() => update('mode', i)}>{t(`simulation.${mode}`)}</button>)}
+          <button key={mode} type="button" className={button + ' aria-pressed:k-blue-face aria-pressed:text-k-text'} aria-pressed={values.mode === i} onClick={() => update('mode', i)}>{t(`simulation.${mode}`)}</button>)}
       </div>
       <div className="flex items-center justify-between text-xs">
         {t('simulation.auto')}
@@ -42,7 +42,7 @@ export function SimulationPanel() {
           <legend className="text-xs text-k-text">{t('simulation.particleColor')}</legend>
           <div className="grid grid-cols-2">
             {(['position', 'random', 'age', 'randomAge'] as const).map((key, index) => (
-              <button key={key} type="button" className={button + ' aria-pressed:bg-fire/20 aria-pressed:text-fire'}
+              <button key={key} type="button" className={button + ' aria-pressed:k-blue-face aria-pressed:text-k-text'}
                 aria-pressed={values.colorMode === index} onClick={() => update('colorMode', index)}>
                 {t(`simulation.${key}`)}
               </button>

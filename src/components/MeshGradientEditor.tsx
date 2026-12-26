@@ -37,8 +37,8 @@ const MESH_RAMP_GUIDE_SAMPLES = 28;
 const GUIDE_SWATCH_U = 0.94;
 /** Pointer travel (px) below which a press counts as a click instead of a drag. */
 const CLICK_SLOP_PX = 3;
-const ACCENT = '#D11402';
-const INK = '#f0ead9';
+const ACCENT = '#285ff1';
+const INK = '#e6eeff';
 
 type PickerTarget = { kind: 'point'; index: number } | { kind: 'stop'; index: number };
 
@@ -126,13 +126,13 @@ const toolbarButtonStyle: React.CSSProperties = {
 };
 
 function ToolbarDivider() {
-  return <span aria-hidden="true" style={{ width: 1, alignSelf: 'stretch', margin: '3px 2px', background: 'rgba(240,234,217,.18)' }} />;
+  return <span aria-hidden="true" style={{ width: 1, alignSelf: 'stretch', margin: '3px 2px', background: 'rgba(230,238,255,.18)' }} />;
 }
 
 function Stepper({ label, value, onChange }: { label: string; value: number; onChange: (next: number) => void }) {
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 1 }}>
-      <span style={{ padding: '0 3px 0 4px', fontSize: 9, color: 'rgba(240,234,217,.62)', letterSpacing: '.04em' }}>{label}</span>
+      <span style={{ padding: '0 3px 0 4px', fontSize: 9, color: 'rgba(230,238,255,.62)', letterSpacing: '.04em' }}>{label}</span>
       <button type="button" aria-label={`Fewer ${label.toLowerCase()}`} disabled={value <= MESH_GRID_MIN} onClick={() => onChange(value - 1)} style={{ ...toolbarButtonStyle, minWidth: 18, padding: 0, opacity: value <= MESH_GRID_MIN ? 0.35 : 1 }}>−</button>
       <span aria-label={`${label} ${value}`} style={{ minWidth: 12, textAlign: 'center', fontSize: 10, fontVariantNumeric: 'tabular-nums' }}>{value}</span>
       <button type="button" aria-label={`More ${label.toLowerCase()}`} disabled={value >= MESH_GRID_MAX} onClick={() => onChange(value + 1)} style={{ ...toolbarButtonStyle, minWidth: 18, padding: 0, opacity: value >= MESH_GRID_MAX ? 0.35 : 1 }}>+</button>
@@ -660,7 +660,7 @@ export function MeshGradientEditor({ width, height, visible = true, zoom = 1 }: 
           gap: 2,
           whiteSpace: 'nowrap',
           padding: 3,
-          border: '1px solid rgba(240,234,217,.16)',
+          border: '1px solid var(--color-k-border)',
           borderRadius: 8,
           background: 'rgba(20,20,28,.88)',
           boxShadow: '0 6px 18px rgba(0,0,0,.4)',
@@ -681,9 +681,9 @@ export function MeshGradientEditor({ width, height, visible = true, zoom = 1 }: 
               onClick={() => setMeshColorMode(mode)}
               style={{
                 ...toolbarButtonStyle,
-                background: colorMode === mode ? 'rgba(209,20,2,.22)' : 'transparent',
+                background: colorMode === mode ? 'rgba(40,95,241,.22)' : 'transparent',
                 borderColor: colorMode === mode ? ACCENT : 'transparent',
-                color: colorMode === mode ? '#ffb4a8' : 'rgba(240,234,217,.75)',
+                color: colorMode === mode ? '#e6eeff' : 'rgba(230,238,255,.75)',
               }}
             >
               {mode === 'ramp' ? 'Ramp' : 'Direct'}
@@ -698,9 +698,9 @@ export function MeshGradientEditor({ width, height, visible = true, zoom = 1 }: 
           onClick={() => setGradient({ mesh: smooth ? { ...mesh, surface: undefined } : smoothStraightVertices({ ...mesh, surface: 'smooth' }) })}
           style={{
             ...toolbarButtonStyle,
-            background: smooth ? 'rgba(209,20,2,.22)' : 'transparent',
+            background: smooth ? 'rgba(40,95,241,.22)' : 'transparent',
             borderColor: smooth ? ACCENT : 'transparent',
-            color: smooth ? '#ffb4a8' : 'rgba(240,234,217,.75)',
+            color: smooth ? '#e6eeff' : 'rgba(230,238,255,.75)',
           }}
         >
           Smooth
@@ -712,7 +712,7 @@ export function MeshGradientEditor({ width, height, visible = true, zoom = 1 }: 
         <button type="button" title="Make every edge straight" onClick={straightenMeshHandles} style={toolbarButtonStyle}>Straighten</button>
         <button type="button" title="Reset the mesh to its default shape" onClick={() => { setPicker(null); resetMeshGradient(); }} style={toolbarButtonStyle}>Reset</button>
         {guideRepeatTruncated && (
-          <span style={{ padding: '0 6px', fontSize: 9, color: 'rgba(240,234,217,.6)' }}>{`Guides: 1st of ${rampRepeat} cycles`}</span>
+          <span style={{ padding: '0 6px', fontSize: 9, color: 'rgba(230,238,255,.6)' }}>{`Guides: 1st of ${rampRepeat} cycles`}</span>
         )}
       </div>
 

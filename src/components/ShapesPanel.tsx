@@ -103,14 +103,14 @@ export function ShapesPanel() {
               type="button"
               onClick={() => inputRef.current?.click()}
               disabled={loading}
-              className="bg-cream/10 px-2 py-0.5 text-[10px] text-cream transition-all hover:bg-cream/20 hover:text-k-text disabled:opacity-50"
+              className="bg-k-text/10 px-2 py-0.5 text-[10px] text-k-text transition-all hover:bg-k-text/20 hover:text-k-text disabled:opacity-50"
             >
               {loading ? 'Loading...' : t('shapes.svgLoad')}
             </button>
             <input ref={inputRef} type="file" accept=".svg,image/svg+xml" onChange={handleFileChange} className="hidden" />
           </div>
           {shapes.source === 'custom' && (customMask ? (
-            <p className="truncate text-[10px] text-deep">{customName}</p>
+            <p className="truncate text-[10px] text-k-label">{customName}</p>
           ) : (
             <p className="text-[10px] text-amber-300">{t('shapes.svgMissing')}</p>
           ))}
@@ -126,7 +126,7 @@ export function ShapesPanel() {
           ]}
           onChange={(value) => setShapes({ colorMode: value as ShapesColorMode })}
         />
-        {!recolours && <p className="text-[10px] leading-relaxed text-deep">{t('shapes.colorOriginalNote')}</p>}
+        {!recolours && <p className="text-[10px] leading-relaxed text-k-label">{t('shapes.colorOriginalNote')}</p>}
         <SliderField label="Scale" value={shapes.scale} limitKey="shapes.scale" format={percent} disabled={disabled} onChange={(scale) => setShapes({ scale })} />
         <SliderField label="Offset X" value={shapes.offsetX} limitKey="shapes.offsetX" format={twoDecimals} disabled={disabled} onChange={(offsetX) => setShapes({ offsetX })} />
         <SliderField label="Offset Y" value={shapes.offsetY} limitKey="shapes.offsetY" format={twoDecimals} disabled={disabled} onChange={(offsetY) => setShapes({ offsetY })} />
@@ -183,7 +183,7 @@ export function ShapesPanel() {
           </>
         )}
         <div className="flex items-center justify-between gap-3">
-          <span className="text-xs text-deep">{t('shapes.transparentBackground')}</span>
+          <span className="text-xs text-k-label">{t('shapes.transparentBackground')}</span>
           <Toggle
             variant="switch"
             size="xs"

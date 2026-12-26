@@ -1,4 +1,7 @@
+import { useState, useSyncExternalStore } from 'react';
 import { useLanguage } from '../i18n/LanguageProvider';
+import { getRiveControls, subscribeRiveUi } from '../lib/riveUi';
+import { RiveSwitch } from './RiveSwitch';
 
 interface ToggleProps {
   checked: boolean;
@@ -12,27 +15,16 @@ interface ToggleProps {
 
 export function Toggle({ checked, onChange, size = 'md', variant = 'checkbox', className = '', ariaLabel, tabIndex }: ToggleProps) {
   const { t } = useLanguage();
+  const loadedRive = useSyncExternalStore(subscribeRiveUi, getRiveControls, getRiveControls);
+  const [riveFailed, setRiveFailed] = useState(false);
   if (variant === 'switch') {
-    const trackSize = size === 'xs'
-      ? 'h-5 w-10'
-      : size === 'sm'
-      ? 'h-5 w-11'
-      : 'h-6 w-[58px]';
-    const knobSize = size === 'xs' || size === 'sm'
-      ? 'h-4 w-4'
-      : 'h-5 w-5';
-    const knobTranslate = size === 'xs'
-      ? 'translate-x-[20px]'
-      : size === 'sm'
-      ? 'translate-x-[23px]'
-      : 'translate-x-[33px]';
-    const labelClass = size === 'xs' ? 'text-[7px]' : 'text-[8px]';
-    const labelPosition = checked
-      ? (size === 'xs' ? 'left-1.5 text-cream' : 'left-2 text-cream')
-      : (size === 'xs' ? 'right-1.5 text-deep' : 'right-2 text-deep');
-    const arrowSize = size === 'xs'
-      ? 'border-y-[3px] border-l-[4px]'
-      : 'border-y-[4px] border-l-[5px]';
+    // Drawn by Rive once it has loaded, with a CSS look like Tweeq's InputSwitch until
+    // then. It stays a button so that rows can use role="switch", roving tabIndex and
+    // Alt+click (solo).
+    const rive = riveFailed ? null : loadedRive;
+    const trackSize = size === 'md' ? 'h-6 w-12' : 'h-5 w-10';
+    const knobSize = size === 'md' ? 'h-4 w-4' : 'h-3 w-3';
+    const knobTranslate = size === 'md' ? 'translate-x-6' : 'translate-x-5';
 
     return (
       <button
@@ -42,30 +34,26 @@ export function Toggle({ checked, onChange, size = 'md', variant = 'checkbox', c
         aria-label={ariaLabel ?? (checked ? t('common.enabled') : t('common.disabled'))}
         tabIndex={tabIndex}
         onClick={() => onChange(!checked)}
-        className={`group relative shrink-0 inline-flex items-center rounded-full border px-0 py-0 transition-all duration-200 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-fire focus-visible:ring-offset-1 focus-visible:ring-offset-black ${
+        className={`relative shrink-0 inline-flex items-center rounded-full border p-0 transition-colors duration-150 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge focus-visible:ring-offset-1 focus-visible:ring-offset-k-bg ${
           trackSize
         } ${
-          checked
-            ? 'border-fire bg-fire shadow-[0_0_18px_rgba(209,20,2,0.28)]'
-            : 'border-cream/35 bg-k-surface shadow-[inset_0_0_0_1px_rgba(0,0,0,0.65)] hover:border-cream/70'
+          rive
+            ? 'border-transparent bg-transparent'
+            : checked
+              ? 'border-k-text bg-k-text shadow-[0_0_0_1px_var(--color-k-bg)]'
+              : 'border-k-control bg-k-muted shadow-[0_0_0_1px_var(--color-k-bg)] hover:border-k-label'
         } ${className}`}
       >
-        <span
-          className={`absolute inset-y-0 flex items-center font-display ${labelClass} font-bold uppercase leading-none transition-colors ${labelPosition}`}
-        >
-          {checked ? t('common.on') : t('common.off')}
-        </span>
-        <span
-          className={`absolute left-0.5 top-1/2 -translate-y-1/2 rounded-full bg-cream text-k-bg shadow-[0_1px_5px_rgba(0,0,0,0.45)] transition-transform duration-200 ease-out ${
-            knobSize
-          } ${checked ? knobTranslate : 'translate-x-0'}`}
-        >
+        {rive ? (
+          <RiveSwitch ui={rive} checked={checked} scale={size === 'md' ? 1 : 40 / 48} onError={() => setRiveFailed(true)} />
+        ) : (
           <span
-            className={`absolute left-1/2 top-1/2 h-0 w-0 -translate-x-[35%] -translate-y-1/2 ${arrowSize} border-y-transparent border-l-current transition-transform duration-200 ${
-              checked ? 'rotate-180' : ''
-            }`}
+            aria-hidden="true"
+            className={`absolute left-[3px] top-1/2 -translate-y-1/2 rounded-full transition-[translate,background-color] duration-150 ease-out motion-reduce:transition-none ${
+              knobSize
+            } ${checked ? `bg-k-bg ${knobTranslate}` : 'bg-k-label translate-x-0'}`}
           />
-        </span>
+        )}
       </button>
     );
   }
@@ -81,10 +69,10 @@ export function Toggle({ checked, onChange, size = 'md', variant = 'checkbox', c
       aria-label={ariaLabel ?? (checked ? t('common.enabled') : t('common.disabled'))}
       onClick={() => onChange(!checked)}
       style={{ width: box, height: box, padding: 0, background: 'none' }}
-      className={`shrink-0 inline-flex items-center justify-center cursor-pointer rounded-none border-2 transition-colors duration-150 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-fire focus-visible:ring-offset-1 focus-visible:ring-offset-black ${
+      className={`shrink-0 inline-flex items-center justify-center cursor-pointer rounded-none border-2 transition-colors duration-150 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge focus-visible:ring-offset-1 focus-visible:ring-offset-black ${
         checked
-          ? 'bg-fire border-fire'
-          : 'bg-transparent border-k-muted hover:border-k-text'
+          ? 'bg-k-blue border-k-control'
+          : 'bg-transparent border-k-control hover:border-k-control'
       } ${className}`}
     >
       <svg
@@ -96,7 +84,7 @@ export function Toggle({ checked, onChange, size = 'md', variant = 'checkbox', c
       >
         <polyline
           points="1,4 3.5,6.5 9,1"
-          stroke="white"
+          stroke="var(--color-k-text)"
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"

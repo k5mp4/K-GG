@@ -30,8 +30,8 @@ export function AnimatedButton ({ onClick, isActive, children, className = '', t
             ref={btnRef} // useRefとボタンが繋がる
             onClick={handleClick}
             title={title}
-            className={`py-1.5 rounded-none text-xs font-display uppercase tracking-wider transition-colors text-k-text focus:outline-none focus-visible:ring-2 focus-visible:ring-fire ${
-            isActive ? 'bg-fire' : 'bg-k-muted hover:bg-[#3D3D3D]'
+            className={`py-1.5 rounded-none text-xs font-display uppercase tracking-wider transition-colors text-k-text focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge ${
+            isActive ? 'k-blue-face' : 'bg-k-muted hover:bg-k-border'
       } ${className}`}
    
     >

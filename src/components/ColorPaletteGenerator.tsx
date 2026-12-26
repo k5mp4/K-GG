@@ -167,14 +167,14 @@ export function ColorPaletteGenerator() {
   return (
     <section className="space-y-4">
       <div className="min-w-0">
-        <label className="mb-1 block text-[9px] font-display uppercase tracking-wider text-cream/80">
+        <label className="mb-1 block text-[9px] font-display uppercase tracking-wider text-k-text/80">
           {t('gradient.generatorBaseColor')}
         </label>
         <ColorSwatch color={generatorBaseColor} onChange={setGeneratorBaseColor} />
       </div>
 
       <div className="space-y-1.5">
-        <label className="block text-[10px] font-display font-semibold uppercase tracking-wider text-k-muted">
+        <label className="block text-[10px] font-display font-semibold uppercase tracking-wider text-k-label">
           {t('gradient.generatorPreview')}
         </label>
         <div
@@ -197,8 +197,8 @@ export function ColorPaletteGenerator() {
                 key={index}
                 type="button"
                 className={isSelected
-                  ? 'relative min-w-0 flex-1 ring-2 ring-inset ring-cream focus-visible:outline-none'
-                  : 'relative min-w-0 flex-1 hover:ring-1 hover:ring-inset hover:ring-cream/70 focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cream'}
+                  ? 'relative min-w-0 flex-1 ring-2 ring-inset ring-k-edge focus-visible:outline-none'
+                  : 'relative min-w-0 flex-1 hover:ring-1 hover:ring-inset hover:ring-k-control focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-k-edge'}
                 style={{ backgroundColor: stop.color }}
                 onClick={() => setEditingStopIndex((current) => current === index ? null : index)}
                 aria-label={stopLabel + ': ' + stop.color}
@@ -224,14 +224,14 @@ export function ColorPaletteGenerator() {
         <button
           type="button"
           onClick={handleShuffleGenerator}
-          className="bg-k-bg/60 py-2 text-[10px] font-display font-bold uppercase tracking-wider text-cream transition-colors hover:bg-cream/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fire"
+          className="bg-k-muted/60 py-2 text-[10px] font-display font-bold uppercase tracking-wider text-k-text transition-colors hover:bg-k-text/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-k-edge"
         >
           {t('common.shuffle')}
         </button>
         <button
           type="button"
           onClick={handleApplyGeneratedGradient}
-          className="bg-cream py-2 text-[10px] font-display font-bold uppercase tracking-wider text-k-bg transition-colors hover:bg-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fire"
+          className="bg-k-text py-2 text-[10px] font-display font-bold uppercase tracking-wider text-k-bg transition-colors hover:bg-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-k-edge"
         >
           {t('gradient.generatorApply')}
         </button>
@@ -248,7 +248,7 @@ export function ColorPaletteGenerator() {
             type="button"
             onClick={handleResetEditedStop}
             disabled={!selectedStopIsEdited}
-            className="bg-k-bg/60 px-2 py-1 text-[10px] text-cream transition-colors hover:bg-cream/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fire disabled:cursor-not-allowed disabled:opacity-40"
+            className="bg-k-muted/60 px-2 py-1 text-[10px] text-k-text transition-colors hover:bg-k-text/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-k-edge disabled:cursor-not-allowed disabled:opacity-40"
           >
             {t('gradient.generatorResetStop')}
           </button>

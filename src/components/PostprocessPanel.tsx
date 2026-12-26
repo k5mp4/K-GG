@@ -92,11 +92,11 @@ function PostprocessControlGroup({ title, hint, defaultOpen = true, children }: 
   const [isOpen, setIsOpen] = useState(defaultOpen);
 
   return (
-    <div className="border border-cream/35 bg-k-surface/45">
+    <div className="border border-k-control bg-k-surface/45">
       <button
         type="button"
         onClick={() => setIsOpen((value) => !value)}
-        className="flex w-full items-center justify-between px-3 py-2 text-left text-xs font-display uppercase tracking-wider text-deep hover:bg-k-muted/40"
+        className="flex w-full items-center justify-between px-3 py-2 text-left text-xs font-display uppercase tracking-wider text-k-label hover:bg-k-muted/40"
         aria-expanded={isOpen}
       >
         <span className={hint ? 'hint-label' : undefined} title={hint}>{title}</span>
@@ -152,7 +152,7 @@ function ParticleLifeGraph({
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = '#141414';
+    ctx.fillStyle = '#0b0c0f';
     ctx.fillRect(0, 0, w, h);
 
     const padX = 10;
@@ -216,7 +216,7 @@ function ParticleLifeGraph({
       if (i === 0) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
     }
-    ctx.strokeStyle = '#F0EAD9';
+    ctx.strokeStyle = '#e6eeff';
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
@@ -227,12 +227,12 @@ function ParticleLifeGraph({
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
-        <span className="text-[10px] font-display uppercase tracking-wider text-deep">{label}</span>
+        <span className="text-[10px] font-display uppercase tracking-wider text-k-label">{label}</span>
         <span className="text-[10px] tabular-nums text-k-text">{Math.round(clamp01(value) * 100)}%</span>
       </div>
       <canvas
         ref={canvasRef}
-        className="block h-[58px] w-full border border-cream/25 bg-[#141414]"
+        className="block h-[58px] w-full border border-k-border bg-k-bg"
       />
     </div>
   );
@@ -300,7 +300,7 @@ export function ManualDistortControls({ title, value: manualDistort, defaults = 
         <Collapsible isOpen={!showEnabledToggle || manualDistort.enabled}>
           <div className="space-y-4 pt-2">
             <div>
-              <label className="block text-xs mb-1 text-deep">Brush Mode</label>
+              <label className="block text-xs mb-1 text-k-label">Brush Mode</label>
               <InputRadio
                 value={manualDistort.mode}
                 options={['warp', 'swirl', 'spiky'] as const}
@@ -338,8 +338,8 @@ export function ManualDistortControls({ title, value: manualDistort, defaults = 
               format={(v) => `${Math.round(v * 100)}%`}
               limitKey="manualDistort.maxDisplacement"
             />
-            <div className="flex items-center justify-between border-t border-cream/40 pt-3">
-              <span className="text-xs text-deep font-display uppercase tracking-wider">Overlay</span>
+            <div className="flex items-center justify-between border-t border-k-control pt-3">
+              <span className="text-xs text-k-label font-display uppercase tracking-wider">Overlay</span>
               <Toggle
                 variant="switch"
                 size="xs"
@@ -666,13 +666,13 @@ export function PostprocessPanel({
                 />
               )}
               <div>
-                <label className="block text-xs mb-1 text-deep">Feature</label>
+                <label className="block text-xs mb-1 text-k-label">Feature</label>
                 <div className="flex gap-1">
                   {VORONOI_FEATURES.map(([value, label]) => (
                     <button
                       key={value}
                       onClick={() => setPostprocess({ voronoiFeature: value })}
-                      className={`flex-1 text-xs py-1 rounded-none ${postprocess.voronoiFeature === value ? 'bg-fire text-k-text' : 'bg-k-muted hover:bg-k-muted/70 text-k-text'}`}
+                      className={`flex-1 text-xs py-1 rounded-none ${postprocess.voronoiFeature === value ? 'k-blue-face text-k-text' : 'bg-k-muted hover:bg-k-muted/70 text-k-text'}`}
                     >
                       {label}
                     </button>
@@ -708,7 +708,7 @@ export function PostprocessPanel({
                     <div className="space-y-4" title={t('postprocess.glassTile.facetedHelp')}>
                       <SliderField
                         label="Facet Density"
-                        labelClassName="hint-label text-xs text-deep"
+                        labelClassName="hint-label text-xs text-k-label"
                         value={postprocess.glassTileFacetDensity}
                         onChange={(v) => setPostprocess({ glassTileFacetDensity: v })}
                         format={(v) => v.toFixed(1)}
@@ -716,7 +716,7 @@ export function PostprocessPanel({
                       />
                       <SliderField
                         label="Facet Depth"
-                        labelClassName="hint-label text-xs text-deep"
+                        labelClassName="hint-label text-xs text-k-label"
                         value={postprocess.glassTileFacetDepth}
                         onChange={(v) => setPostprocess({ glassTileFacetDepth: v })}
                         format={(v) => `${Math.round(v * 100)}%`}
@@ -724,7 +724,7 @@ export function PostprocessPanel({
                       />
                       <SliderField
                         label="Rotation"
-                        labelClassName="hint-label text-xs text-deep"
+                        labelClassName="hint-label text-xs text-k-label"
                         value={postprocess.glassTileRotation}
                         onChange={(v) => setPostprocess({ glassTileRotation: v })}
                         format={(v) => `${Math.round(v)}°`}
@@ -843,7 +843,7 @@ export function PostprocessPanel({
                     <div className="space-y-4" title={t('postprocess.glass.rippleHelp')}>
                       <SliderField
                         label="Frequency"
-                        labelClassName="hint-label text-xs text-deep"
+                        labelClassName="hint-label text-xs text-k-label"
                         value={postprocess.glassRippleFrequency}
                         onChange={(v) => setPostprocess({ glassRippleFrequency: v })}
                         format={(v) => v.toFixed(1)}
@@ -851,7 +851,7 @@ export function PostprocessPanel({
                       />
                       <SliderField
                         label="Depth"
-                        labelClassName="hint-label text-xs text-deep"
+                        labelClassName="hint-label text-xs text-k-label"
                         value={postprocess.glassRippleDepth}
                         onChange={(v) => setPostprocess({ glassRippleDepth: v })}
                         format={(v) => `${Math.round(v * 100)}%`}
@@ -859,7 +859,7 @@ export function PostprocessPanel({
                       />
                       <SliderField
                         label="Animation Speed"
-                        labelClassName="hint-label text-xs text-deep"
+                        labelClassName="hint-label text-xs text-k-label"
                         value={postprocess.glassRippleSpeed}
                         onChange={(v) => setPostprocess({ glassRippleSpeed: Math.round(v) })}
                         format={(v) => `${Math.round(v)}×`}
@@ -920,7 +920,7 @@ export function PostprocessPanel({
                 <div title="Noise Distortion パネルの模様とパラメータをガラス表面へブレンドします。">
                   <SliderField
                     label="Noise Distortion"
-                    labelClassName="hint-label text-xs text-deep"
+                    labelClassName="hint-label text-xs text-k-label"
                     value={postprocess.glassNoiseInfluence}
                     onChange={(v) => setPostprocess({ glassNoiseInfluence: v })}
                     format={(v) => `${Math.round(v * 100)}%`}
@@ -942,7 +942,7 @@ export function PostprocessPanel({
                 <div className="space-y-4" title={t('postprocess.glass.iorHelp')}>
                   <SliderField
                     label="IOR"
-                    labelClassName="hint-label text-xs text-deep"
+                    labelClassName="hint-label text-xs text-k-label"
                     value={postprocess.glassIor}
                     onChange={(v) => setPostprocess({ glassIor: v })}
                     format={(v) => v.toFixed(2)}
@@ -960,7 +960,7 @@ export function PostprocessPanel({
                 <div className="space-y-4" title={t('postprocess.glass.chromaticStepsHelp')}>
                   <SliderField
                     label="Chromatic Steps"
-                    labelClassName="hint-label text-xs text-deep"
+                    labelClassName="hint-label text-xs text-k-label"
                     value={postprocess.glassChromaticSteps}
                     onChange={(v) => setPostprocess({ glassChromaticSteps: Math.round(v) })}
                     format={(v) => `${Math.round(v)}`}
@@ -1009,7 +1009,7 @@ export function PostprocessPanel({
                   limitKey="postprocess.glassV2ChromaticSaturation"
                 />
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-xs text-deep font-display uppercase tracking-wider">
+                  <span className="text-xs text-k-label font-display uppercase tracking-wider">
                     Transmission Tint
                   </span>
                   <div className={GLASS_COLOR_INPUT_CLASS}>
@@ -1024,7 +1024,7 @@ export function PostprocessPanel({
                   </div>
                 </div>
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-xs text-deep font-display uppercase tracking-wider">
+                  <span className="text-xs text-k-label font-display uppercase tracking-wider">
                     Highlight Tint
                   </span>
                   <div className={GLASS_COLOR_INPUT_CLASS}>
@@ -1275,7 +1275,7 @@ export function PostprocessPanel({
                   limitKey="postprocess.particleColorVariance"
                 />
                 <div
-                  className="h-6 border border-cream/25"
+                  className="h-6 border border-k-border"
                   style={{
                     background: `linear-gradient(to right, ${particleRampStops
                       .slice()
@@ -1285,7 +1285,7 @@ export function PostprocessPanel({
                   }}
                   title="Gradient Ramp"
                 />
-                <div className="flex items-center justify-between text-[10px] font-display uppercase tracking-wider text-deep">
+                <div className="flex items-center justify-between text-[10px] font-display uppercase tracking-wider text-k-label">
                   <span>Ramp 0%</span>
                   <span>Ramp 100%</span>
                 </div>
@@ -1318,9 +1318,9 @@ export function PostprocessPanel({
           )}
 
           {!sandboxMode && effectPipeline.version === 'legacy-v1' && postprocess.effectMode !== 'particles' && (
-          <div className="border-t border-cream/40 pt-4 space-y-4">
+          <div className="border-t border-k-control pt-4 space-y-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-deep font-display uppercase tracking-wider">Post Diffuse</span>
+              <span className="text-xs text-k-label font-display uppercase tracking-wider">Post Diffuse</span>
               <Toggle
                 variant="switch"
                 size="xs"
@@ -1331,7 +1331,7 @@ export function PostprocessPanel({
             <Collapsible isOpen={postprocess.diffuseEnabled}>
               <div className="space-y-4 pt-2">
                 <div>
-                  <p className="mb-1 text-xs text-deep">Diffuse Mode</p>
+                  <p className="mb-1 text-xs text-k-label">Diffuse Mode</p>
                   <InputDrum
                     value={postprocess.diffuseMode}
                     options={POSTPROCESS_DIFFUSE_MODE_VALUES}
@@ -1360,7 +1360,7 @@ export function PostprocessPanel({
                 {postprocess.diffuseMode === 'halftone' && (
                   <>
                     <div>
-                      <p className="mb-1 text-xs text-deep">Shape</p>
+                      <p className="mb-1 text-xs text-k-label">Shape</p>
                       <InputRadio
                         value={postprocess.diffuseHalftoneShape ?? 'circle'}
                         options={POSTPROCESS_HALFTONE_SHAPES}
@@ -1381,7 +1381,7 @@ export function PostprocessPanel({
                 )}
                 {postprocess.diffuseMode === 'ascii' && (
                   <div className="space-y-1">
-                    <p className="text-xs text-deep">ASCII Characters</p>
+                    <p className="text-xs text-k-label">ASCII Characters</p>
                     <InputString
                       value={postprocess.diffuseAsciiCharset ?? STORE_DEFAULTS.postprocess.diffuseAsciiCharset}
                       onChange={(diffuseAsciiCharset) => setPostprocess({ diffuseAsciiCharset })}
@@ -1393,7 +1393,7 @@ export function PostprocessPanel({
                 )}
                 {(postprocess.diffuseMode === 'halftone' || postprocess.diffuseMode === 'ascii') && (
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-xs text-deep">Background Color</span>
+                    <span className="text-xs text-k-label">Background Color</span>
                     <div className="tq-color-input w-[180px]">
                       <InputColor
                         value={postprocess.diffuseBackgroundColor ?? STORE_DEFAULTS.postprocess.diffuseBackgroundColor}

@@ -128,7 +128,7 @@ export function GradientPointInspector() {
                 type="button"
                 aria-pressed={selected.includes(i)}
                 aria-label={label + ' ' + name}
-                className="h-6 bg-k-bg/60 text-[10px] hover:bg-k-muted aria-pressed:bg-fire/20 aria-pressed:text-fire"
+                className="h-6 bg-k-muted/60 text-[10px] hover:bg-k-muted aria-pressed:k-blue-face aria-pressed:text-k-text"
                 onClick={(e) =>
                   applicationCommands.setSelectedGradientAnchors(
                     !e.shiftKey
@@ -160,7 +160,7 @@ export function GradientPointInspector() {
                       : 'Grid limit exceeded'
                     : undefined
               }
-              className="hover:text-fire disabled:opacity-30"
+              className="hover:text-k-blue-text disabled:opacity-30"
               onClick={() => {
                 const next = subdivideMesh(mesh);
                 applicationCommands.setGradient({ mesh: next });
@@ -199,7 +199,7 @@ export function GradientPointInspector() {
                     key={axis}
                     type="button"
                     disabled={!!hasMeshTracks || count >= MESH_GRID_MAX}
-                    className="hover:text-fire disabled:opacity-30"
+                    className="hover:text-k-blue-text disabled:opacity-30"
                     onClick={() => {
                       const next = subdivideMesh(mesh, { axis, interval });
                       applicationCommands.setGradient({ mesh: next });
@@ -221,7 +221,7 @@ export function GradientPointInspector() {
                 type="button"
                 key={kind}
                 disabled={!selected.length}
-                className="hover:text-fire disabled:opacity-30"
+                className="hover:text-k-blue-text disabled:opacity-30"
                 onClick={() => {
                   const group = (n: number) => (k === 0 ? Math.floor(n / mesh.columns) : n % mesh.columns);
                   const groups = new Set(selected.map(group));
@@ -236,7 +236,7 @@ export function GradientPointInspector() {
             <button
               type="button"
               disabled={!selected.length || keyed}
-              className="hover:text-fire disabled:opacity-30"
+              className="hover:text-k-blue-text disabled:opacity-30"
               onClick={() =>
                 applicationCommands.setGradient({ mesh: editMeshPoints(mesh, mesh.points, selected) })
               }
@@ -246,7 +246,7 @@ export function GradientPointInspector() {
             <button
               type="button"
               disabled={!selected.length || keyed}
-              className="hover:text-fire disabled:opacity-30"
+              className="hover:text-k-blue-text disabled:opacity-30"
               onClick={() => applicationCommands.setGradient({ mesh: smoothMesh(mesh, selected) })}
             >
               {ja ? '平滑化' : 'Smooth'}

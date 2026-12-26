@@ -49,7 +49,7 @@ export function FreeformPanel() {
                 type="button"
                 key={mode}
                 aria-pressed={selected.every((n) => (points[n].armMode ?? 'free') === mode)}
-                className="bg-k-bg/60 py-1 hover:bg-k-muted aria-pressed:bg-fire/20 aria-pressed:text-fire"
+                className="bg-k-muted/60 py-1 hover:bg-k-muted aria-pressed:k-blue-face aria-pressed:text-k-text"
                 onClick={() =>
                   save(
                     points.map((p, n) =>
@@ -67,7 +67,7 @@ export function FreeformPanel() {
               <button
                 key={blend}
                 type="button"
-                className="bg-k-bg/60 py-1 hover:bg-k-muted aria-pressed:bg-fire/20 aria-pressed:text-fire"
+                className="bg-k-muted/60 py-1 hover:bg-k-muted aria-pressed:k-blue-face aria-pressed:text-k-text"
                 aria-pressed={selected.every((n) => (points[n].blend ?? 'smooth') === blend)}
                 onClick={() => update({ blend })}
               >

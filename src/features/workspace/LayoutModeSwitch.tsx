@@ -43,8 +43,8 @@ export function LayoutModeSwitch({
             aria-label={fullLabel}
             title={fullLabel}
             onClick={(event) => { onChange(mode); blur(event); }}
-            className={`${isCompact ? 'h-6 min-w-[40px] px-2 text-[10px]' : 'h-9 min-w-[44px] px-2.5 text-[10px]'} !border-0 font-display font-bold uppercase tracking-wider transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-fire ${active
-              ? 'bg-fire/15 text-cream'
+            className={`${isCompact ? 'h-6 min-w-[40px] px-2 text-[10px]' : 'h-9 min-w-[44px] px-2.5 text-[10px]'} !border-0 font-display font-bold uppercase tracking-wider transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge ${active
+              ? 'k-blue-face text-k-text'
               : 'bg-transparent text-tab-inactive hover:bg-k-surface hover:text-k-text'
               }`}
           >

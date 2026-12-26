@@ -25,7 +25,7 @@ const twoDecimals = (value: number) => value.toFixed(2);
 function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   const { language } = useLanguage();
   return (
-    <div className="space-y-3 border border-cream/25 bg-k-surface/35 p-3">
+    <div className="space-y-3 border border-k-border bg-k-surface/35 p-3">
       <span className={`block w-fit font-display text-[10px] font-semibold uppercase tracking-[0.16em] text-cyan-100${hint ? ' hint-label' : ''}`} title={hint}>{localizeUiLabel(title, language)}</span>
       {children}
     </div>
@@ -115,14 +115,14 @@ export function TexturePanel({ imageSource, imageName, onImageLoad, onImageClear
                 type="button"
                 onClick={() => inputRef.current?.click()}
                 disabled={loading}
-                className="bg-cream/10 px-2 py-0.5 text-[10px] text-cream transition-all hover:bg-cream/20 hover:text-k-text disabled:opacity-50"
+                className="bg-k-text/10 px-2 py-0.5 text-[10px] text-k-text transition-all hover:bg-k-text/20 hover:text-k-text disabled:opacity-50"
               >
                 {loading ? 'Loading...' : t('texture.imageLoad')}
               </button>
               <input ref={inputRef} type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
             </div>
             {imageSource ? (
-              <p className="truncate text-[10px] text-deep">{imageName}</p>
+              <p className="truncate text-[10px] text-k-label">{imageName}</p>
             ) : (
               <p className="text-[10px] text-amber-300">{t('texture.imageMissing')}</p>
             )}
