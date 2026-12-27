@@ -95,7 +95,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await waitForE2EBridge(page);
     await waitForWebGLReady(page);
-    const name = 'Enable Glass';
+    const name = 'Enable Slit';
     const toggle = page.getByRole('switch', { name, exact: true });
     await expect(toggle.locator('canvas')).toHaveCount(1);
     const wasOn = await toggle.getAttribute('aria-checked') === 'true';
@@ -168,7 +168,7 @@ test('icons keep their SVG when the Rive file cannot be read', async ({ page }) 
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await waitForE2EBridge(page);
   await waitForWebGLReady(page);
-  await expect(page.getByRole('switch', { name: 'Enable Glass', exact: true }).locator('canvas')).toHaveCount(1);
+  await expect(page.getByRole('switch', { name: 'Enable Slit', exact: true }).locator('canvas')).toHaveCount(1);
   await expect(page.locator('[data-rive-icon]')).toHaveCount(0);
   await expect(page.locator('.rive-icon > svg').first()).toBeVisible();
 });
@@ -240,14 +240,14 @@ test('the style is Kagaribi by default, and Ink after choosing it in the setting
   const riveRequests: string[] = [];
   page.on('request', request => { if (request.resourceType() === 'fetch' && request.url().includes('.riv')) riveRequests.push(request.url()); });
   const root = page.locator('html');
-  const glass = page.getByRole('switch', { name: 'Enable Glass', exact: true });
+  const slit = page.getByRole('switch', { name: 'Enable Slit', exact: true });
   const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await waitForE2EBridge(page);
   await waitForWebGLReady(page);
   await expect(root).not.toHaveAttribute('data-ui-style');
   expect(await background()).toBe('rgb(20, 20, 20)');
-  await expect(glass).toHaveText('Off');
+  await expect(slit).toHaveText('Off');
   await expect(page.locator('[data-rive-icon]')).toHaveCount(0);
   expect(riveRequests).toEqual([]);
 
@@ -256,7 +256,7 @@ test('the style is Kagaribi by default, and Ink after choosing it in the setting
   await page.getByRole('radio', { name: 'Ink (blue)' }).click();
   await expect(root).toHaveAttribute('data-ui-style', 'ink');
   expect(await background()).toBe('rgb(11, 12, 15)');
-  await expect(glass.locator('canvas')).toHaveCount(1);
+  await expect(slit.locator('canvas')).toHaveCount(1);
   await expect(page.locator('[data-rive-icon]').first()).toBeAttached();
 
   // The saved style is applied before the app starts, so it does not flash.
@@ -272,6 +272,6 @@ test('the style is Kagaribi by default, and Ink after choosing it in the setting
   await openSettings();
   await page.getByRole('radio', { name: 'Kagaribi (red)' }).click();
   await expect(root).not.toHaveAttribute('data-ui-style');
-  await expect(glass).toHaveText('Off');
+  await expect(slit).toHaveText('Off');
   await expect(page.locator('[data-rive-icon]')).toHaveCount(0);
 });

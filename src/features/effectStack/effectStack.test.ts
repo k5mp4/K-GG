@@ -73,12 +73,13 @@ describe('Effect Stack window intents', () => {
     expect(parseEffectStackIntent({ type: 'toggle', kind: 'glass', enabled: 'yes' })).toBeNull();
     expect(parseEffectStackIntent({ type: 'move', kind: 'noise', targetIndex: -1 })).toBeNull();
     expect(parseEffectStackIntent({ type: 'move', kind: 'noise', targetIndex: 1.5 })).toBeNull();
+    expect(parseEffectStackIntent({ type: 'remove', kind: 'bogus' })).toBeNull();
     expect(parseEffectStackIntent({ type: 'eval' })).toBeNull();
     expect(parseEffectStackIntent('randomize')).toBeNull();
   });
 
   it('round-trips remote actions into the local actions', () => {
-    const local = { select: vi.fn(), toggle: vi.fn(), move: vi.fn(), randomize: vi.fn(), prefetch: vi.fn() };
+    const local = { select: vi.fn(), toggle: vi.fn(), move: vi.fn(), remove: vi.fn(), randomize: vi.fn(), prefetch: vi.fn() };
     const remote = createRemoteEffectStackActions(intent => {
       const parsed = parseEffectStackIntent(JSON.parse(JSON.stringify(intent)));
       if (parsed) runEffectStackIntent(parsed, local);
@@ -87,12 +88,14 @@ describe('Effect Stack window intents', () => {
     remote.select('glass', true);
     remote.toggle('noise', false);
     remote.move('slit', 2);
+    remote.remove('glass');
     remote.randomize();
     remote.prefetch('cone');
 
     expect(local.select).toHaveBeenCalledWith('glass', true);
     expect(local.toggle).toHaveBeenCalledWith('noise', false);
     expect(local.move).toHaveBeenCalledWith('slit', 2);
+    expect(local.remove).toHaveBeenCalledWith('glass');
     expect(local.randomize).toHaveBeenCalledOnce();
     expect(local.prefetch).toHaveBeenCalledWith('cone');
   });

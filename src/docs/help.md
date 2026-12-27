@@ -66,7 +66,9 @@ Web 版は `index.html` で Google Fonts から Noto Sans JP、Open Sans を読�
 - Kaleidoscopeの`Mirroring Type`は、中心から扇形に分ける Unfold / Fold / Wheel / Flower / Starlish / Flipper / Tunnel と、画面全体を鏡のセルで敷き詰める Flip / Flip Flop / Dia Cross / Triangle から選べます。格子の形式では`Slices`がセルの細かさ、`Zoom`が元画像の拡大率になります。Tunnelは`Zoom`を動かすとトンネルを進むように見えます。
 - GlassはGLASS V2による滑らかな勾配ノイズとRGB別屈折率を使う画面空間の光学近似です。PostprocessのプロパティにはGlassを一つだけ表示し、色収差は最大80px、Transmission TintとHighlight Tintはカラー入力から調整できます。
 - GlassTileはGlassとは別のエフェクトで、KG_Glassのタイル表面モデルを使います。Pattern、タイルサイズ、表面形状、屈折・分散、粗さ、Mix、Edge Mode、Seedを調整できます。
-- 行のグリップをドラッグすると、行が目的位置へ収束してから描画順序が確定します。各行のスイッチでレイヤーをON/OFFできます。
+- 上の「適用順」には、最初はNoise / Slit / Diffuseだけが並びます。ほかのエフェクトは下のジャンル、反復・分割（Mirror / Kaleidoscope / Voronoi）、変形・崩し（Distort / Stretch / Datamosh）、ガラス・屈折（Glass / GlassTile / Ice / Distort Chroma）、立体・質感（3D / Texture）にあります。ジャンルは見出しを押すと開閉できます。
+- ジャンルの行を「適用順」へドラッグすると、離した位置に追加されて有効になります。「+」ボタンでは末尾に追加します。外すときは行をジャンルへドラッグするか、「×」ボタンまたはDeleteキーを使います。
+- 「適用順」で行のグリップをドラッグすると、行が目的位置へ収束してから描画順序が確定します。各行のスイッチでレイヤーをON/OFFできます。
 - 手描きの`Distort`はEffect Stackで`Distort`を選んで編集します。旧Presetの`manualDistort`は読み込み時にPostprocessへ移行されます。
 - Postprocessの全体ON／OFFは、Effect Stack内のStretch／Distort／Mirror／Kaleidoscope／Voronoi／Glass／GlassTile／Datamosh／Coneの有効状態を反映します。
 - DatamoshはEffect Stackのレイヤーで、前フレームの出力を不規則なブロックに分けたモーション場（前段のNoiseなどのアニメーションから推定したAnimation Flow、Curl Noise、または読み込んだ動画のVideo Motion）に沿ってずらして再利用します。Block Lockを下げると、ブロック単位ではなく画素ごとにアニメーションの流れへ沿って引き伸ばします。Luma／Saturation Stretchで明るい・鮮やかな画素ほど長く引き伸ばし、Refreshを下げるほど履歴が残ります。SourceをPixel Stretchにすると、Threshold以上の明るい画素がフレームごとにAngleの方向へ伸び（明るい画素からLengthまで）、伸びた画素はそのまま描画に残ります。Curlを上げると伸びる向きがcurlノイズの力場に沿って場所ごとに変わり、渦を巻くように伸びます。Curl Loopsで、タイムライン1ループの間に力場が変化して元へ戻る回数を決めます。Refreshを0にすると残し続けます。設定はEffect Stackで`Datamosh`を選んで編集します。履歴はアニメーションのフレームごとに進むため、タイムラインを再生して確認します。各レイヤーの個別ON／OFFはEffect Stackで操作し、Postprocessプロパティでは選択レイヤーの詳細を編集します。

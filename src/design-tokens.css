@@ -25,6 +25,7 @@
   --color-k-text: #F0EAD9;
   --color-k-strong: #ECDBBE; /* 見出し、レイヤー名、選択中の項目 */
   --color-k-label: #6075A4;  /* 項目名などの補足 */
+  --color-k-heading: #D9503A; /* 一覧の区切りの見出し。小さな文字でも地に対して4.5:1以上 */
 
   --color-k-faint: #2E2E2E;  /* 使っていないキーフレームの印など、目立たせない文字 */
 
