@@ -167,14 +167,14 @@ export function ColorPaletteGenerator() {
   return (
     <section className="space-y-4">
       <div className="min-w-0">
-        <label className="mb-1 block text-[9px] font-display uppercase tracking-wider text-k-text/80">
+        <label className="mb-1 block text-[9px] font-display uppercase tracking-wider text-k-strong/80">
           {t('gradient.generatorBaseColor')}
         </label>
         <ColorSwatch color={generatorBaseColor} onChange={setGeneratorBaseColor} />
       </div>
 
       <div className="space-y-1.5">
-        <label className="block text-[10px] font-display font-semibold uppercase tracking-wider text-k-label">
+        <label className="block text-[10px] font-display font-semibold uppercase tracking-wider text-k-faint">
           {t('gradient.generatorPreview')}
         </label>
         <div
@@ -224,7 +224,7 @@ export function ColorPaletteGenerator() {
         <button
           type="button"
           onClick={handleShuffleGenerator}
-          className="bg-k-muted/60 py-2 text-[10px] font-display font-bold uppercase tracking-wider text-k-text transition-colors hover:bg-k-text/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-k-edge"
+          className="bg-k-field/60 py-2 text-[10px] font-display font-bold uppercase tracking-wider text-k-strong transition-colors hover:bg-k-text/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-k-edge"
         >
           {t('common.shuffle')}
         </button>
@@ -248,7 +248,7 @@ export function ColorPaletteGenerator() {
             type="button"
             onClick={handleResetEditedStop}
             disabled={!selectedStopIsEdited}
-            className="bg-k-muted/60 px-2 py-1 text-[10px] text-k-text transition-colors hover:bg-k-text/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-k-edge disabled:cursor-not-allowed disabled:opacity-40"
+            className="bg-k-field/60 px-2 py-1 text-[10px] text-k-strong transition-colors hover:bg-k-text/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-k-edge disabled:cursor-not-allowed disabled:opacity-40"
           >
             {t('gradient.generatorResetStop')}
           </button>

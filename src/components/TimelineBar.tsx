@@ -706,7 +706,7 @@ export function TimelineBar({ animLoopRef, onSeek, exportProgress = null, export
               type="button"
               onClick={() => setTrackFilter(filter)}
               className={`h-5 px-2 text-[8px] font-display uppercase tracking-wider transition-colors ${
-                trackFilter === filter ? 'k-blue-face text-k-text' : 'text-tab-inactive hover:text-k-text'
+                trackFilter === filter ? 'k-accent-face text-k-text' : 'text-tab-inactive hover:text-k-text'
               }`}
             >
               {filter === 'moving' ? t('animation.moving') : filter === 'selected' ? t('animation.selected') : t('animation.all')}
@@ -779,7 +779,7 @@ export function TimelineBar({ animLoopRef, onSeek, exportProgress = null, export
             onClick={() => setAnimation({ previewLoop: !(animation.previewLoop ?? true) })}
             className={`h-5 border px-2 text-[8px] font-display uppercase tracking-wider ${
               (animation.previewLoop ?? true)
-                ? 'k-blue-face text-k-text border-transparent'
+                ? 'k-accent-select text-k-on-select border-k-select-edge'
                 : 'border-k-border bg-k-bg text-tab-inactive'
             }`}
             title={t('animation.previewLoop')}
@@ -791,7 +791,7 @@ export function TimelineBar({ animLoopRef, onSeek, exportProgress = null, export
             onClick={onToggleTimeRemap}
             className={`h-5 border px-2 text-[8px] font-display uppercase tracking-wider ${
               showTimeRemap || timeRemapActive
-                ? 'k-blue-face text-k-text border-transparent'
+                ? 'k-accent-select text-k-on-select border-k-select-edge'
                 : 'border-k-border bg-k-bg text-tab-inactive'
             }`}
             title={t('animation.loopTiming')}
@@ -827,7 +827,7 @@ export function TimelineBar({ animLoopRef, onSeek, exportProgress = null, export
             <button
               onClick={togglePause}
               disabled={isExporting}
-              className="w-9 h-9 flex items-center justify-center shrink-0 rounded-full border border-k-control bg-k-surface p-0 text-k-blue-text hover:k-blue-face hover:text-k-text disabled:opacity-30 transition-colors "
+              className="w-9 h-9 flex items-center justify-center shrink-0 rounded-full border border-k-accent-edge bg-k-surface p-0 text-k-accent-text hover:k-accent-face hover:text-k-text disabled:opacity-30 transition-colors "
               title={isPaused ? t('animation.play') : t('animation.pause')}
             >
               <Icon name={isPaused ? 'play' : 'pause'} className="text-[22px]" />
@@ -882,8 +882,8 @@ export function TimelineBar({ animLoopRef, onSeek, exportProgress = null, export
               style={{
                 left: `calc(${PAD_X}px + ${fraction} * (100% - ${PAD_X * 2}px))`,
                 background: frame % frameMajorStep === 0 || frame === frameCount
-                  ? 'rgba(230,238,255,0.18)'
-                  : 'rgba(230,238,255,0.06)',
+                  ? 'color-mix(in srgb, var(--color-k-text) 18%, transparent)'
+                  : 'color-mix(in srgb, var(--color-k-text) 6%, transparent)',
               }}
             />
           ))}
@@ -901,7 +901,7 @@ export function TimelineBar({ animLoopRef, onSeek, exportProgress = null, export
           })}
           {loopEnabled && (
             <div
-              className="absolute top-0 bottom-0 z-[8] w-px bg-k-blue-line/50 pointer-events-none"
+              className="absolute top-0 bottom-0 z-[8] w-px bg-k-accent-line/50 pointer-events-none"
               style={{ left: `calc(${PAD_X}px + ${LOOP_KEYFRAME_END} * (100% - ${PAD_X * 2}px))` }}
               title="Loop keyframe edit boundary"
             />
@@ -910,7 +910,7 @@ export function TimelineBar({ animLoopRef, onSeek, exportProgress = null, export
             <div className="w-full h-1.5 bg-k-muted/50 rounded-full relative overflow-hidden">
               <div
                 ref={trackFillRef}
-                className={`absolute top-0 h-full rounded-full transition-none ${isExporting ? 'bg-amber-500' : 'bg-k-blue-line'}`}
+                className={`absolute top-0 h-full rounded-full transition-none ${isExporting ? 'bg-amber-500' : 'bg-k-accent-line'}`}
                 style={{ left: PAD_X }}
               />
             </div>
@@ -922,16 +922,16 @@ export function TimelineBar({ animLoopRef, onSeek, exportProgress = null, export
               style={{
                 left: `calc(${PAD_X}px + ${fraction} * (100% - ${PAD_X * 2}px))`,
                 background: index === 0 || index === beatMarkerCount
-                  ? 'rgba(230,238,255,0.55)'
-                  : 'rgba(40,95,241,0.72)',
+                  ? 'color-mix(in srgb, var(--color-k-text) 55%, transparent)'
+                  : 'color-mix(in srgb, var(--color-k-accent-line) 72%, transparent)',
               }}
             >
               <div
                 className="absolute left-1/2 top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rotate-45 border"
                 style={{
                   borderColor: index === 0 || index === beatMarkerCount
-                    ? 'rgba(230,238,255,0.55)'
-                    : 'rgba(40,95,241,0.75)',
+                    ? 'color-mix(in srgb, var(--color-k-text) 55%, transparent)'
+                    : 'color-mix(in srgb, var(--color-k-accent-line) 75%, transparent)',
                   backgroundColor: 'rgba(12,12,12,0.85)',
                 }}
               />
@@ -957,7 +957,7 @@ export function TimelineBar({ animLoopRef, onSeek, exportProgress = null, export
               style={{ display: isExporting ? 'none' : 'block' }}
               className={`shrink-0 text-[9px] px-1 py-0.5 rounded-none transition-colors disabled:opacity-30 ${
                 viewMode === 'graph'
-                  ? 'k-blue-face text-k-text'
+                  ? 'k-accent-face text-k-text'
                   : 'bg-k-surface text-tab-inactive hover:bg-k-muted'
               }`}
               title={viewMode === 'graph' ? t('animation.trackView') : t('animation.graphEditor')}
@@ -988,8 +988,8 @@ export function TimelineBar({ animLoopRef, onSeek, exportProgress = null, export
               style={{
                 left: `${fraction * 100}%`,
                 background: frame % frameMajorStep === 0 || frame === frameCount
-                  ? 'rgba(230,238,255,0.12)'
-                  : 'rgba(230,238,255,0.045)',
+                  ? 'color-mix(in srgb, var(--color-k-text) 12%, transparent)'
+                  : 'color-mix(in srgb, var(--color-k-text) 4.5%, transparent)',
               }}
             />
           ))}
@@ -1007,10 +1007,10 @@ export function TimelineBar({ animLoopRef, onSeek, exportProgress = null, export
           })}
           {loopEnabled && (
             <div
-              className="absolute top-0 bottom-0 w-px bg-k-blue-line/35"
+              className="absolute top-0 bottom-0 w-px bg-k-accent-line/35"
               style={{ left: `${LOOP_KEYFRAME_END * 100}%` }}
             >
-              <span className="absolute top-1 left-1 text-[7px] text-k-blue-text uppercase tracking-wider">mirror</span>
+              <span className="absolute top-1 left-1 text-[7px] text-k-accent-text uppercase tracking-wider">mirror</span>
             </div>
           )}
         </div>
@@ -1029,19 +1029,19 @@ export function TimelineBar({ animLoopRef, onSeek, exportProgress = null, export
                 style={{
                   left: `${fraction * 100}%`,
                   background: index === 0 || index === beatMarkerCount
-                    ? 'rgba(230,238,255,0.24)'
-                    : 'rgba(40,95,241,0.34)',
+                    ? 'color-mix(in srgb, var(--color-k-text) 24%, transparent)'
+                    : 'color-mix(in srgb, var(--color-k-accent-line) 34%, transparent)',
                   boxShadow: index === 0 || index === beatMarkerCount
                     ? 'none'
-                    : '0 0 8px rgba(40,95,241,0.18)',
+                    : '0 0 8px color-mix(in srgb, var(--color-k-accent-line) 18%, transparent)',
                 }}
               >
                 <div
                   className="absolute top-1 left-1/2 -translate-x-1/2 text-[8px] font-display tabular-nums"
                   style={{
                     color: index === 0 || index === beatMarkerCount
-                      ? 'rgba(230,238,255,0.48)'
-                      : 'rgba(40,95,241,0.78)',
+                      ? 'color-mix(in srgb, var(--color-k-text) 48%, transparent)'
+                      : 'color-mix(in srgb, var(--color-k-accent-line) 78%, transparent)',
                   }}
                 >
                   {index === beatMarkerCount ? 'END' : index + 1}
@@ -1084,7 +1084,7 @@ export function TimelineBar({ animLoopRef, onSeek, exportProgress = null, export
                       <span className="flex min-w-0 flex-1 flex-col leading-none" title={`${group} / ${track.label}`}>
                         <span className="truncate text-[10px] font-display font-semibold text-k-text/90 uppercase tracking-wider">
                           <span className="text-tab-inactive">{group}</span>
-                          <span className="px-1 text-k-label">/</span>
+                          <span className="px-1 text-k-faint">/</span>
                           {track.label}
                         </span>
                         <span
@@ -1092,7 +1092,7 @@ export function TimelineBar({ animLoopRef, onSeek, exportProgress = null, export
                             if (element) trackValueRefs.current.set(track.propertyId, element);
                             else trackValueRefs.current.delete(track.propertyId);
                           }}
-                          className={`mt-0.5 text-[8px] tabular-nums ${mode === 'keys' ? 'text-k-blue-text' : 'text-k-label'}`}
+                          className={`mt-0.5 text-[8px] tabular-nums ${mode === 'keys' ? 'text-k-accent-text' : 'text-k-label'}`}
                           title="現在時刻の評価値"
                         >
                           {getTrackDisplayValue(track, getTimelineTime(currentTime)).toFixed(2)}
@@ -1101,10 +1101,10 @@ export function TimelineBar({ animLoopRef, onSeek, exportProgress = null, export
                       <button
                         onClick={() => insertKeyframeAtCurrentTime(track.propertyId)}
                         onPointerDown={e => e.stopPropagation()}
-                        className="opacity-0 group-hover/ttrack:opacity-100 p-1 text-k-label hover:text-k-blue-text transition-all hover:scale-110"
+                        className="opacity-0 group-hover/ttrack:opacity-100 p-1 text-k-label hover:text-k-accent-text transition-all hover:scale-110"
                         title="現在のカーブを維持してキーフレームを挿入"
                       >
-                        <div className="w-2 h-2 rotate-45 border border-k-control bg-k-blue-line/20 hover:bg-k-blue-line/40" />
+                        <div className="w-2 h-2 rotate-45 border border-k-accent-edge bg-k-accent-line/20 hover:bg-k-accent-line/40" />
                       </button>
                     </div>
 
@@ -1156,7 +1156,7 @@ export function TimelineBar({ animLoopRef, onSeek, exportProgress = null, export
                               <div className={`w-2.5 h-2.5 rotate-45 border transition-transform ${
                                 isSelected
                                   ? 'border-white bg-white/80 scale-125'
-                                  : 'border-k-blue-line bg-k-blue-line scale-100'
+                                  : 'border-k-accent-line bg-k-accent-line scale-100'
                               } shadow-md shadow-black/50`}
                               />
                             )}
@@ -1224,10 +1224,10 @@ export function TimelineBar({ animLoopRef, onSeek, exportProgress = null, export
                         e.stopPropagation();
                         insertKeyframeAtCurrentTime(track.propertyId);
                       }}
-                      className="opacity-0 group-hover/gtrack:opacity-100 p-0.5 hover:text-k-blue-text transition-all"
+                      className="opacity-0 group-hover/gtrack:opacity-100 p-0.5 hover:text-k-accent-text transition-all"
                       title="現在のカーブを維持してキーフレームを挿入"
                     >
-                      <div className="w-2 h-2 rotate-45 border border-k-control bg-k-blue-line/20 hover:bg-k-blue-line/40" />
+                      <div className="w-2 h-2 rotate-45 border border-k-accent-edge bg-k-accent-line/20 hover:bg-k-accent-line/40" />
                     </button>
                   </div>
                 );              })}

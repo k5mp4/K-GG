@@ -1,26 +1,9 @@
-import { useLayoutEffect, useRef, useSyncExternalStore } from 'react';
-import { createRiveControl, getRiveIcons, subscribeRiveUi, type RiveControl } from '../lib/riveUi';
+import { useLayoutEffect, useRef } from 'react';
+import { createRiveControl, toArgb, type RiveControl } from '../lib/riveUi';
+import { useRiveUi } from '../lib/useRiveUi';
 
 /** Room around the artwork in every icon artboard, in artboard units. */
 const MARGIN = 6;
-
-let probe: CanvasRenderingContext2D | null = null;
-const colors = new Map<string, number>();
-
-/** Converts any computed CSS color to 0xAARRGGBB. */
-function toArgb(color: string): number {
-  let argb = colors.get(color);
-  if (argb === undefined) {
-    probe ??= Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true })!;
-    probe.clearRect(0, 0, 1, 1);
-    probe.fillStyle = color;
-    probe.fillRect(0, 0, 1, 1);
-    const [r, g, b, a] = probe.getImageData(0, 0, 1, 1).data;
-    argb = ((a << 24) | (r << 16) | (g << 8) | b) >>> 0;
-    colors.set(color, argb);
-  }
-  return argb;
-}
 
 interface RiveIconProps {
   /** Artboard name in kgg-ui-icons.riv, such as "Icon/undo". */
@@ -30,13 +13,13 @@ interface RiveIconProps {
 
 /**
  * Draws an icon artboard over its parent element, which holds the SVG fallback.
- * The fallback stays when the file has no artboard of this name, or when the
+ * The fallback stays in the default UI style, when the file has no artboard of this name, or when the
  * icon is not part of something clickable. Hover, press and click are read from
  * the surrounding [data-icon-host] or button; the color follows the parent's
  * text color. The parent needs the `rive-icon` class.
  */
 export function RiveIcon({ artboard, active = false }: RiveIconProps) {
-  const ui = useSyncExternalStore(subscribeRiveUi, getRiveIcons, getRiveIcons);
+  const ui = useRiveUi('icons');
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const controlRef = useRef<RiveControl | null>(null);
   const activeRef = useRef(active);

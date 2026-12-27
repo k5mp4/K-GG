@@ -1,0 +1,297 @@
+/**
+ * 墨スタイル（黒・白・青）。設定の「スタイル」で選んだときだけ使う。
+ * 既定の篝火スタイルは design-tokens.css と App.css にある。
+ */
+
+/* 青い広い面に重ねる粒子。右下へ行くほど k-accent-line の粒が密になる。
+   画像の中ではトークンを参照できないため、色は k-accent-line と同じ値を直接書く。 */
+[data-ui-style='ink'] {
+  /* 地と文字。黒地を主役にし、面の差は線と入力欄の地だけで付ける */
+  --color-k-bg: #0B0C0F;
+  --color-k-surface: #0B0C0F;
+  --color-k-muted: #202126;
+  --color-k-field: #202126;
+  --color-k-card: #202126;
+  --color-k-border: #343434;  /* 線はすべて無彩色の単色 */
+  --color-k-control: #6E6E6E; /* 入力欄の地に対して3:1以上 */
+  --color-k-edge: #E8E8E8;
+  --color-k-text: #E6EEFF;
+  --color-k-strong: #E6EEFF;
+  --color-k-label: #898E99;   /* 入力欄の地に対して4.5:1以上 */
+
+  --color-k-faint: #898E99;
+
+  /* 基本の青は黒地に対して約1.8:1なので、文字・線・小さな印には使わない */
+  --color-k-accent: #0125BA;
+  --color-k-accent-fill: #081D56; /* スライダーの値の面 */
+  --color-k-accent-line: #285FF1;
+  --color-k-accent-text: #4B81FF;
+  --color-k-accent-edge: #6E6E6E;
+  --color-k-select-edge: transparent;
+  --color-k-on-select: #E6EEFF;
+  --color-k-notice: color-mix(in srgb, #202126 60%, transparent);
+
+  --color-panel-border: #343434;
+  --color-tab-inactive: #898E99;
+
+  --k-splash-bg: #0B0C0F;
+  --k-swatch: linear-gradient(90deg, #0125BA, #E6EEFF, #4B81FF);
+  --k-slider-from: #0125BA;
+  --k-slider-hover: #6E6E6E;
+  --k-slider-focus: #E8E8E8;
+  --k-scrollbar-hover: #6E6E6E;
+  --k-accent-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3ClinearGradient id='d' x2='1' y2='.6'%3E%3Cstop offset='.1' stop-opacity='.1'/%3E%3Cstop offset='.6' stop-opacity='.27'/%3E%3Cstop offset='1' stop-opacity='.62'/%3E%3C/linearGradient%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='7'/%3E%3CfeComposite in2='SourceGraphic' operator='arithmetic' k2='1' k3='1' k4='-.92'/%3E%3CfeComponentTransfer result='m'%3E%3CfeFuncA type='linear' slope='9'/%3E%3C/feComponentTransfer%3E%3CfeFlood flood-color='%23285FF1'/%3E%3CfeComposite in2='m' operator='in'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' fill='url(%23d)' filter='url(%23g)'/%3E%3C/svg%3E");
+  /* スライダーの値の面に重ねる粒子。値の端へ行くほど密になる。-left は値が基準点より左にあるとき。 */
+  --k-value-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3ClinearGradient id='d' x2='1' y2='.4'%3E%3Cstop offset='.1' stop-opacity='.04'/%3E%3Cstop offset='.65' stop-opacity='.2'/%3E%3Cstop offset='1' stop-opacity='.55'/%3E%3C/linearGradient%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='7'/%3E%3CfeComposite in2='SourceGraphic' operator='arithmetic' k2='1' k3='1' k4='-.92'/%3E%3CfeComponentTransfer result='m'%3E%3CfeFuncA type='linear' slope='9'/%3E%3C/feComponentTransfer%3E%3CfeFlood flood-color='%231F4FDB'/%3E%3CfeComposite in2='m' operator='in'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' fill='url(%23d)' filter='url(%23g)'/%3E%3C/svg%3E");
+  --k-value-grain-left: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3ClinearGradient id='d' x1='1' x2='0' y2='.4'%3E%3Cstop offset='.1' stop-opacity='.04'/%3E%3Cstop offset='.65' stop-opacity='.2'/%3E%3Cstop offset='1' stop-opacity='.55'/%3E%3C/linearGradient%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='7'/%3E%3CfeComposite in2='SourceGraphic' operator='arithmetic' k2='1' k3='1' k4='-.92'/%3E%3CfeComponentTransfer result='m'%3E%3CfeFuncA type='linear' slope='9'/%3E%3C/feComponentTransfer%3E%3CfeFlood flood-color='%231F4FDB'/%3E%3CfeComposite in2='m' operator='in'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' fill='url(%23d)' filter='url(%23g)'/%3E%3C/svg%3E");
+  --k-accent-face: var(--k-accent-grain) border-box, var(--color-k-accent);
+  --k-accent-select: var(--k-accent-face);
+}
+
+/* 以下はTweeqと共通部品の、色の値だけでは表せない違い。 */
+[data-ui-style='ink'] {
+  /* Tweeqの線・端・フォーカスは明るい青（accent）、広い面は下の個別指定で基本の青を使う。 */
+  .TqViewport {
+    --tq-color-accent: var(--color-k-accent-line);
+    --tq-color-on-accent: var(--color-k-text);
+    --tq-color-accent-hover: var(--color-k-accent-text);
+    --tq-color-accent-soft: var(--color-k-accent-fill);
+    --tq-color-accent-soft-hover: color-mix(in srgb, var(--color-k-accent-fill) 70%, var(--color-k-accent));
+
+    --tq-color-background: var(--color-k-bg);
+    --tq-color-text: var(--color-k-text);
+    --tq-color-text-mute: var(--color-k-label);
+    --tq-color-text-subtle: var(--color-k-label);
+    --tq-color-surface: color-mix(in srgb, var(--color-k-surface) 96%, transparent);
+    --tq-color-border: var(--color-k-border);
+    --tq-color-border-subtle: var(--color-k-border);
+    --tq-color-shadow: rgba(0, 0, 0, 0.78);
+
+    --tq-color-input: var(--color-k-muted);
+    --tq-color-input-hover: color-mix(in srgb, var(--color-k-muted) 70%, var(--color-k-border));
+    --tq-color-neutral: var(--color-k-border);
+    --tq-color-neutral-hover: var(--color-k-control);
+    --tq-color-selection: var(--color-k-accent);
+    --tq-color-on-selection: var(--color-k-text);
+
+    --tq-font-ui: var(--font-body);
+    --tq-font-heading: var(--font-display);
+    --tq-font-numeric: var(--font-display);
+    --tq-font-code: var(--font-display);
+    --tq-rem: 12px;
+
+    --tq-input-height: 26px;
+    --tq-radius-input: 5px;
+    --tq-radius-popup: 7px;
+    --tq-radius-pane: 7px;
+    --tq-popup-width: 252px;
+    --tq-popup-padding: 10px;
+    --tq-popup-blur: 10px;
+    --tq-gap-group: 4px;
+    --tq-gap-related: 6px;
+    --tq-gap-control: 8px;
+    --tq-gap-section: 16px;
+    --tq-scrollbar-width: 5px;
+    --tq-hover-transition-duration: 150ms;
+    --tq-active-transition-duration: 90ms;
+    color-scheme: dark;
+  }
+
+  /* 青い面の上では、補足の灰色と青い文字が読みにくいので白にそろえる。 */
+  :is(.k-accent-face, .k-accent-select):is(.text-tab-inactive, .text-k-label, .text-k-accent-text),
+  :is(.k-accent-face, .k-accent-select) :is(.text-tab-inactive, .text-k-label, .text-k-accent-text) {
+    color: var(--color-k-text);
+  }
+
+  .TqViewport .tq-input-number {
+    border: 1px solid transparent;
+    box-shadow: none;
+    border-radius: var(--tq-radius-input);
+    transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
+  }
+
+  .TqViewport .tq-input-number:hover {
+    border-color: var(--color-k-control);
+    box-shadow: none;
+  }
+
+  .TqViewport .tq-input-number:focus-within {
+    border-color: var(--color-k-edge);
+    box-shadow: none;
+  }
+
+  .TqViewport .tq-input-number input {
+    color: var(--color-k-text);
+    caret-color: var(--color-k-accent-line);
+    font-family: var(--font-display);
+    font-size: 12px;
+    letter-spacing: 0.015em;
+  }
+
+  .TqViewport .tq-input-number input::selection {
+    background: var(--color-k-accent);
+    color: var(--color-k-text);
+  }
+
+  .TqViewport .tq-input-number-shell::after {
+    position: absolute;
+    z-index: 2;
+    top: 1px;
+    bottom: 1px;
+    left: var(--tq-value-position);
+    width: 0;
+    border-left: 1px dashed var(--color-k-accent-line);
+    opacity: 0;
+    pointer-events: none;
+    content: '';
+    transition: opacity 120ms ease;
+  }
+
+  /* Tweeqの入力中・フォーカスの枠は、アクセント色ではなく無彩色にする。 */
+  .TqViewport :is([data-tq-component='input-text-base'], [data-tq-component='input-radio']):focus-within,
+  .TqViewport [data-tq-component='input-text-base'][data-tq-active],
+  .TqViewport :is([data-tq-component='input-button'], [data-tq-component='input-button-toggle'], [data-tq-component='input-drum']):focus-visible,
+  .TqViewport [data-tq-component='input-checkbox'] [data-tq-part='track']:has([data-tq-part='input']:focus-visible) {
+    box-shadow: 0 0 0 1px var(--color-k-edge);
+  }
+
+  .TqViewport :is([data-tq-component='input-translate']:focus-visible, [data-tq-component='input-rotary']:focus)::before {
+    border-color: var(--color-k-edge);
+  }
+
+  /* 値の端は常に明るい線で示す。値の面と地の色の差だけに頼らない。 */
+  .TqViewport [data-tq-input-number] > [data-tq-part='number-handle'] {
+    width: 2px;
+    background: var(--color-k-accent-line);
+    opacity: 1;
+  }
+
+  /* 値の面には、値の端へ集まる粒子を重ねる。大きさを固定して端に寄せ、ドラッグのたびに描き直さない。
+     Tweeqはホバー時にbackgroundをまとめて書き換えるため、!importantで残す。 */
+  .TqViewport [data-tq-input-number] > [data-tq-part='number-bar'] {
+    background-image: var(--k-value-grain) !important;
+    background-position: right center !important;
+    background-size: 200px 100% !important;
+    background-repeat: no-repeat !important;
+  }
+
+  .TqViewport [data-bar-side='left'] [data-tq-input-number] > [data-tq-part='number-bar'] {
+    background-image: var(--k-value-grain-left) !important;
+    background-position: left center !important;
+  }
+
+  /* 単位は値の面に重なることがあるので、補足の灰色より明るくする。 */
+  .TqViewport [data-tq-input-number] [data-tq-part='number-display'] > :is([data-tq-part='prefix'], [data-tq-part='suffix']) {
+    color: color-mix(in srgb, var(--color-k-text) 82%, var(--color-k-accent-fill));
+  }
+
+  /* 選択中の広い面は基本の青に粒子を重ねる（k-accent-faceと同じ）。 */
+  .TqViewport [data-tq-component='input-radio'] > [data-tq-part='indicator'],
+  .TqViewport [data-tq-component='input-radio']:has(> [data-tq-part^='option-'] > [data-tq-active]:hover) > [data-tq-part='indicator'] {
+    background: var(--k-accent-grain) border-box, var(--color-k-accent);
+  }
+
+  /* ドロップダウンの一覧はViewportの外へ描かれることがある。 */
+  [data-tq-component='input-dropdown-list'] > [data-tq-part='listbox'] > [data-tq-option][data-tq-active] {
+    background: var(--k-accent-grain) border-box, var(--color-k-accent);
+  }
+
+  .TqViewport [data-tq-component='input-rotary'] > [data-tq-part='rotary'] [data-tq-part='circle'] {
+    r: 15px;
+    fill: var(--color-k-accent);
+    stroke: none;
+  }
+
+  .TqViewport [data-tq-component='input-rotary'] > [data-tq-part='rotary'] [data-tq-part='tip'] {
+    stroke: var(--color-k-text);
+  }
+
+  .TqViewport [data-tq-component='input-cubic-bezier'] {
+    background: var(--k-accent-grain) border-box, var(--color-k-accent);
+  }
+
+  .TqViewport [data-tq-component='input-cubic-bezier'] [data-tq-part='icon'] path {
+    stroke: var(--color-k-text);
+  }
+
+  .TqViewport .tq-input-angle > [data-tq-component='input-angle'] > [data-tq-component='input-rotary']:hover,
+  .TqViewport .tq-input-angle > [data-tq-component='input-angle'] > [data-tq-component='input-rotary']:focus-visible {
+    box-shadow: 0 0 0 1px var(--color-k-control);
+  }
+
+  .TqViewport .tq-input-angle > [data-tq-component='input-angle'] > [font='numeric'] {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    border: 1px solid transparent;
+    box-shadow: none;
+    border-radius: var(--tq-radius-input);
+    transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
+  }
+
+  .TqViewport .tq-input-angle > [data-tq-component='input-angle'] > [font='numeric']:hover {
+    border-color: var(--color-k-control);
+  }
+
+  .TqViewport .tq-input-angle > [data-tq-component='input-angle'] > [font='numeric']:focus-within {
+    border-color: var(--color-k-edge);
+    box-shadow: none;
+  }
+
+  .TqViewport .tq-input-angle input {
+    color: var(--color-k-text);
+    caret-color: var(--color-k-accent-line);
+    font-family: var(--font-display);
+    font-size: 12px;
+    letter-spacing: 0.015em;
+  }
+
+  .TqViewport [data-tq-component='input-shuffle']:focus-visible {
+    box-shadow: 0 0 0 1px var(--color-k-edge);
+  }
+
+  .k-color-picker {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-k-surface) !important;
+    border-color: var(--color-k-border) !important;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.52) !important;
+  }
+
+  .k-color-picker::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 16px;
+    right: 16px;
+    height: 1px;
+    background: var(--color-k-border);
+    opacity: 1;
+    pointer-events: none;
+  }
+
+  .k-color-picker__title {
+    color: var(--color-k-label) !important;
+  }
+
+  .k-color-picker__close {
+    color: var(--color-k-label) !important;
+  }
+
+  .k-color-picker__close:hover {
+    color: var(--color-k-text) !important;
+    background-color: color-mix(in srgb, var(--color-k-accent-line) 18%, transparent) !important;
+  }
+
+  .gesture-feedback-ring {
+    background: rgba(40, 95, 241, 0.28);
+    border: 1px solid var(--color-k-control);
+    box-shadow: 0 0 24px rgba(40, 95, 241, 0.24);
+  }
+
+  .gesture-feedback-ring--redo {
+    background: rgba(230, 238, 255, 0.2);
+    border-color: var(--color-k-edge);
+    box-shadow: 0 0 24px rgba(230, 238, 255, 0.2);
+  }
+}

@@ -5,11 +5,11 @@
 }
 
 .effect-stack-row[data-selected='true'] {
-  @apply k-blue-face text-k-text;
+  @apply k-accent-select text-k-text;
 }
 
 .effect-stack-row[data-selected='false'] {
-  @apply bg-transparent text-k-text;
+  @apply bg-transparent text-k-strong;
 }
 
 .effect-stack-row[data-selected='false']:hover {
@@ -18,10 +18,10 @@
 
 /* Off rows are dimmed by text colour, not opacity, so the name keeps 4.5:1 on every row background. */
 .effect-stack-row[data-enabled='false'] {
-  @apply text-k-text/65;
+  @apply text-k-strong/65;
 }
 
-.effect-stack-row[data-selected='true'][data-enabled='false'] {
+:where([data-ui-style='ink']) .effect-stack-row[data-selected='true'][data-enabled='false'] {
   @apply text-k-text;
 }
 
@@ -34,7 +34,7 @@
 }
 
 .effect-stack-row__drag-handle {
-  @apply relative flex h-7 w-6 shrink-0 cursor-grab touch-none items-start justify-start border-0 bg-transparent p-0 text-inherit transition-colors hover:text-k-blue-text active:cursor-grabbing;
+  @apply relative flex h-7 w-6 shrink-0 cursor-grab touch-none items-start justify-start border-0 bg-transparent p-0 text-inherit transition-colors hover:text-k-accent-text active:cursor-grabbing;
 }
 
 .effect-stack-row__drag-handle > .rive-icon {
@@ -42,21 +42,21 @@
 }
 
 .effect-stack-row__grip {
-  @apply pointer-events-none absolute bottom-0 right-0 flex h-3.5 w-2.5 items-center justify-center rounded-sm bg-k-bg text-k-text/75;
+  @apply pointer-events-none absolute bottom-0 right-0 flex h-3.5 w-2.5 items-center justify-center rounded-sm bg-k-bg text-k-strong/75;
 }
 
 .effect-stack-row__drag-handle:hover .effect-stack-row__grip,
 .effect-stack-row[data-dragging='true'] .effect-stack-row__grip {
-  @apply text-k-blue-text;
+  @apply text-k-accent-text;
 }
 
-.effect-stack-row[data-selected='true'] .effect-stack-row__drag-handle,
-.effect-stack-row[data-selected='true'] .effect-stack-row__grip {
+:where([data-ui-style='ink']) .effect-stack-row[data-selected='true'] .effect-stack-row__drag-handle,
+:where([data-ui-style='ink']) .effect-stack-row[data-selected='true'] .effect-stack-row__grip {
   @apply text-k-text;
 }
 
-.effect-stack-row[data-selected='true'] .effect-stack-row__grip {
-  @apply bg-k-blue;
+:where([data-ui-style='ink']) .effect-stack-row[data-selected='true'] .effect-stack-row__grip {
+  @apply bg-k-accent;
 }
 
 .effect-stack-row__select {
@@ -74,7 +74,7 @@
 
 /* Solo is revealed on hover or keyboard focus, over the end of the name. */
 .effect-stack-row__solo {
-  @apply pointer-events-none absolute right-[56px] top-1/2 -translate-y-1/2 rounded border border-k-control bg-k-bg px-1.5 py-0.5 text-[11px] font-semibold leading-none text-k-text opacity-0 transition-opacity hover:border-k-control hover:text-k-blue-text focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge;
+  @apply pointer-events-none absolute right-[56px] top-1/2 -translate-y-1/2 rounded border border-k-control bg-k-bg px-1.5 py-0.5 text-[11px] font-semibold leading-none text-k-strong opacity-0 transition-opacity hover:border-k-accent-edge hover:text-k-accent-text focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge;
 }
 
 .effect-stack-row:hover .effect-stack-row__solo,
@@ -87,15 +87,15 @@
 }
 
 .effect-stack-rail-row[data-selected='true'] {
-  @apply k-blue-face text-k-text;
+  @apply k-accent-select text-k-text;
 }
 
 .effect-stack-rail-row[data-selected='false'][data-enabled='true'] {
-  @apply bg-k-bg text-k-text hover:bg-k-text/10;
+  @apply bg-k-bg text-k-strong hover:bg-k-text/10;
 }
 
 .effect-stack-rail-row[data-selected='false'][data-enabled='false'] {
-  @apply bg-k-bg text-k-text/65 hover:bg-k-text/10 hover:text-k-text;
+  @apply bg-k-bg text-k-strong/65 hover:bg-k-text/10 hover:text-k-strong;
 }
 
 .effect-stack-rail-row[data-dragging='true'] {
@@ -107,7 +107,7 @@
 }
 
 .effect-stack-rail-row[data-enabled='true'] .effect-stack-rail-row__dot {
-  @apply border-k-blue-line bg-k-blue-line;
+  @apply border-k-accent-line bg-k-accent-line;
 }
 
 /*
@@ -115,7 +115,7 @@
  * The card is drawn above the workspace and ignores the pointer; the icon square stays the hit area.
  */
 .effect-stack-rail-flyout {
-  @apply pointer-events-none fixed z-[60] flex items-stretch border border-k-border bg-k-bg text-k-text shadow-[0_12px_28px_rgba(0,0,0,0.5)];
+  @apply pointer-events-none fixed z-[60] flex items-stretch border border-k-border bg-k-bg text-k-strong shadow-[0_12px_28px_rgba(0,0,0,0.5)];
   animation: effect-stack-rail-flyout-stretch-right 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -125,7 +125,7 @@
 }
 
 .effect-stack-rail-flyout[data-selected='true'] {
-  @apply border-k-control;
+  @apply border-k-accent-edge;
 }
 
 .effect-stack-rail-flyout__icon {
@@ -135,7 +135,7 @@
 }
 
 .effect-stack-rail-flyout[data-enabled='false'] .effect-stack-rail-flyout__icon {
-  @apply text-k-text/65;
+  @apply text-k-strong/65;
 }
 
 .effect-stack-rail-flyout__body {
@@ -159,13 +159,13 @@
   @apply shrink-0 text-[11px] font-medium leading-tight;
 }
 
-.effect-stack-rail-flyout__status.text-k-text\/40 {
-  @apply text-k-text/65;
+.effect-stack-rail-flyout__status.text-k-strong\/40 {
+  @apply text-k-strong/65;
 }
 
 /* Two sentences, never more than three lines. */
 .effect-stack-rail-flyout__description {
-  @apply text-[11px] leading-snug text-k-text/80;
+  @apply text-[11px] leading-snug text-k-strong/80;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;

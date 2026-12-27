@@ -421,14 +421,14 @@ export function DistortOverlay({ active, width, height, canvasW, canvasH, manual
       {manualDistort.showOverlay && displayCursor && !swirlPreview && (
         <>
           <div
-            className={`pointer-events-none absolute rounded-full border shadow-[0_0_18px_rgba(40,95,241,0.22)] ${
+            className={`pointer-events-none absolute rounded-full border shadow-[0_0_18px_color-mix(in_srgb,var(--color-k-accent-line)_22%,transparent)] ${
               isResizing
                 ? 'border-k-text bg-k-text/10'
                 : manualDistort.mode === 'swirl'
                   ? 'border-fuchsia-300/90 bg-fuchsia-300/10'
                   : manualDistort.mode === 'spiky'
-                    ? 'border-amber-200/90 bg-k-blue-line/10'
-                    : 'border-k-control bg-k-blue-line/10'
+                    ? 'border-amber-200/90 bg-k-accent-line/10'
+                    : 'border-k-accent-edge bg-k-accent-line/10'
             }`}
             style={{
               width: brushW,
@@ -437,10 +437,10 @@ export function DistortOverlay({ active, width, height, canvasW, canvasH, manual
               top: displayCursor.y,
               transform: 'translate(-50%, -50%)',
               backgroundImage: manualDistort.mode === 'swirl'
-                ? 'radial-gradient(circle, rgba(230,238,255,0.18) 0%, rgba(217,70,239,0.16) 28%, rgba(217,70,239,0.06) 58%, rgba(217,70,239,0) 72%)'
+                ? 'radial-gradient(circle, color-mix(in srgb, var(--color-k-text) 18%, transparent) 0%, rgba(217,70,239,0.16) 28%, rgba(217,70,239,0.06) 58%, rgba(217,70,239,0) 72%)'
                 : manualDistort.mode === 'spiky'
-                  ? 'radial-gradient(circle, rgba(230,238,255,0.28) 0%, rgba(251,191,36,0.15) 18%, rgba(40,95,241,0.06) 48%, rgba(40,95,241,0) 68%)'
-                  : 'radial-gradient(circle, rgba(230,238,255,0.20) 0%, rgba(40,95,241,0.13) 28%, rgba(40,95,241,0.05) 58%, rgba(40,95,241,0) 72%)',
+                  ? 'radial-gradient(circle, color-mix(in srgb, var(--color-k-text) 28%, transparent) 0%, rgba(251,191,36,0.15) 18%, color-mix(in srgb, var(--color-k-accent-line) 6%, transparent) 48%, color-mix(in srgb, var(--color-k-accent-line) 0%, transparent) 68%)'
+                  : 'radial-gradient(circle, color-mix(in srgb, var(--color-k-text) 20%, transparent) 0%, color-mix(in srgb, var(--color-k-accent-line) 13%, transparent) 28%, color-mix(in srgb, var(--color-k-accent-line) 5%, transparent) 58%, color-mix(in srgb, var(--color-k-accent-line) 0%, transparent) 72%)',
             }}
           />
           <div
@@ -454,7 +454,7 @@ export function DistortOverlay({ active, width, height, canvasW, canvasH, manual
             }}
           />
           <div
-            className="pointer-events-none absolute h-1.5 w-1.5 rounded-full bg-k-text shadow-[0_0_8px_rgba(230,238,255,0.65)]"
+            className="pointer-events-none absolute h-1.5 w-1.5 rounded-full bg-k-text shadow-[0_0_8px_color-mix(in_srgb,var(--color-k-text)_65%,transparent)]"
             style={{
               left: displayCursor.x,
               top: displayCursor.y,
@@ -467,7 +467,7 @@ export function DistortOverlay({ active, width, height, canvasW, canvasH, manual
         <svg className="pointer-events-none absolute inset-0 overflow-visible" width={width} height={height}>
           <defs>
             <marker id="swirl-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
-              <path d="M0,0 L8,4 L0,8 Z" fill="rgba(230,238,255,0.95)" />
+              <path d="M0,0 L8,4 L0,8 Z" fill="color-mix(in srgb, var(--color-k-text) 95%, transparent)" />
             </marker>
           </defs>
           <circle
@@ -484,7 +484,7 @@ export function DistortOverlay({ active, width, height, canvasW, canvasH, manual
             y1={swirlPreview.center.y}
             x2={swirlPreview.current.x}
             y2={swirlPreview.current.y}
-            stroke="rgba(230,238,255,0.8)"
+            stroke="color-mix(in srgb, var(--color-k-text) 80%, transparent)"
             strokeWidth="1.25"
           />
           <path
@@ -493,15 +493,15 @@ export function DistortOverlay({ active, width, height, canvasW, canvasH, manual
               return buildSwirlArcPath(swirlPreview.center, r, swirlPreview.startAngle, swirlPreview.totalAngle);
             })()}
             fill="none"
-            stroke="rgba(230,238,255,0.95)"
+            stroke="color-mix(in srgb, var(--color-k-text) 95%, transparent)"
             strokeWidth="2"
             markerEnd="url(#swirl-arrow)"
           />
-          <circle cx={swirlPreview.center.x} cy={swirlPreview.center.y} r="4" fill="rgba(230,238,255,0.95)" />
+          <circle cx={swirlPreview.center.x} cy={swirlPreview.center.y} r="4" fill="color-mix(in srgb, var(--color-k-text) 95%, transparent)" />
           <text
             x={swirlPreview.center.x + 10}
             y={swirlPreview.center.y - 10}
-            fill="rgba(230,238,255,0.95)"
+            fill="color-mix(in srgb, var(--color-k-text) 95%, transparent)"
             fontSize="11"
             fontWeight="700"
           >

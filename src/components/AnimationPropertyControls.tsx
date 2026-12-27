@@ -75,7 +75,7 @@ export function AnimationPropertyControls({ trackId, label, value, compact = fal
   const modeColor = mode === 'auto'
     ? 'border-emerald-400/60 text-emerald-300 bg-emerald-400/10'
     : mode === 'keys'
-      ? 'k-blue-face text-k-text border-transparent'
+      ? 'k-accent-select text-k-on-select border-k-select-edge'
       : 'border-k-border text-tab-inactive bg-k-bg';
 
   return (
@@ -109,11 +109,11 @@ export function AnimationPropertyControls({ trackId, label, value, compact = fal
         aria-label={keyAtTime ? t('animation.removeKey', { label }) : t('animation.addKey', { label })}
         title={keyAtTime ? t('animation.removeKey', { label }) : t('animation.addKey', { label })}
         className={`${compact ? 'h-4 w-4' : 'h-5 w-5'} flex items-center justify-center bg-transparent p-0 transition-colors ${
-          mode === 'keys' ? 'text-k-blue-text hover:text-k-text' : 'text-k-label hover:text-k-blue-text'
+          mode === 'keys' ? 'text-k-accent-text hover:text-k-strong' : 'text-k-faint hover:text-k-accent-text'
         }`}
       >
         <span className={`${compact ? 'h-1.5 w-1.5' : 'h-2 w-2'} rotate-45 border ${
-          keyAtTime ? 'border-k-blue-line bg-k-blue-line' : 'border-current bg-transparent'
+          keyAtTime ? 'border-k-accent-line bg-k-accent-line' : 'border-current bg-transparent'
         }`} />
       </button>
       <button

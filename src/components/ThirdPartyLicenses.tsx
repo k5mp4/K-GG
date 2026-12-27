@@ -26,7 +26,7 @@ function ComponentLicense({ entry }: { entry: LicenseEntry }) {
       <strong>{entry.name}</strong> {entry.version} — {entry.license}
     </summary>
     {open && <>
-      <ExternalLink href={entry.source} className="mt-3 inline-block break-all text-sm text-k-blue-text underline">{t('help.licenseSource')}</ExternalLink>
+      <ExternalLink href={entry.source} className="mt-3 inline-block break-all text-sm text-k-accent-text underline">{t('help.licenseSource')}</ExternalLink>
       {entry.notices.map((notice, index) => <div key={index}>
         <p className="mt-4 break-all text-xs font-semibold">{notice.file}</p>
         <pre className={textClass}>{notice.text}</pre>

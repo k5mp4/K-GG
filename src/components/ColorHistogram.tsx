@@ -224,12 +224,12 @@ export function ColorHistogram({ sourceCanvasRef, active = true }: Props) {
 
   if (!histogram.enabled) {
     return (
-      <div className="flex flex-col gap-2 p-2 bg-k-muted/60 backdrop-blur-sm rounded-none border border-k-border pointer-events-auto">
+      <div className="flex flex-col gap-2 p-2 bg-k-field/60 backdrop-blur-sm rounded-none border border-k-border pointer-events-auto">
         <button
           onClick={() => setHistogram({ enabled: true })}
           className="flex items-center gap-2 px-3 py-1.5 hover:bg-white/10 rounded-none transition-colors"
         >
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="text-k-blue-text">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="text-k-accent-text">
             <path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/>
           </svg>
           <span className="text-[10px] font-bold text-k-label uppercase tracking-widest">Show Histogram</span>
@@ -247,18 +247,18 @@ export function ColorHistogram({ sourceCanvasRef, active = true }: Props) {
   return (
     <div 
       ref={containerRef}
-      className={`flex flex-col gap-1.5 p-3 bg-k-muted/60 backdrop-blur-md rounded-none border border-k-border shadow-2xl overflow-hidden pointer-events-auto select-none group relative transition-all hover:bg-k-bg/80 ${isResizing ? 'ring-2 ring-k-edge' : ''}`}
+      className={`flex flex-col gap-1.5 p-3 bg-k-field/60 backdrop-blur-md rounded-none border border-k-border shadow-2xl overflow-hidden pointer-events-auto select-none group relative transition-all hover:bg-k-bg/80 ${isResizing ? 'ring-2 ring-k-edge' : ''}`}
       style={{ width: scaledW }}
     >
       {/* リサイズハンドル */}
       <div 
         onMouseDown={handleResizeStart}
-        className="absolute right-0 top-0 bottom-0 w-2 cursor-col-resize hover:bg-k-blue-line/20 active:bg-k-blue-line/40 transition-colors z-30"
+        className="absolute right-0 top-0 bottom-0 w-2 cursor-col-resize hover:bg-k-accent-line/20 active:bg-k-accent-line/40 transition-colors z-30"
       />
 
       <div className="flex justify-between items-center px-0.5">
         <span className="text-[10px] font-bold text-k-label uppercase tracking-widest flex items-center gap-2">
-          <div className="w-1.5 h-1.5 rounded-full bg-k-blue-line animate-pulse" />
+          <div className="w-1.5 h-1.5 rounded-full bg-k-accent-line animate-pulse" />
           {t('histogram.realtime')}
         </span>
         <button

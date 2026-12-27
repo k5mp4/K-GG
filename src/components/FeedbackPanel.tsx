@@ -19,7 +19,7 @@ export function FeedbackPanel({ onClose }: FeedbackPanelProps) {
       <div className="relative bg-k-surface w-full max-w-lg max-h-[85vh] overflow-hidden rounded-none shadow-2xl border border-k-control flex flex-col animate-in fade-in zoom-in duration-200">
         <div className="sticky top-0 bg-k-surface border-b border-k-control p-4 flex justify-between items-center z-10 shrink-0">
           <h2 className="text-xl font-display font-bold text-k-text flex items-center gap-2">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-k-blue-text">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-k-accent-text">
               <path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z" />
               <path d="M8 9h8" />
               <path d="M8 13h5" />
@@ -42,10 +42,10 @@ export function FeedbackPanel({ onClose }: FeedbackPanelProps) {
 
           <ExternalLink
             href={FEEDBACK_FORM_URL}
-            className="flex items-center justify-between gap-3 border border-k-control bg-k-blue-line/10 px-4 py-3 text-sm text-k-text hover:bg-k-blue-line/20 hover:border-k-control transition-colors"
+            className="flex items-center justify-between gap-3 border border-k-accent-edge bg-k-accent-line/10 px-4 py-3 text-sm text-k-text hover:bg-k-accent-line/20 hover:border-k-accent-edge transition-colors"
           >
             <span className="min-w-0 truncate">{t('feedback.openForm')}</span>
-            <svg className="shrink-0 text-k-blue-text" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg className="shrink-0 text-k-accent-text" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
               <polyline points="15 3 21 3 21 9" />
               <line x1="10" y1="14" x2="21" y2="3" />

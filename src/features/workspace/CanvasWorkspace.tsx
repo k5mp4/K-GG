@@ -212,7 +212,7 @@ export function CanvasWorkspace({
         type="button"
         data-viewport-ui
         onClick={onOpenLayers}
-        className={`${panelsPresentation === 'overlay' ? 'flex' : 'hidden'} absolute bottom-3 left-4 z-20 min-h-10 items-center gap-2 border border-transparent bg-k-surface/85 px-3 font-display text-xs font-bold uppercase tracking-wider text-k-text backdrop-blur-sm transition-colors hover:bg-k-surface hover:text-k-text focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge`}
+        className={`${panelsPresentation === 'overlay' ? 'flex' : 'hidden'} absolute bottom-3 left-4 z-20 min-h-10 items-center gap-2 border border-transparent bg-k-surface/85 px-3 font-display text-xs font-bold uppercase tracking-wider text-k-strong backdrop-blur-sm transition-colors hover:bg-k-surface hover:text-k-text focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge`}
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="m12 3 9 5-9 5-9-5 9-5Z" />
@@ -226,7 +226,7 @@ export function CanvasWorkspace({
           onClick={undo}
           title={translate('common.undo')}
           aria-label={translate('common.undo')}
-          className="p-3 bg-k-surface/80 border border-panel-border border-panel rounded-sm text-k-text active:k-blue-face active:text-k-text"
+          className="p-3 bg-k-surface/80 border border-panel-border border-panel rounded-sm text-k-text active:k-accent-face active:text-k-text"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M9 14L4 9L9 4"></path>
@@ -237,7 +237,7 @@ export function CanvasWorkspace({
           onClick={redo}
           title={translate('common.redo')}
           aria-label={translate('common.redo')}
-          className="p-3 bg-k-surface/80 border border-panel-border border-panel rounded-sm text-k-text active:k-blue-face active:text-k-text"
+          className="p-3 bg-k-surface/80 border border-panel-border border-panel rounded-sm text-k-text active:k-accent-face active:text-k-text"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M15 14l5-5-5-5"></path>
@@ -251,8 +251,8 @@ export function CanvasWorkspace({
           type="button"
           onClick={(event) => { onToggleGradientAnchors(); event.currentTarget.blur(); }}
           className={`h-10 w-10 shrink-0 flex items-center justify-center border shadow-[0_10px_24px_rgba(0,0,0,0.28)] backdrop-blur-sm transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge ${showGradientAnchors
-            ? 'k-blue-face text-k-text border-transparent hover:brightness-110'
-            : 'border-transparent bg-k-surface/85 text-k-text/70 hover:bg-k-blue-line/15 hover:text-k-text'
+            ? 'k-accent-select text-k-on-select border-k-select-edge hover:brightness-110'
+            : 'border-transparent bg-k-surface/85 text-k-strong/70 hover:bg-k-accent-line/15 hover:text-k-text'
             }`}
           title={showGradientAnchors ? translate('canvas.hideAnchors') : translate('canvas.showAnchors')}
           aria-label={showGradientAnchors ? translate('canvas.hideAnchors') : translate('canvas.showAnchors')}
@@ -280,7 +280,7 @@ export function CanvasWorkspace({
           <button
             type="button"
             onClick={(event) => { onResetViewport(); event.currentTarget.blur(); }}
-            className="h-10 w-10 shrink-0 flex items-center justify-center border border-transparent bg-k-surface/85 p-0 text-k-text/70 shadow-[0_10px_24px_rgba(0,0,0,0.28)] backdrop-blur-sm transition-all duration-150 hover:bg-k-blue-line/15 hover:text-k-text focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge"
+            className="h-10 w-10 shrink-0 flex items-center justify-center border border-transparent bg-k-surface/85 p-0 text-k-strong/70 shadow-[0_10px_24px_rgba(0,0,0,0.28)] backdrop-blur-sm transition-all duration-150 hover:bg-k-accent-line/15 hover:text-k-text focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge"
             title={translate('canvas.resetViewport')}
             aria-label={translate('canvas.resetViewport')}
           >
@@ -405,7 +405,7 @@ export function CanvasWorkspace({
         >
           <button
             type="button"
-            className="absolute right-1 top-1 z-10 flex h-5 w-5 items-center justify-center bg-transparent text-tab-inactive hover:text-k-blue-text transition-colors"
+            className="absolute right-1 top-1 z-10 flex h-5 w-5 items-center justify-center bg-transparent text-tab-inactive hover:text-k-accent-text transition-colors"
             onClick={onCloseTimeRemap}
             title={translate('common.close')}
             aria-label={translate('common.close')}

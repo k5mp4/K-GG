@@ -151,7 +151,7 @@ export function BezierEasingEditor({ compact = false }: { compact?: boolean }) {
           aria-label={t('animation.cubicBezier')}
           title={t('animation.cubicBezier')}
           onClick={() => setCurveOpen(open => !open)}
-          className={`mx-auto flex h-9 w-9 items-center justify-center border bg-k-blue-line/10 transition-colors disabled:opacity-40 ${curveOpen ? 'border-k-edge' : 'border-k-border hover:border-k-control'}`}
+          className={`mx-auto flex h-9 w-9 items-center justify-center border bg-k-accent-line/10 transition-colors disabled:opacity-40 ${curveOpen ? 'border-k-edge' : 'border-k-accent-edge hover:border-k-accent-edge'}`}
         >
           <svg viewBox="0 0 1 1" aria-hidden="true" className="h-6 w-6 overflow-visible">
             <path
@@ -160,7 +160,7 @@ export function BezierEasingEditor({ compact = false }: { compact?: boolean }) {
               stroke="currentColor"
               strokeWidth="0.09"
               strokeLinecap="round"
-              className="text-k-blue-text"
+              className="text-k-accent-text"
             />
           </svg>
         </button>
@@ -211,7 +211,7 @@ export function BezierEasingEditor({ compact = false }: { compact?: boolean }) {
               setAnimation({ easing: { ...easing, p2: newP2, linkMode: key } });
             }}
             className={`flex-1 py-1 rounded-none text-[10px] ${
-              easing.linkMode === key ? 'k-blue-face text-k-text' : 'bg-k-surface hover:bg-k-muted text-k-text/80'
+              easing.linkMode === key ? 'k-accent-face text-k-text' : 'bg-k-surface hover:bg-k-muted text-k-text/80'
             }`}
           >
             {label}
@@ -233,7 +233,7 @@ export function BezierEasingEditor({ compact = false }: { compact?: boolean }) {
               key={key}
               onClick={() => applyPreset(key)}
               className={`text-[10px] py-1 rounded-none transition-colors ${
-                isActive ? 'k-blue-face text-k-text' : 'bg-k-surface hover:bg-k-muted text-k-text/80'
+                isActive ? 'k-accent-face text-k-text' : 'bg-k-surface hover:bg-k-muted text-k-text/80'
               }`}
             >
               {localizeUiLabel(label, language)}
@@ -280,7 +280,7 @@ export function BezierEasingEditor({ compact = false }: { compact?: boolean }) {
             <button
               type="button"
               onClick={tapBpm}
-              className="mt-4 flex h-[26px] items-center justify-center border border-k-control bg-k-muted/60 px-2 text-[10px] font-display uppercase tracking-wider text-k-blue-text transition-colors hover:k-blue-face hover:text-k-text focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge"
+              className="mt-4 flex h-[26px] items-center justify-center border border-k-accent-edge bg-k-notice px-2 text-[10px] font-display uppercase tracking-wider text-k-accent-text transition-colors hover:k-accent-face hover:text-k-text focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge"
               title="Tap BPM"
             >
               {tapCount > 1 ? `${tapCount} Tap` : 'Tap'}
@@ -298,7 +298,7 @@ export function BezierEasingEditor({ compact = false }: { compact?: boolean }) {
                   onClick={() => updateBeatSync({ rate })}
                   className={`py-1 rounded-none text-[10px] ${
                     beatRate === rate
-                      ? 'k-blue-face text-k-text'
+                      ? 'k-accent-face text-k-text'
                       : 'bg-k-surface hover:bg-k-muted text-k-text/80'
                   }`}
                 >
@@ -325,7 +325,7 @@ export function BezierEasingEditor({ compact = false }: { compact?: boolean }) {
                     onClick={() => updateBeatSync({ subdivision })}
                     className={`py-1 rounded-none text-[10px] ${
                       beatSync.subdivision === subdivision
-                        ? 'k-blue-face text-k-text'
+                        ? 'k-accent-face text-k-text'
                         : 'bg-k-surface hover:bg-k-muted text-k-text/80'
                     }`}
                   >

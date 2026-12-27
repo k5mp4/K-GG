@@ -198,7 +198,7 @@ export function ColorRegionsPanel({ canvasW, canvasH }: Props) {
 
   return (
     <div
-      className={`space-y-3 transition-colors ${dragOver ? 'ring-1 ring-k-edge bg-k-blue-line/5' : ''}`}
+      className={`space-y-3 transition-colors ${dragOver ? 'ring-1 ring-k-edge bg-k-accent-line/5' : ''}`}
       data-color-regions-panel
       onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
       onDragLeave={() => setDragOver(false)}
@@ -225,8 +225,8 @@ export function ColorRegionsPanel({ canvasW, canvasH }: Props) {
               aria-pressed={compareOriginal}
               title="長押し または B キー長押しで元画像と比較"
               className={`px-2 py-0.5 text-[10px] transition-colors ${compareOriginal
-                ? 'k-blue-face text-k-text font-semibold'
-                : 'bg-k-text/10 text-k-text hover:bg-k-text/20'
+                ? 'k-accent-face text-k-text font-semibold'
+                : 'bg-k-text/10 text-k-strong hover:bg-k-text/20'
               }`}
             >
               元画像
@@ -245,7 +245,7 @@ export function ColorRegionsPanel({ canvasW, canvasH }: Props) {
             type="button"
             onClick={() => inputRef.current?.click()}
             disabled={loading}
-            className="bg-k-text/10 px-2 py-0.5 text-[10px] text-k-text transition-all hover:bg-k-text/20 hover:text-k-text disabled:opacity-50"
+            className="bg-k-text/10 px-2 py-0.5 text-[10px] text-k-strong transition-all hover:bg-k-text/20 hover:text-k-text disabled:opacity-50"
           >
             {loading ? 'Loading...' : '読み込み'}
           </button>
@@ -265,7 +265,7 @@ export function ColorRegionsPanel({ canvasW, canvasH }: Props) {
           {sourceName} · {sourceCanvas.width}×{sourceCanvas.height}
         </p>
       ) : (
-        <p className={colorRegions.enabled ? 'text-[10px] text-amber-300' : 'text-[10px] text-k-label'}>
+        <p className={colorRegions.enabled ? 'text-[10px] text-amber-300' : 'text-[10px] text-k-faint'}>
           {colorRegions.enabled ? '画像またはSVGを再読み込みしてください' : '画像・SVG未選択（ドロップ可）'}
         </p>
       )}
@@ -280,7 +280,7 @@ export function ColorRegionsPanel({ canvasW, canvasH }: Props) {
             <button
               type="button"
               onClick={handleHarmonyShuffle}
-              className="bg-k-blue-line/15 px-2 py-0.5 text-[9px] text-k-blue-text hover:bg-k-blue-line/25"
+              className="bg-k-accent-line/15 px-2 py-0.5 text-[9px] text-k-accent-text hover:bg-k-accent-line/25"
               title="主要色域へ調和グラデーションを一括適用／シャッフル"
             >
               ハーモニー
@@ -306,7 +306,7 @@ export function ColorRegionsPanel({ canvasW, canvasH }: Props) {
                   aria-label={`${swatch.hex} ${Math.round(swatch.share * 100)}%`}
                 >
                   {matched && (
-                    <span className="absolute -bottom-0.5 -right-0.5 h-1.5 w-1.5 rounded-full bg-k-blue-line" />
+                    <span className="absolute -bottom-0.5 -right-0.5 h-1.5 w-1.5 rounded-full bg-k-accent-line" />
                   )}
                 </button>
               );
@@ -333,7 +333,7 @@ export function ColorRegionsPanel({ canvasW, canvasH }: Props) {
               <div
                 key={region.id}
                 className={`flex items-center gap-1.5 border px-1.5 py-1 transition-colors ${isSelected
-                  ? 'border-transparent k-blue-face'
+                  ? 'border-k-select-edge k-accent-select'
                   : 'border-panel-border/50 bg-k-bg/30 hover:border-panel-border'
                 }`}
               >
@@ -473,7 +473,7 @@ export function ColorRegionsPanel({ canvasW, canvasH }: Props) {
                   <button
                     type="button"
                     onClick={handleFitActiveRegion}
-                    className="bg-k-text/10 px-2 py-1 text-[10px] text-k-text hover:bg-k-text/20"
+                    className="bg-k-text/10 px-2 py-1 text-[10px] text-k-strong hover:bg-k-text/20"
                   >
                     範囲にフィット
                   </button>
@@ -503,7 +503,7 @@ export function ColorRegionsPanel({ canvasW, canvasH }: Props) {
                             seedColors: activeRegion.seedColors.filter(c => c !== hex),
                           })}
                           title={idx === 0 ? hex : `${hex} を解除`}
-                          className="flex items-center gap-1 border border-panel-border/70 bg-k-surface px-1 py-0.5 font-mono text-[9px] text-k-text disabled:opacity-80"
+                          className="flex items-center gap-1 border border-panel-border/70 bg-k-surface px-1 py-0.5 font-mono text-[9px] text-k-strong disabled:opacity-80"
                         >
                           <span className="h-2 w-2" style={{ backgroundColor: hex }} />
                           {idx > 0 && <span>×</span>}

@@ -12,7 +12,7 @@ import { PointPositionInput } from './PointPositionInput';
 import { SliderField } from './SliderField';
 import { Toggle } from './Toggle';
 
-const buttonClass = 'bg-k-text/10 px-2 py-0.5 text-[10px] text-k-text transition-all hover:bg-k-text/20 hover:text-k-text disabled:opacity-50';
+const buttonClass = 'bg-k-text/10 px-2 py-0.5 text-[10px] text-k-strong transition-all hover:bg-k-text/20 hover:text-k-text disabled:opacity-50';
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 /** A step that divides the range into a few hundred round values. */

@@ -69,7 +69,7 @@ export function GradientTypeSelector({ value, onChange, disabled = false }: Grad
               aria-checked={checked} aria-label={`${label}: ${description}`} title={`${label} — ${description}`}
               tabIndex={checked ? 0 : -1} disabled={disabled} onClick={() => onChange(type.value)}
               onKeyDown={event => handleKeyDown(event, index)}
-              className={`group min-w-0 border px-1.5 pb-1.5 pt-1 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge disabled:cursor-not-allowed disabled:opacity-35 ${checked ? 'k-blue-face text-k-text border-transparent' : 'border-transparent bg-k-muted/60 text-tab-inactive hover:bg-k-muted/60 hover:text-k-text'}`}>
+              className={`group min-w-0 border px-1.5 pb-1.5 pt-1 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge disabled:cursor-not-allowed disabled:opacity-35 ${checked ? 'k-accent-select text-k-on-select border-k-select-edge' : 'border-transparent bg-k-field/60 text-tab-inactive hover:bg-k-muted/60 hover:text-k-text'}`}>
               <TypeDiagram type={type.value} active={checked} />
               <span className="block truncate text-center text-[8px] font-display font-semibold uppercase tracking-wider">{label}</span>
             </button>

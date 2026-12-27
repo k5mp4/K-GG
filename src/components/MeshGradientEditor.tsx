@@ -37,8 +37,8 @@ const MESH_RAMP_GUIDE_SAMPLES = 28;
 const GUIDE_SWATCH_U = 0.94;
 /** Pointer travel (px) below which a press counts as a click instead of a drag. */
 const CLICK_SLOP_PX = 3;
-const ACCENT = '#285ff1';
-const INK = '#e6eeff';
+const ACCENT = 'var(--color-k-accent-line)';
+const INK = 'var(--color-k-text)';
 
 type PickerTarget = { kind: 'point'; index: number } | { kind: 'stop'; index: number };
 
@@ -126,13 +126,13 @@ const toolbarButtonStyle: React.CSSProperties = {
 };
 
 function ToolbarDivider() {
-  return <span aria-hidden="true" style={{ width: 1, alignSelf: 'stretch', margin: '3px 2px', background: 'rgba(230,238,255,.18)' }} />;
+  return <span aria-hidden="true" style={{ width: 1, alignSelf: 'stretch', margin: '3px 2px', background: 'color-mix(in srgb, var(--color-k-text) 18%, transparent)' }} />;
 }
 
 function Stepper({ label, value, onChange }: { label: string; value: number; onChange: (next: number) => void }) {
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 1 }}>
-      <span style={{ padding: '0 3px 0 4px', fontSize: 9, color: 'rgba(230,238,255,.62)', letterSpacing: '.04em' }}>{label}</span>
+      <span style={{ padding: '0 3px 0 4px', fontSize: 9, color: 'color-mix(in srgb, var(--color-k-text) 62%, transparent)', letterSpacing: '.04em' }}>{label}</span>
       <button type="button" aria-label={`Fewer ${label.toLowerCase()}`} disabled={value <= MESH_GRID_MIN} onClick={() => onChange(value - 1)} style={{ ...toolbarButtonStyle, minWidth: 18, padding: 0, opacity: value <= MESH_GRID_MIN ? 0.35 : 1 }}>−</button>
       <span aria-label={`${label} ${value}`} style={{ minWidth: 12, textAlign: 'center', fontSize: 10, fontVariantNumeric: 'tabular-nums' }}>{value}</span>
       <button type="button" aria-label={`More ${label.toLowerCase()}`} disabled={value >= MESH_GRID_MAX} onClick={() => onChange(value + 1)} style={{ ...toolbarButtonStyle, minWidth: 18, padding: 0, opacity: value >= MESH_GRID_MAX ? 0.35 : 1 }}>+</button>
@@ -681,9 +681,9 @@ export function MeshGradientEditor({ width, height, visible = true, zoom = 1 }: 
               onClick={() => setMeshColorMode(mode)}
               style={{
                 ...toolbarButtonStyle,
-                background: colorMode === mode ? 'rgba(40,95,241,.22)' : 'transparent',
+                background: colorMode === mode ? 'color-mix(in srgb, var(--color-k-accent-line) 22%, transparent)' : 'transparent',
                 borderColor: colorMode === mode ? ACCENT : 'transparent',
-                color: colorMode === mode ? '#e6eeff' : 'rgba(230,238,255,.75)',
+                color: colorMode === mode ? 'var(--color-k-text)' : 'color-mix(in srgb, var(--color-k-text) 75%, transparent)',
               }}
             >
               {mode === 'ramp' ? 'Ramp' : 'Direct'}
@@ -698,9 +698,9 @@ export function MeshGradientEditor({ width, height, visible = true, zoom = 1 }: 
           onClick={() => setGradient({ mesh: smooth ? { ...mesh, surface: undefined } : smoothStraightVertices({ ...mesh, surface: 'smooth' }) })}
           style={{
             ...toolbarButtonStyle,
-            background: smooth ? 'rgba(40,95,241,.22)' : 'transparent',
+            background: smooth ? 'color-mix(in srgb, var(--color-k-accent-line) 22%, transparent)' : 'transparent',
             borderColor: smooth ? ACCENT : 'transparent',
-            color: smooth ? '#e6eeff' : 'rgba(230,238,255,.75)',
+            color: smooth ? 'var(--color-k-text)' : 'color-mix(in srgb, var(--color-k-text) 75%, transparent)',
           }}
         >
           Smooth
@@ -712,7 +712,7 @@ export function MeshGradientEditor({ width, height, visible = true, zoom = 1 }: 
         <button type="button" title="Make every edge straight" onClick={straightenMeshHandles} style={toolbarButtonStyle}>Straighten</button>
         <button type="button" title="Reset the mesh to its default shape" onClick={() => { setPicker(null); resetMeshGradient(); }} style={toolbarButtonStyle}>Reset</button>
         {guideRepeatTruncated && (
-          <span style={{ padding: '0 6px', fontSize: 9, color: 'rgba(230,238,255,.6)' }}>{`Guides: 1st of ${rampRepeat} cycles`}</span>
+          <span style={{ padding: '0 6px', fontSize: 9, color: 'color-mix(in srgb, var(--color-k-text) 60%, transparent)' }}>{`Guides: 1st of ${rampRepeat} cycles`}</span>
         )}
       </div>
 

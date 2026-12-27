@@ -7,7 +7,7 @@ import type { Keyframe, PropertyTrack } from '../types/keyframe';
 import type { AnimationLoop } from '../lib/animation';
 
 export const GRAPH_COLORS = [
-  '#285ff1', '#e6eeff', '#F59E0B', '#10B981', '#8B5CF6', '#EC4899',
+  'var(--color-k-accent-line)', 'var(--color-k-text)', '#F59E0B', '#10B981', '#8B5CF6', '#EC4899',
   '#F97316', '#06B6D4', '#84CC16', '#EF4444',
 ];
 
@@ -441,7 +441,7 @@ export function GraphEditor({
 
   return (
     <div ref={containerRef} className="w-full h-full relative overflow-hidden bg-k-bg select-none">
-      <div className="absolute left-0 top-0 bottom-0 w-9 pointer-events-none z-10" style={{ background: 'linear-gradient(to right, #0b0c0f 55%, transparent)' }}>
+      <div className="absolute left-0 top-0 bottom-0 w-9 pointer-events-none z-10" style={{ background: 'linear-gradient(to right, var(--color-k-bg) 55%, transparent)' }}>
         {valueTicks.map(v => {
           const y = toY(v); if (y < 0 || y > H) return null;
           return <div key={v} className="absolute right-1 text-[8px] text-k-label tabular-nums leading-none" style={{ top: y, transform: 'translateY(-50%)' }}>{Math.abs(v) < 0.001 ? '0' : v.toFixed(Math.abs(v) < 1 ? 2 : 1)}</div>;
@@ -451,11 +451,11 @@ export function GraphEditor({
         <rect width="100%" height="100%" fill="transparent" />
         {timeTicks.map(t => {
           const x = toX(t); if (x < 0 || x > W) return null;
-          return <g key={`tg-${t}`}><line x1={x} y1={0} x2={x} y2={H} stroke={t === 0 || t === 1 ? '#343434' : '#222222'} strokeWidth="1" /><text x={x + 2} y={H - 3} fontSize="8" fill="#898e99">{(t * duration).toFixed(2)}s</text></g>;
+          return <g key={`tg-${t}`}><line x1={x} y1={0} x2={x} y2={H} stroke={t === 0 || t === 1 ? 'var(--color-k-border)' : 'color-mix(in srgb, var(--color-k-border) 55%, transparent)'} strokeWidth="1" /><text x={x + 2} y={H - 3} fontSize="8" fill="var(--color-k-label)">{(t * duration).toFixed(2)}s</text></g>;
         })}
         {valueTicks.map(v => {
           const y = toY(v); if (y < 0 || y > H) return null;
-          return <line key={`vg-${v}`} x1={0} y1={y} x2={W} y2={y} stroke={Math.abs(v) < 0.001 ? '#343434' : '#222222'} strokeWidth={1} strokeDasharray={Math.abs(v) < 0.001 ? '' : '3,4'} />;
+          return <line key={`vg-${v}`} x1={0} y1={y} x2={W} y2={y} stroke={Math.abs(v) < 0.001 ? 'var(--color-k-border)' : 'color-mix(in srgb, var(--color-k-border) 55%, transparent)'} strokeWidth={1} strokeDasharray={Math.abs(v) < 0.001 ? '' : '3,4'} />;
         })}
         {indicatorX >= 0 && indicatorX <= W && (
           <g pointerEvents="none">
@@ -469,17 +469,17 @@ export function GraphEditor({
         })}
         {sorted.map((kf) => {
           const key = kfKey(track.propertyId, kf.id), isSelected = selectedKeys.has(key), cx = toX(kf.time), cy = toY(kf.value);
-          return <g key={kf.id}><rect x={cx - KF_HALF} y={cy - KF_HALF} width={KF_HALF * 2} height={KF_HALF * 2} fill={isSelected ? '#FFF' : color} stroke={isSelected ? color : '#0b0c0f'} strokeWidth={isSelected ? 1.5 : 1} transform={`rotate(45 ${cx} ${cy})`} style={{ cursor: 'grab' }} onPointerDown={e => startKfDrag(e, kf)} onContextMenu={e => { e.preventDefault(); removeKeyframe(track.propertyId, kf.id); onSelectKeyframes(new Set()); }} />{isSelected && <text x={cx + KF_HALF + 4} y={Math.max(12, cy - KF_HALF - 2)} fontSize="9" fill="#e6eeff" opacity="0.7" style={{ pointerEvents: 'none' }}>{`${(kf.time * duration).toFixed(2)}s  ${kf.value.toFixed(3)}`}</text>}</g>;
+          return <g key={kf.id}><rect x={cx - KF_HALF} y={cy - KF_HALF} width={KF_HALF * 2} height={KF_HALF * 2} fill={isSelected ? '#FFF' : color} stroke={isSelected ? color : 'var(--color-k-bg)'} strokeWidth={isSelected ? 1.5 : 1} transform={`rotate(45 ${cx} ${cy})`} style={{ cursor: 'grab' }} onPointerDown={e => startKfDrag(e, kf)} onContextMenu={e => { e.preventDefault(); removeKeyframe(track.propertyId, kf.id); onSelectKeyframes(new Set()); }} />{isSelected && <text x={cx + KF_HALF + 4} y={Math.max(12, cy - KF_HALF - 2)} fontSize="9" fill="var(--color-k-text)" opacity="0.7" style={{ pointerEvents: 'none' }}>{`${(kf.time * duration).toFixed(2)}s  ${kf.value.toFixed(3)}`}</text>}</g>;
         })}
         {sorted.map((kf, i) => {
           const key = kfKey(track.propertyId, kf.id); if (!(selectedKeys.has(key) || isDraggingHandle) || kf.interpolation !== 'bezier') return null;
           const cx = toX(kf.time), cy = toY(kf.value), nextKf = sorted[i + 1];
           return (
             <g key={`h-${kf.id}`}>
-              {kf.inHandle && <><line x1={cx} y1={cy} x2={toX(kf.time + kf.inHandle[0])} y2={toY(kf.value + kf.inHandle[1])} stroke={color} strokeWidth="1" strokeDasharray="3,2" opacity="0.55" /><circle cx={toX(kf.time + kf.inHandle[0])} cy={toY(kf.value + kf.inHandle[1])} r={HANDLE_R} fill={color} stroke="#0b0c0f" strokeWidth="1.5" style={{ cursor: 'grab' }} onPointerDown={e => startHandleDrag(e, kf, 'in')} /></>}
-              {kf.outHandle && <><line x1={cx} y1={cy} x2={toX(kf.time + kf.outHandle[0])} y2={toY(kf.value + kf.outHandle[1])} stroke="#e6eeff" strokeWidth="1" strokeDasharray="3,2" opacity="0.45" /><circle cx={toX(kf.time + kf.outHandle[0])} cy={toY(kf.value + kf.outHandle[1])} r={HANDLE_R} fill="#e6eeff" stroke="#0b0c0f" strokeWidth="1.5" style={{ cursor: 'grab' }} onPointerDown={e => startHandleDrag(e, kf, 'out')} /></>}
+              {kf.inHandle && <><line x1={cx} y1={cy} x2={toX(kf.time + kf.inHandle[0])} y2={toY(kf.value + kf.inHandle[1])} stroke={color} strokeWidth="1" strokeDasharray="3,2" opacity="0.55" /><circle cx={toX(kf.time + kf.inHandle[0])} cy={toY(kf.value + kf.inHandle[1])} r={HANDLE_R} fill={color} stroke="var(--color-k-bg)" strokeWidth="1.5" style={{ cursor: 'grab' }} onPointerDown={e => startHandleDrag(e, kf, 'in')} /></>}
+              {kf.outHandle && <><line x1={cx} y1={cy} x2={toX(kf.time + kf.outHandle[0])} y2={toY(kf.value + kf.outHandle[1])} stroke="var(--color-k-text)" strokeWidth="1" strokeDasharray="3,2" opacity="0.45" /><circle cx={toX(kf.time + kf.outHandle[0])} cy={toY(kf.value + kf.outHandle[1])} r={HANDLE_R} fill="var(--color-k-text)" stroke="var(--color-k-bg)" strokeWidth="1.5" style={{ cursor: 'grab' }} onPointerDown={e => startHandleDrag(e, kf, 'out')} /></>}
               {!kf.outHandle && nextKf && kf.cp1 && kf.cp2 && (
-                <><line x1={cx} y1={cy} x2={toX(kf.time + (nextKf.time - kf.time) * kf.cp1[0])} y2={toY(kf.value + (nextKf.value - kf.value) * kf.cp1[1])} stroke="#898e99" strokeWidth="1" strokeDasharray="2,2" opacity="0.6" /><circle cx={toX(kf.time + (nextKf.time - kf.time) * kf.cp1[0])} cy={toY(kf.value + (nextKf.value - kf.value) * kf.cp1[1])} r={HANDLE_R} fill="#6075A4" stroke="#e6eeff" strokeWidth="1" style={{ cursor: 'grab' }} onPointerDown={e => startCpDrag(e, kf, nextKf, 'cp1')} /><line x1={toX(nextKf.time)} y1={toY(nextKf.value)} x2={toX(kf.time + (nextKf.time - kf.time) * kf.cp2[0])} y2={toY(kf.value + (nextKf.value - kf.value) * kf.cp2[1])} stroke="#285ff1" strokeWidth="1" strokeDasharray="2,2" opacity="0.6" /><circle cx={toX(kf.time + (nextKf.time - kf.time) * kf.cp2[0])} cy={toY(kf.value + (nextKf.value - kf.value) * kf.cp2[1])} r={HANDLE_R} fill="#285ff1" stroke="#e6eeff" strokeWidth="1" style={{ cursor: 'grab' }} onPointerDown={e => startCpDrag(e, kf, nextKf, 'cp2')} /></>
+                <><line x1={cx} y1={cy} x2={toX(kf.time + (nextKf.time - kf.time) * kf.cp1[0])} y2={toY(kf.value + (nextKf.value - kf.value) * kf.cp1[1])} stroke="var(--color-k-label)" strokeWidth="1" strokeDasharray="2,2" opacity="0.6" /><circle cx={toX(kf.time + (nextKf.time - kf.time) * kf.cp1[0])} cy={toY(kf.value + (nextKf.value - kf.value) * kf.cp1[1])} r={HANDLE_R} fill="#6075A4" stroke="var(--color-k-text)" strokeWidth="1" style={{ cursor: 'grab' }} onPointerDown={e => startCpDrag(e, kf, nextKf, 'cp1')} /><line x1={toX(nextKf.time)} y1={toY(nextKf.value)} x2={toX(kf.time + (nextKf.time - kf.time) * kf.cp2[0])} y2={toY(kf.value + (nextKf.value - kf.value) * kf.cp2[1])} stroke="var(--color-k-accent-line)" strokeWidth="1" strokeDasharray="2,2" opacity="0.6" /><circle cx={toX(kf.time + (nextKf.time - kf.time) * kf.cp2[0])} cy={toY(kf.value + (nextKf.value - kf.value) * kf.cp2[1])} r={HANDLE_R} fill="var(--color-k-accent-line)" stroke="var(--color-k-text)" strokeWidth="1" style={{ cursor: 'grab' }} onPointerDown={e => startCpDrag(e, kf, nextKf, 'cp2')} /></>
               )}
             </g>
           );

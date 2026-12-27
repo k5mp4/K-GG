@@ -349,7 +349,7 @@ export function EffectStackPanelView({
     };
   }
 
-  const headerButtonClass ='rounded px-1 text-[12px] leading-none text-k-text/55 transition-colors hover:bg-k-text/10 hover:text-k-blue-text focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge';
+  const headerButtonClass ='rounded px-1 text-[12px] leading-none text-k-strong/55 transition-colors hover:bg-k-text/10 hover:text-k-accent-text focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge';
 
   return (
     <div
@@ -363,7 +363,7 @@ export function EffectStackPanelView({
         {onExpand && (
           <button
             type="button"
-            className="flex h-7 w-8 items-center justify-center p-0 text-k-text/70 transition-colors hover:bg-k-text/10 hover:text-k-blue-text focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge"
+            className="flex h-7 w-8 items-center justify-center p-0 text-k-strong/70 transition-colors hover:bg-k-text/10 hover:text-k-accent-text focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge"
             title={t('stack.expandColumn')}
             aria-label={t('stack.expandColumn')}
             onClick={onExpand}
@@ -374,7 +374,7 @@ export function EffectStackPanelView({
       </div>
       ) : (
       <div className="flex h-8 shrink-0 items-center justify-between gap-1.5 border-b border-k-border px-2">
-        <span className="min-w-0 truncate font-display text-[11px] font-bold uppercase tracking-wider text-k-text/90">{t('effect.stack')}</span>
+        <span className="min-w-0 truncate font-display text-[11px] font-bold uppercase tracking-wider text-k-strong/90">{t('effect.stack')}</span>
         <div className="flex shrink-0 items-center gap-1">
           <button
             type="button"

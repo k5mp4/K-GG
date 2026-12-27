@@ -24,12 +24,12 @@
   background: var(--color-k-surface); border: 1px solid var(--color-k-border);
 }
 .vj-deck button { min-height: 22px; padding: 2px 6px; cursor: pointer; }
-.vj-deck button:hover:not(:disabled) { border-color: var(--color-k-control); }
+.vj-deck button:hover:not(:disabled) { border-color: var(--color-k-accent-edge); }
 .vj-deck button:disabled { opacity: .35; cursor: default; }
 .vj-deck :is(button, input, select):focus-visible { outline: 2px solid var(--color-k-edge); outline-offset: 1px; }
 .vj-deck select { padding: 2px 3px; min-width: 0; height: 24px; }
 .vj-deck input[type="number"] { width: 100%; min-width: 0; height: 22px; padding: 1px 4px; }
-.vj-deck input[type="checkbox"] { accent-color: var(--color-k-blue-line); }
+.vj-deck input[type="checkbox"] { accent-color: var(--color-k-accent-line); }
 .vj-deck input[type="color"] { width: 60px; height: 23px; padding: 0; background: none; border: 0; }
 .vj-toolbar {
   position: sticky; left: 0; z-index: 4; display: flex; align-items: center; gap: 8px;
@@ -41,8 +41,8 @@
 .vj-bpm input { max-width: 65px; font-variant-numeric: tabular-nums; }
 .vj-beats { display: flex; gap: 3px; }
 .vj-beats span { width: 18px; height: 21px; display: grid; place-items: center; border: 1px solid var(--color-k-border); color: var(--color-tab-inactive); }
-.vj-beats .is-current { color: var(--color-k-text); background: var(--k-blue-grain) border-box, var(--color-k-blue); border-color: transparent; }
-.vj-toolbar .vj-auto.is-running { border-color: var(--color-k-edge); color: var(--color-k-blue-text); }
+.vj-beats .is-current { color: var(--color-k-text); background: var(--k-accent-face); border-color: transparent; }
+.vj-toolbar .vj-auto.is-running { border-color: var(--color-k-edge); color: var(--color-k-accent-text); }
 .vj-auto-mode { font-size: 9px; color: var(--color-tab-inactive); white-space: nowrap; }
 .vj-spout { display: flex; align-items: center; gap: 5px; margin-left: auto; font-size: 10px; white-space: nowrap; }
 .vj-spout-status { font-size: 9px; color: var(--color-tab-inactive); }
@@ -55,8 +55,8 @@
   background: transparent;
 }
 .vj-deck [data-layout-mode-switch] button[aria-checked="true"] {
-  background: var(--k-blue-grain) border-box, var(--color-k-blue);
-  color: var(--color-k-text);
+  background: var(--k-accent-select);
+  color: var(--color-k-strong);
 }
 .vj-deck [data-layout-mode-switch] button[aria-checked="false"]:hover {
   background: var(--color-k-surface);
@@ -66,7 +66,7 @@
 .vj-main, .vj-cues, .vj-presets, .vj-effects { min-width: 0; min-height: 0; border-right: 1px solid var(--color-k-border); }
 .vj-main { padding: 4px 10px; }
 .vj-live-label { display: flex; justify-content: space-between; gap: 8px; height: 16px; font-size: 10px; }
-.vj-live-label > :first-child { color: var(--color-k-blue-text); font-weight: 700; letter-spacing: .1em; }
+.vj-live-label > :first-child { color: var(--color-k-accent-text); font-weight: 700; letter-spacing: .1em; }
 .vj-live-label > :last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vj-preview-space { height: 110px; border: 1px solid var(--color-k-border); background: #090b0a; }
 .vj-random-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin-top: 4px; }
@@ -95,7 +95,7 @@
 .vj-preset-row { display: flex; gap: 2px; margin-bottom: 3px; }
 .vj-load-preset { flex: 1; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vj-load-preset span { margin-right: 7px; color: var(--color-tab-inactive); font-variant-numeric: tabular-nums; }
-.vj-preset-row.is-current .vj-load-preset { border-color: var(--color-k-edge); color: var(--color-k-blue-text); }
+.vj-preset-row.is-current .vj-load-preset { border-color: var(--color-k-edge); color: var(--color-k-accent-text); }
 .vj-empty-message { padding: 8px 4px; line-height: 1.7; color: var(--color-tab-inactive); }
 .vj-effects-scroll { display: flex; flex: 1; min-height: 0; gap: 6px; overflow-x: auto; overflow-y: hidden; padding: 5px 6px; scrollbar-width: thin; }
 .vj-effect { display: flex; flex-direction: column; flex: 0 0 max(136px, calc((100% - 42px) / 8)); min-width: 0; min-height: 0; border: 1px solid var(--color-k-border); background: var(--color-k-surface); }
@@ -108,9 +108,9 @@
 .vj-number-control label { display: flex; align-items: center; gap: 3px; }
 .vj-number-control label span { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 9px; }
 .vj-number-control input[type="number"] { flex: 0 0 56px; width: 56px; height: 19px; padding: 0 2px; font-size: 10px; }
-.vj-number-control input[type="range"] { display: block; width: 100%; height: 10px; margin: 0; accent-color: var(--color-k-blue-line); }
+.vj-number-control input[type="range"] { display: block; width: 100%; height: 10px; margin: 0; accent-color: var(--color-k-accent-line); }
 .vj-value-row .vj-lock { flex: 0 0 19px; padding: 0; background: transparent; min-height: 20px; }
-.vj-lock[aria-pressed="true"] { color: var(--color-k-blue-text); border-color: var(--color-k-edge); }
+.vj-lock[aria-pressed="true"] { color: var(--color-k-accent-text); border-color: var(--color-k-edge); }
 .vj-enum-row { display: flex; align-items: center; justify-content: space-between; min-width: 0; gap: 6px; flex: 1; }
 .vj-enum-row > span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--color-tab-inactive); }
 .vj-enum-row select { width: 72px; max-width: 65%; font-size: 10px; }
@@ -135,3 +135,7 @@
   .kgg-vj-workspace [data-canvas-workspace] { height: 100px; }
   .vj-cue-image { height: 45px; }
 }
+
+/* 篝火スタイルは区切り線を暗くし、ツールバーの下だけを赤い線にする。 */
+:root:not([data-ui-style='ink']) .vj-deck { --color-k-border: #1A1A1A; }
+:root:not([data-ui-style='ink']) .vj-toolbar { border-bottom-color: var(--color-fire); }

@@ -80,7 +80,7 @@ export function FreeformRampTrack({ inset }: { inset: number }) {
           <button
             type="button"
             disabled={full}
-            className="bg-k-muted/60 shrink-0 whitespace-nowrap !px-1.5 !py-1 hover:bg-k-muted disabled:opacity-30"
+            className="bg-k-field/60 shrink-0 whitespace-nowrap !px-1.5 !py-1 hover:bg-k-muted disabled:opacity-30"
             onClick={() => addAt(widestRampGap(points.map((p) => p.rampPosition)))}
           >
             {ja ? '点を追加' : 'Add point'}
@@ -88,7 +88,7 @@ export function FreeformRampTrack({ inset }: { inset: number }) {
           <button
             type="button"
             disabled={!selected.length || selected.length === points.length}
-            className="bg-k-muted/60 shrink-0 whitespace-nowrap !px-1.5 !py-1 hover:bg-k-muted disabled:opacity-30"
+            className="bg-k-field/60 shrink-0 whitespace-nowrap !px-1.5 !py-1 hover:bg-k-muted disabled:opacity-30"
             onClick={remove}
           >
             {ja ? '削除' : 'Delete'}
@@ -103,7 +103,7 @@ export function FreeformRampTrack({ inset }: { inset: number }) {
             ? 'ドラッグで参照位置を調整、余白のクリックで点を追加、矢印キーで0.1%（Shiftで1%）移動'
             : 'Drag to move, click an empty area to add a point, arrow keys move by 0.1% (Shift 1%)'
         }
-        className={`relative touch-none bg-k-muted/60 ${full ? '' : 'cursor-crosshair'}`}
+        className={`relative touch-none bg-k-field/60 ${full ? '' : 'cursor-crosshair'}`}
         style={{ height: LANES * LANE_HEIGHT + 4 }}
         onClick={(e: MouseEvent<HTMLDivElement>) => {
           if (e.target === e.currentTarget && !full && e.detail < 2) {

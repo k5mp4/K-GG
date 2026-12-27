@@ -17,7 +17,7 @@ UI部品の図形と動きをRiveエディターで制作し、本体へ反映�
 ## 決定
 
 - `@rive-app/canvas-lite`をバージョン固定で依存へ追加し、WASMと`.riv`を同梱する。CDNの既定URLは使わない。
-- ランタイムとファイルは起動時に1回だけ読み込み、部品ごとにartboardとState Machineの実体を作る。描画は動いている間だけ行う。
+- Riveで描くのは墨スタイルの部品だけとし、ランタイムとファイルは墨スタイルを使うときに1回だけ読み込む。部品ごとにartboardとState Machineの実体を作る。描画は動いている間だけ行う。
 - 値、クリック、キーボード、支援技術向けの状態はHTMLのボタンが持つ。Riveへは状態をViewModelで渡し、Rive側からは値を変えない。
 - 読み込みまたは生成に失敗した場合はCSSの表示を使う。
 - デスクトップ版のCSPの`script-src`へ`'wasm-unsafe-eval'`を追加する。JavaScriptの`'unsafe-eval'`は許可しない。

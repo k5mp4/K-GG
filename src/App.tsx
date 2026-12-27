@@ -285,7 +285,7 @@ export default function App() {
                     role="radio"
                     aria-checked={leftOverlaySection === section}
                     onClick={() => setLeftOverlaySection(section)}
-                    className={`min-h-9 border px-3 font-display text-xs font-bold uppercase tracking-wider transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge ${leftOverlaySection === section ? 'k-blue-face text-k-text border-transparent' : 'border-k-border bg-k-surface text-tab-inactive hover:text-k-text'}`}
+                    className={`min-h-9 border px-3 font-display text-xs font-bold uppercase tracking-wider transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge ${leftOverlaySection === section ? 'k-accent-select text-k-strong border-k-select-edge' : 'border-k-border bg-k-surface text-tab-inactive hover:text-k-text'}`}
                   >
                     {t(section === 'layers' ? 'workspace.layers' : 'workspace.properties')}
                   </button>
@@ -403,7 +403,7 @@ export default function App() {
                     id="canvas-size-preset"
                     value={canvasPresetValue}
                     onChange={(e) => applyCanvasPreset(e.target.value)}
-                    className="w-full appearance-none bg-k-muted/60 border border-transparent text-k-text text-sm rounded-none px-3 py-2 pr-9 hover:bg-k-bg focus:border-k-edge focus:outline-none focus-visible:ring-1 focus-visible:ring-k-edge"
+                    className="w-full appearance-none bg-k-field/60 border border-transparent text-k-text text-sm rounded-none px-3 py-2 pr-9 hover:bg-k-bg focus:border-k-edge focus:outline-none focus-visible:ring-1 focus-visible:ring-k-edge"
                   >
                     {CANVAS_SIZE_PRESETS.map((preset) => (
                       <option key={preset.value} value={preset.value}>
@@ -494,14 +494,14 @@ export default function App() {
                     icon="upload"
                     label={t('common.load')}
                     onClick={() => overlayImageInputRef.current?.click()}
-                    className="text-k-text hover:text-k-text px-2 py-0.5 bg-k-text/10 hover:bg-k-text/20"
+                    className="text-k-strong hover:text-k-text px-2 py-0.5 bg-k-text/10 hover:bg-k-text/20"
                   />
                   <input ref={overlayImageInputRef} type="file" accept="image/*" onChange={handleOverlayImageChange} className="hidden" />
                   </div>
                   {overlayImageSrc ? (
                     <p className="text-[10px] text-k-label truncate">{overlayImageName}</p>
                   ) : (
-                    <p className="text-[10px] text-k-label">{t('workspace.noImage')}</p>
+                    <p className="text-[10px] text-k-faint">{t('workspace.noImage')}</p>
                   )}
                   <div className="grid grid-cols-2 gap-1 border border-panel-border/60 bg-k-bg/40 p-1">
                     {(['overlay', 'mask'] as const).map((mode) => (
@@ -531,14 +531,14 @@ export default function App() {
                   ) : overlayImageMode === 'mask' ? (
                     <div className="flex items-center justify-between text-[10px] text-k-label">
                       <span>{t('workspace.maskSource')}</span>
-                      <span className={overlayImageElement ? 'text-k-text' : 'text-k-label'}>
+                      <span className={overlayImageElement ? 'text-k-strong' : 'text-k-faint'}>
                         {overlayImageElement ? t('workspace.alphaReady') : t('workspace.noImage')}
                       </span>
                     </div>
                   ) : (
                     <div className="flex items-center justify-between text-[10px] text-k-label">
                       <span>{t('workspace.mode')}</span>
-                      <span className="text-k-label">{t('common.off')}</span>
+                      <span className="text-k-faint">{t('common.off')}</span>
                     </div>
                   )}
                 </div>

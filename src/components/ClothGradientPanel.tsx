@@ -59,7 +59,7 @@ export function ClothGradientPanel() {
       <ClothControlGroup title="Surface Wave" defaultOpen>
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] uppercase tracking-wider text-k-text/70">Seamless Loop</span>
+            <span className="text-[10px] uppercase tracking-wider text-k-strong/70">Seamless Loop</span>
             <Toggle
               variant="switch"
               size="xs"
@@ -172,7 +172,7 @@ export function ClothGradientPanel() {
           />
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="mb-1 block text-[9px] uppercase tracking-wider text-k-text/60">Sky Color</label>
+              <label className="mb-1 block text-[9px] uppercase tracking-wider text-k-strong/60">Sky Color</label>
               <div className="tq-color-input">
                 <InputColor
                   value={clothGradient.skyLightColor}
@@ -183,7 +183,7 @@ export function ClothGradientPanel() {
               </div>
             </div>
             <div>
-              <label className="mb-1 block text-[9px] uppercase tracking-wider text-k-text/60">Ground Color</label>
+              <label className="mb-1 block text-[9px] uppercase tracking-wider text-k-strong/60">Ground Color</label>
               <div className="tq-color-input">
                 <InputColor
                   value={clothGradient.groundLightColor}
@@ -213,7 +213,7 @@ export function ClothGradientPanel() {
             onChange={(v) => setClothGradient({ specularPower: v })}
           />
           <div>
-            <label className="mb-1 block text-[9px] uppercase tracking-wider text-k-text/60">Specular Color</label>
+            <label className="mb-1 block text-[9px] uppercase tracking-wider text-k-strong/60">Specular Color</label>
             <div className="tq-color-input">
               <InputColor
                 value={clothGradient.specularColor}
@@ -242,7 +242,7 @@ export function ClothGradientPanel() {
             onChange={(v) => setClothGradient({ fresnelColorStrength: v })}
           />
           <div>
-            <label className="mb-1 block text-[9px] uppercase tracking-wider text-k-text/60">Fresnel Color</label>
+            <label className="mb-1 block text-[9px] uppercase tracking-wider text-k-strong/60">Fresnel Color</label>
             <div className="tq-color-input">
               <InputColor
                 value={clothGradient.fresnelColor}

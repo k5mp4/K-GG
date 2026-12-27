@@ -77,11 +77,11 @@ export function UpdateDialog({
         <div className="absolute inset-x-0 top-0 h-px bg-k-border" />
         <header className="flex shrink-0 items-center justify-between border-b border-k-border bg-k-bg/80 px-5 py-4">
           <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center border border-k-control bg-k-muted/60 text-k-blue-text">
+            <span className="flex h-9 w-9 items-center justify-center border border-k-accent-edge bg-k-notice text-k-accent-text">
               <Icon name="systemUpdate" className="text-[20px]" />
             </span>
             <div>
-              <p className="text-[9px] font-display font-semibold uppercase tracking-[0.24em] text-k-blue-text">
+              <p className="text-[9px] font-display font-semibold uppercase tracking-[0.24em] text-k-accent-text">
                 K-GG Desktop
               </p>
               <h2 id="update-dialog-title" className="font-display text-lg font-bold uppercase tracking-wider text-k-text">
@@ -102,7 +102,7 @@ export function UpdateDialog({
         <div className="min-h-0 overflow-y-auto p-6 scrollbar-thin">
           {state.status === 'checking' && (
             <div className="flex min-h-44 flex-col items-center justify-center gap-4 text-center">
-              <Icon name="progress" className="animate-spin text-3xl text-k-blue-text" />
+              <Icon name="progress" className="animate-spin text-3xl text-k-accent-text" />
               <div>
                 <p className="font-display text-sm font-semibold uppercase tracking-wider text-k-text">{t('update.checkingTitle')}</p>
                 <p className="mt-2 text-xs text-tab-inactive">{t('update.checkingDescription')}</p>
@@ -129,10 +129,10 @@ export function UpdateDialog({
                   <p className="text-[9px] font-display uppercase tracking-[0.2em] text-tab-inactive">{t('update.installed')}</p>
                   <p className="mt-1 font-display text-xl font-bold text-k-text">v{state.info.currentVersion}</p>
                 </div>
-                <Icon name="arrowForward" className="text-k-blue-text" />
+                <Icon name="arrowForward" className="text-k-accent-text" />
                 <div className="text-right">
-                  <p className="text-[9px] font-display uppercase tracking-[0.2em] text-k-blue-text">{t('update.available')}</p>
-                  <p className="mt-1 font-display text-xl font-bold text-k-blue-text">v{state.info.version}</p>
+                  <p className="text-[9px] font-display uppercase tracking-[0.2em] text-k-accent-text">{t('update.available')}</p>
+                  <p className="mt-1 font-display text-xl font-bold text-k-accent-text">v{state.info.version}</p>
                 </div>
               </div>
 
@@ -152,9 +152,9 @@ export function UpdateDialog({
               </div>
 
               {confirmingInstall ? (
-                <div className="border border-k-control bg-k-blue-line/10 p-4">
+                <div className="border border-k-accent-edge bg-k-accent-line/10 p-4">
                   <div className="flex gap-3">
-                    <Icon name="warning" className="mt-0.5 text-k-blue-text" />
+                    <Icon name="warning" className="mt-0.5 text-k-accent-text" />
                     <div>
                       <p className="text-sm font-semibold text-k-text">{t('update.confirmTitle')}</p>
                       <p className="mt-1 text-xs leading-relaxed text-k-text/70">
@@ -173,7 +173,7 @@ export function UpdateDialog({
                     <button
                       type="button"
                       onClick={onInstall}
-                      className="border border-transparent k-blue-face px-4 py-2 text-xs font-display font-bold uppercase tracking-wider text-k-text hover:bg-k-text hover:text-k-bg hover:border-k-control"
+                      className="border border-k-select-edge k-accent-face px-4 py-2 text-xs font-display font-bold uppercase tracking-wider text-k-text hover:bg-k-text hover:text-k-bg hover:border-k-control"
                     >
                       {t('update.start')}
                     </button>
@@ -191,7 +191,7 @@ export function UpdateDialog({
                   <button
                     type="button"
                     onClick={() => setConfirmingInstall(true)}
-                    className="border border-k-control bg-k-muted/60 px-5 py-2.5 text-xs font-display font-bold uppercase tracking-wider text-k-blue-text hover:k-blue-face hover:text-k-text"
+                    className="border border-k-accent-edge bg-k-notice px-5 py-2.5 text-xs font-display font-bold uppercase tracking-wider text-k-accent-text hover:k-accent-face hover:text-k-text"
                   >
                     {t('update.downloadInstall')}
                   </button>
@@ -204,7 +204,7 @@ export function UpdateDialog({
             <div className="flex min-h-52 flex-col justify-center">
               <div className="flex items-end justify-between gap-4">
                 <div>
-                  <p className="text-[9px] font-display font-semibold uppercase tracking-[0.22em] text-k-blue-text">
+                  <p className="text-[9px] font-display font-semibold uppercase tracking-[0.22em] text-k-accent-text">
                     {state.status === 'downloading' ? t('update.downloading') : t('update.installing')}
                   </p>
                   <p className="mt-2 text-sm text-k-text">
@@ -219,7 +219,7 @@ export function UpdateDialog({
               </div>
               <div className="mt-6 h-2 overflow-hidden border border-k-border bg-k-bg">
                 <div
-                  className={`h-full bg-k-blue-line transition-[width] duration-200 ${
+                  className={`h-full bg-k-accent-line transition-[width] duration-200 ${
                     progress === null && state.status === 'downloading' ? 'w-1/3 animate-pulse' : ''
                   }`}
                   style={progress === null ? undefined : { width: `${state.status === 'installing' ? 100 : progress}%` }}
@@ -257,7 +257,7 @@ export function UpdateDialog({
                     setConfirmingInstall(false);
                     onRetry();
                   }}
-                  className="border border-k-control bg-k-muted/60 px-4 py-2 text-xs font-display font-bold uppercase tracking-wider text-k-blue-text hover:k-blue-face hover:text-k-text"
+                  className="border border-k-accent-edge bg-k-notice px-4 py-2 text-xs font-display font-bold uppercase tracking-wider text-k-accent-text hover:k-accent-face hover:text-k-text"
                 >
                   {t('common.retry')}
                 </button>

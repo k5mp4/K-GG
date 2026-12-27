@@ -4,6 +4,9 @@ import { waitForE2EBridge, waitForWebGLReady } from './support/bridge';
 
 const STORE = '/src/store/gradientStore.ts';
 
+/** The parts drawn by Rive belong to the ink style. */
+const useInkStyle = (page: Page) => page.addInitScript(() => localStorage.setItem('kgg.ui-style', 'ink'));
+
 /** Every value the Noise type takes, including ones it only passes through. */
 const recordedTypes = (page: Page) => page.evaluate(() => (window as Window & { __types?: string[] }).__types);
 
@@ -88,6 +91,7 @@ const thumbSide = (page: Page, name: string) => page.getByRole('switch', { name,
 for (const reducedMotion of ['no-preference', 'reduce'] as const) {
   test(`the Rive switch follows its value and stops drawing at rest (motion: ${reducedMotion})`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion });
+    await useInkStyle(page);
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await waitForE2EBridge(page);
     await waitForWebGLReady(page);
@@ -121,6 +125,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
 }
 
 test('animated icons follow the text color, and come to rest', async ({ page }) => {
+  await useInkStyle(page);
   // Reading pixels makes Chromium move a canvas from GPU to CPU drawing, which changes its antialiasing.
   // Drawing on the CPU from the start keeps the pictures comparable.
   await page.addInitScript(() => {
@@ -155,6 +160,7 @@ test('animated icons follow the text color, and come to rest', async ({ page }) 
 });
 
 test('icons keep their SVG when the Rive file cannot be read', async ({ page }) => {
+  await useInkStyle(page);
   // The dev server also serves a script under this name, which the app needs to start.
   await page.route('**/kgg-ui-icons*.riv*', route => route.request().resourceType() === 'fetch'
     ? route.fulfill({ body: 'not a Rive file' })
@@ -165,4 +171,107 @@ test('icons keep their SVG when the Rive file cannot be read', async ({ page }) 
   await expect(page.getByRole('switch', { name: 'Enable Glass', exact: true }).locator('canvas')).toHaveCount(1);
   await expect(page.locator('[data-rive-icon]')).toHaveCount(0);
   await expect(page.locator('.rive-icon > svg').first()).toBeVisible();
+});
+
+test('the Linear handles are drawn by Rive and move only by dragging', async ({ page }) => {
+  await useInkStyle(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await waitForE2EBridge(page);
+  await waitForWebGLReady(page);
+  await page.evaluate(async path => {
+    const { useGradientStore } = await import(path);
+    const state = useGradientStore.getState();
+    state.setGradient({ gradientType: 'linear', anchors: [[0.3, 0.3], [0.7, 0.7]] });
+    useGradientStore.setState({ selectedGradientAnchors: [] });
+  }, STORE);
+  const anchors = () => page.evaluate(async path => {
+    const { useGradientStore } = await import(path);
+    const { gradient, selectedGradientAnchors } = useGradientStore.getState();
+    return { a: gradient.anchors[0] as number[], b: gradient.anchors[1] as number[], selected: selectedGradientAnchors as number[] };
+  }, STORE);
+  const points = page.locator('.gradient-control-point[data-rive-drawn]');
+  await expect(points).toHaveCount(2);
+  const point = points.first();
+  /** How far the picture reaches from its center, in CSS pixels, and the color at the center. */
+  const read = () => point.locator('canvas').evaluate((canvas: HTMLCanvasElement) => {
+    const { width, height } = canvas;
+    const { data } = canvas.getContext('2d')!.getImageData(0, 0, width, height);
+    let reach = 0;
+    for (let x = 0; x < width; x++) if (data[(Math.floor(height / 2) * width + x) * 4 + 3] > 40) reach = Math.max(reach, Math.abs(x + 0.5 - width / 2));
+    const center = (Math.floor(height / 2) * width + Math.floor(width / 2)) * 4;
+    return { reach: reach * canvas.offsetWidth / width, center: [...data.slice(center, center + 4)] };
+  });
+  const rest = await read();
+  expect(rest.center[3]).toBe(255);
+
+  await point.hover();
+  await expect.poll(async () => (await read()).reach).toBeGreaterThan(rest.reach);
+  expect((await anchors()).a).toEqual([0.3, 0.3]);
+
+  const box = (await point.boundingBox())!;
+  const from = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  await page.mouse.down();
+  await expect.poll(async () => (await read()).reach).toBeLessThanOrEqual(rest.reach + 0.5);
+  await page.mouse.move(from.x + 60, from.y, { steps: 5 });
+  await page.mouse.up();
+  const moved = await anchors();
+  expect(moved.a[0]).toBeGreaterThan(0.31);
+  expect(moved.b).toEqual([0.7, 0.7]);
+  expect(moved.selected).toEqual([0]);
+  const after = (await point.boundingBox())!;
+  expect(after.x - box.x).toBeCloseTo(60, 0);
+
+  // At rest and selected it no longer draws, and the ring reaches past the unselected point.
+  await page.mouse.move(2, 2);
+  await page.waitForTimeout(1000);
+  const draws = await point.locator('canvas').evaluate(async (canvas: HTMLCanvasElement) => {
+    const context = canvas.getContext('2d')!;
+    let count = 0;
+    const { clearRect } = context;
+    context.clearRect = (...args) => { count++; clearRect.apply(context, args); };
+    await new Promise(resolve => setTimeout(resolve, 500));
+    return count;
+  });
+  expect(draws).toBe(0);
+  expect((await read()).reach).toBeGreaterThan(rest.reach);
+});
+
+test('the style is Kagaribi by default, and Ink after choosing it in the settings', async ({ page }) => {
+  const riveRequests: string[] = [];
+  page.on('request', request => { if (request.resourceType() === 'fetch' && request.url().includes('.riv')) riveRequests.push(request.url()); });
+  const root = page.locator('html');
+  const glass = page.getByRole('switch', { name: 'Enable Glass', exact: true });
+  const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await waitForE2EBridge(page);
+  await waitForWebGLReady(page);
+  await expect(root).not.toHaveAttribute('data-ui-style');
+  expect(await background()).toBe('rgb(20, 20, 20)');
+  await expect(glass).toHaveText('Off');
+  await expect(page.locator('[data-rive-icon]')).toHaveCount(0);
+  expect(riveRequests).toEqual([]);
+
+  const openSettings = () => page.locator('button:has(> [data-icon="settings"]), button[title^="Property Modules"]').first().click();
+  await openSettings();
+  await page.getByRole('radio', { name: 'Ink (blue)' }).click();
+  await expect(root).toHaveAttribute('data-ui-style', 'ink');
+  expect(await background()).toBe('rgb(11, 12, 15)');
+  await expect(glass.locator('canvas')).toHaveCount(1);
+  await expect(page.locator('[data-rive-icon]').first()).toBeAttached();
+
+  // The saved style is applied before the app starts, so it does not flash.
+  await page.route('**/src/main.tsx*', route => route.fulfill({ contentType: 'text/javascript', body: '' }));
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(root).toHaveAttribute('data-ui-style', 'ink');
+  await expect(page.locator('#kgg-boot-splash')).toHaveCSS('background-color', 'rgb(11, 12, 15)');
+  await page.unroute('**/src/main.tsx*');
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await waitForE2EBridge(page);
+  await waitForWebGLReady(page);
+
+  await openSettings();
+  await page.getByRole('radio', { name: 'Kagaribi (red)' }).click();
+  await expect(root).not.toHaveAttribute('data-ui-style');
+  await expect(glass).toHaveText('Off');
+  await expect(page.locator('[data-rive-icon]')).toHaveCount(0);
 });

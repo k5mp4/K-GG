@@ -102,10 +102,10 @@ function FolderTree({ folders, selectedFolderId, onSelect, onDropPreset }: Folde
         onDragOver={event => handleDragOver(event, folder.id)}
         onDragLeave={() => setDragOverId(undefined)}
         onDrop={event => handleDrop(event, folder.id)}
-        className={`flex w-full items-center gap-1 rounded-sm px-1.5 py-1 text-left text-[10px] transition-colors ${dragOverId === folder.id ? 'bg-k-blue-line/20 text-k-text ring-1 ring-k-edge' : selectedFolderId === folder.id ? 'k-blue-face text-k-text' : 'text-tab-inactive hover:bg-k-surface hover:text-k-text'}`}
+        className={`flex w-full items-center gap-1 rounded-sm px-1.5 py-1 text-left text-[10px] transition-colors ${dragOverId === folder.id ? 'bg-k-accent-line/20 text-k-strong ring-1 ring-k-edge' : selectedFolderId === folder.id ? 'k-accent-select text-k-strong' : 'text-tab-inactive hover:bg-k-surface hover:text-k-text'}`}
         style={{ paddingLeft: `${6 + depth * 10}px` }}
       >
-        <span className="text-[9px] text-k-blue-text">◆</span>
+        <span className="text-[9px] text-k-accent-text">◆</span>
         <span className="min-w-0 flex-1 truncate">{folder.name}</span>
       </button>
       {renderBranch(folder.id, depth + 1)}
@@ -120,9 +120,9 @@ function FolderTree({ folders, selectedFolderId, onSelect, onDropPreset }: Folde
         onDragOver={event => handleDragOver(event, null)}
         onDragLeave={() => setDragOverId(undefined)}
         onDrop={event => handleDrop(event, null)}
-        className={`flex w-full items-center gap-1 rounded-sm px-1.5 py-1 text-left text-[10px] transition-colors ${dragOverId === null ? 'bg-k-blue-line/20 text-k-text ring-1 ring-k-edge' : selectedFolderId === null ? 'k-blue-face text-k-text' : 'text-tab-inactive hover:bg-k-surface hover:text-k-text'}`}
+        className={`flex w-full items-center gap-1 rounded-sm px-1.5 py-1 text-left text-[10px] transition-colors ${dragOverId === null ? 'bg-k-accent-line/20 text-k-strong ring-1 ring-k-edge' : selectedFolderId === null ? 'k-accent-select text-k-strong' : 'text-tab-inactive hover:bg-k-surface hover:text-k-text'}`}
       >
-        <span className="text-[9px] text-k-blue-text">◆</span>
+        <span className="text-[9px] text-k-accent-text">◆</span>
         <span className="truncate">{t('preset.root')}</span>
       </button>
       {renderBranch(null, 0)}
@@ -179,10 +179,10 @@ const PresetCard = memo(function PresetCard({ preset, isBuiltin, isActive, isSel
         {...dragProps}
         data-preset-id={preset.id}
         data-selected={isSelected || undefined}
-        className={`flex min-w-0 select-none items-center gap-1 border bg-k-surface/65 p-1.5 transition-colors ${isCursor ? 'ring-2 ring-k-edge' : selectionRing} ${isActive ? 'border-transparent k-blue-face' : 'border-k-border hover:border-k-control'} ${!isBuiltin ? 'cursor-grab active:cursor-grabbing' : ''}`}
+        className={`flex min-w-0 select-none items-center gap-1 border bg-k-surface/65 p-1.5 transition-colors ${isCursor ? 'ring-2 ring-k-edge' : selectionRing} ${isActive ? 'border-k-select-edge k-accent-select' : 'border-k-border hover:border-k-control'} ${!isBuiltin ? 'cursor-grab active:cursor-grabbing' : ''}`}
       >
         <button type="button" onClick={event => onClick(preset, event)} title={title} aria-current={isActive || undefined} className="flex min-w-0 flex-1 items-center gap-2 text-left">
-          <span className="relative block h-11 w-16 shrink-0 overflow-hidden border border-k-border bg-k-muted">
+          <span className="relative block h-11 w-16 shrink-0 overflow-hidden border border-k-border bg-k-card">
             <PresetPreview preset={preset} />
             {isSelected && SELECTED_BADGE}
           </span>
@@ -199,10 +199,10 @@ const PresetCard = memo(function PresetCard({ preset, isBuiltin, isActive, isSel
       data-selected={isSelected || undefined}
       className={`relative min-w-0 select-none overflow-hidden border bg-k-surface/70 transition-all ${isCursor ? 'ring-2 ring-k-edge' : selectionRing} ${isActive ? 'border-k-edge' : 'border-k-border hover:-translate-y-0.5 hover:border-k-control'} ${!isBuiltin ? 'cursor-grab active:cursor-grabbing' : ''}`}
     >
-      <button type="button" onClick={event => onClick(preset, event)} title={title} aria-current={isActive || undefined} className="relative block aspect-[16/10] w-full overflow-hidden bg-k-muted text-left">
+      <button type="button" onClick={event => onClick(preset, event)} title={title} aria-current={isActive || undefined} className="relative block aspect-[16/10] w-full overflow-hidden bg-k-card text-left">
         <PresetPreview preset={preset} />
         <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/45 to-transparent px-1.5 pb-1 pt-4">
-          <span className={`block truncate text-[10px] font-semibold leading-tight drop-shadow ${isActive ? 'text-k-text' : 'text-white'}`}>{preset.name}</span>
+          <span className={`block truncate text-[10px] font-semibold leading-tight drop-shadow ${isActive ? 'text-k-strong' : 'text-white'}`}>{preset.name}</span>
         </span>
         {isSelected && SELECTED_BADGE}
       </button>
@@ -251,7 +251,7 @@ function FolderBreadcrumb({ path, onSelect, onDropPreset }: BreadcrumbProps) {
                   setDragOverId(undefined);
                   if (presetId) onDropPreset(presetId, crumb.id);
                 }}
-                className={`max-w-[9rem] truncate px-1.5 py-1 transition-colors ${dragOverId === crumb.id ? 'bg-k-blue-line/20 text-k-text ring-1 ring-k-edge' : isCurrent ? 'font-semibold text-k-text' : 'text-tab-inactive hover:bg-k-surface hover:text-k-text'}`}
+                className={`max-w-[9rem] truncate px-1.5 py-1 transition-colors ${dragOverId === crumb.id ? 'bg-k-accent-line/20 text-k-strong ring-1 ring-k-edge' : isCurrent ? 'font-semibold text-k-strong' : 'text-tab-inactive hover:bg-k-surface hover:text-k-text'}`}
               >
                 {crumb.label}
               </button>
@@ -283,15 +283,15 @@ function FolderCard({ folder, library, onOpen, onDropPreset }: { folder: PresetF
   }
 
   return (
-    <button type="button" onClick={onOpen} onDragOver={handleDragOver} onDragLeave={() => setDragOver(false)} onDrop={handleDrop} className={`min-w-0 border bg-k-muted p-1.5 text-left transition-all hover:-translate-y-0.5 hover:border-k-control hover:bg-k-blue-line/10 ${dragOver ? 'border-k-blue-line bg-k-blue-line/20 ring-1 ring-k-edge' : 'border-k-control'}`}>
+    <button type="button" onClick={onOpen} onDragOver={handleDragOver} onDragLeave={() => setDragOver(false)} onDrop={handleDrop} className={`min-w-0 border bg-k-card p-1.5 text-left transition-all hover:-translate-y-0.5 hover:border-k-accent-edge hover:bg-k-accent-line/10 ${dragOver ? 'border-k-accent-line bg-k-accent-line/20 ring-1 ring-k-edge' : 'border-k-accent-edge'}`}>
       <div className="grid grid-cols-5 gap-px overflow-hidden bg-k-border">
         {Array.from({ length: 5 }, (_, index) => {
           const preset = samples[index];
           return <div key={preset?.id ?? `empty-${index}`} className="aspect-square min-w-0 bg-k-bg/80">{preset ? <PresetPreview preset={preset} /> : <span className="block h-full w-full bg-[linear-gradient(135deg,transparent_45%,rgba(255,255,255,0.08)_46%,transparent_50%)]" />}</div>;
         })}
       </div>
-      <p className="mt-1 truncate text-[10px] font-semibold text-k-text">{folder.name}</p>
-      <p className="text-[9px] uppercase tracking-wider text-k-blue-text">{t('preset.folderPreview', { count: samples.length })}</p>
+      <p className="mt-1 truncate text-[10px] font-semibold text-k-strong">{folder.name}</p>
+      <p className="text-[9px] uppercase tracking-wider text-k-accent-text">{t('preset.folderPreview', { count: samples.length })}</p>
     </button>
   );
 }
@@ -567,8 +567,8 @@ export function PresetPanel({ canvasW, canvasH, setCanvasW, setCanvasH, onPreset
           <p className="mt-0.5 text-[9px] tracking-wider text-tab-inactive">{selectedFolderLabel} · {t('preset.itemCount', { count: userPresets.length })}</p>
         </div>
         <div className="flex shrink-0 overflow-hidden border border-k-border">
-          <IconButton icon="grid" label={t('preset.gridView')} aria-pressed={viewMode === 'grid'} onClick={() => setDisplayMode('grid')} className={`px-2 py-1 text-[12px] ${viewMode === 'grid' ? 'k-blue-face text-k-text' : 'text-tab-inactive hover:text-k-text'}`} />
-          <IconButton icon="list" label={t('preset.listView')} aria-pressed={viewMode === 'list'} onClick={() => setDisplayMode('list')} className={`px-2 py-1 text-[12px] ${viewMode === 'list' ? 'k-blue-face text-k-text' : 'text-tab-inactive hover:text-k-text'}`} />
+          <IconButton icon="grid" label={t('preset.gridView')} aria-pressed={viewMode === 'grid'} onClick={() => setDisplayMode('grid')} className={`px-2 py-1 text-[12px] ${viewMode === 'grid' ? 'k-accent-select text-k-strong' : 'text-tab-inactive hover:text-k-text'}`} />
+          <IconButton icon="list" label={t('preset.listView')} aria-pressed={viewMode === 'list'} onClick={() => setDisplayMode('list')} className={`px-2 py-1 text-[12px] ${viewMode === 'list' ? 'k-accent-select text-k-strong' : 'text-tab-inactive hover:text-k-text'}`} />
         </div>
       </div>
 
@@ -597,7 +597,7 @@ export function PresetPanel({ canvasW, canvasH, setCanvasW, setCanvasH, onPreset
             <div className="mt-2 border-t border-k-border pt-2">
               <div className="flex gap-1">
                 <input value={folderName} onChange={event => setFolderName(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') void handleCreateFolder(); }} placeholder={t('preset.newFolder')} className="min-w-0 flex-1 bg-k-bg px-1.5 py-1 text-[10px] text-k-text outline-none ring-1 ring-k-border focus:ring-k-edge" />
-                <button type="button" onClick={() => void handleCreateFolder()} className="k-blue-face px-2 text-[13px] font-bold text-k-text hover:brightness-110" aria-label={t('preset.createFolder')}>＋</button>
+                <button type="button" onClick={() => void handleCreateFolder()} className="k-accent-face px-2 text-[13px] font-bold text-k-strong hover:brightness-110" aria-label={t('preset.createFolder')}>＋</button>
               </div>
               {currentFolder && <div className="mt-1 flex gap-1"><button type="button" onClick={() => void handleRenameFolder()} className="flex-1 px-1 py-1 text-[9px] text-tab-inactive hover:bg-k-surface hover:text-k-text">{t('preset.renameFolder')}</button><button type="button" onClick={() => void handleDeleteFolder()} className="flex-1 px-1 py-1 text-[9px] text-red-400 hover:bg-red-400/10">{t('common.delete')}</button></div>}
             </div>
@@ -606,8 +606,8 @@ export function PresetPanel({ canvasW, canvasH, setCanvasW, setCanvasH, onPreset
 
         <div className="flex gap-1.5">
           <input type="text" value={name} onChange={event => setName(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') void handleSave(); }} placeholder={t('preset.saveTo', { name: selectedFolderLabel })} className="min-w-0 flex-1 bg-k-surface px-2 py-1.5 text-[10px] text-k-text outline-none ring-1 ring-k-border focus:ring-k-edge" />
-          <button type="button" onClick={() => void handleSave()} disabled={!name.trim() || saving} className="shrink-0 k-blue-face px-2.5 py-1 text-[10px] font-bold text-k-text transition-opacity disabled:opacity-40">{saving ? t('common.saving') : t('common.save')}</button>
-          <IconButton icon="upload" label={t('preset.importTo', { name: selectedFolderLabel })} onClick={() => importRef.current?.click()} className="shrink-0 border-k-border bg-k-surface/70 px-2 hover:border-k-control" />
+          <button type="button" onClick={() => void handleSave()} disabled={!name.trim() || saving} className="shrink-0 k-accent-face px-2.5 py-1 text-[10px] font-bold text-k-strong transition-opacity disabled:opacity-40">{saving ? t('common.saving') : t('common.save')}</button>
+          <IconButton icon="upload" label={t('preset.importTo', { name: selectedFolderLabel })} onClick={() => importRef.current?.click()} className="shrink-0 border-k-border bg-k-surface/70 px-2 hover:border-k-accent-edge" />
           <input ref={importRef} type="file" accept=".json,.zip,.kggpresets" className="hidden" onChange={handleImport} />
         </div>
 
@@ -643,7 +643,7 @@ export function PresetPanel({ canvasW, canvasH, setCanvasW, setCanvasH, onPreset
           onClose={closeMenu}
         />
       )}
-      {cursorToast && <div role="status" className="pointer-events-none fixed bottom-6 left-1/2 z-50 max-w-[60vw] -translate-x-1/2 truncate border border-k-control bg-k-muted px-3 py-1.5 text-[12px] font-semibold text-k-text shadow-lg">{cursorToast}</div>}
+      {cursorToast && <div role="status" className="pointer-events-none fixed bottom-6 left-1/2 z-50 max-w-[60vw] -translate-x-1/2 truncate border border-k-control bg-k-card px-3 py-1.5 text-[12px] font-semibold text-k-strong shadow-lg">{cursorToast}</div>}
     </div>
   );
 }

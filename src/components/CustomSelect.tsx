@@ -115,7 +115,7 @@ function PreviewSelect({
             onClick={() => setIsOpen(!isOpen)}
             aria-expanded={isOpen}
             title={localizeOptions ? localizeUiLabel(selectedOption.label, language) : selectedOption.label}
-            className="relative w-full overflow-hidden bg-k-surface border border-panel-border border-panel rounded-none px-2 py-1 text-sm text-k-text text-left flex justify-between items-center hover:border-k-control transition-colors focus:outline-none focus:ring-1 focus:ring-k-edge"
+            className="relative w-full overflow-hidden bg-k-surface border border-panel-border border-panel rounded-none px-2 py-1 text-sm text-k-strong text-left flex justify-between items-center hover:border-k-accent-edge transition-colors focus:outline-none focus:ring-1 focus:ring-k-edge"
           >
             {optionPreview && (
               <span aria-hidden="true" className="pointer-events-none absolute inset-0">
@@ -151,8 +151,8 @@ function PreviewSelect({
                     onChange(option.value);
                     setIsOpen(false);
                   }}
-                  className={`relative w-full overflow-hidden text-left px-3 py-1.5 text-sm transition-all duration-150 hover:k-blue-face ${
-                    option.value === value ? 'k-blue-face text-k-text' : 'text-k-text hover:text-k-text'
+                  className={`relative w-full overflow-hidden text-left px-3 py-1.5 text-sm transition-all duration-150 hover:k-accent-face ${
+                    option.value === value ? 'k-accent-select text-k-strong' : 'text-k-text hover:text-k-text'
                   }`}
                 >
                   {optionPreview && (
@@ -161,7 +161,7 @@ function PreviewSelect({
                     </span>
                   )}
                   {optionPreview && <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-black/45" />}
-                  <span className="relative z-10 block truncate text-k-text">
+                  <span className="relative z-10 block truncate text-k-strong">
                     {localizeOptions ? localizeUiLabel(option.label, language) : option.label}
                   </span>
                 </button>
@@ -176,14 +176,14 @@ function PreviewSelect({
               key={`preview-${option.value}`}
               type="button"
               onClick={() => onChange(option.value)}
-              className={`relative min-w-0 h-8 overflow-hidden text-left transition-colors hover:bg-k-blue-line/20 focus:outline-none focus:ring-1 focus:ring-k-edge ${option.value === value ? 'k-blue-face' : 'bg-k-surface'}`}
+              className={`relative min-w-0 h-8 overflow-hidden text-left transition-colors hover:bg-k-accent-line/20 focus:outline-none focus:ring-1 focus:ring-k-edge ${option.value === value ? 'k-accent-select' : 'bg-k-surface'}`}
               title={localizeOptions ? localizeUiLabel(option.label, language) : option.label}
             >
               <span aria-hidden="true" className="pointer-events-none absolute inset-0">
                 {optionPreview(option)}
               </span>
               <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-black/45" />
-              <span className="relative z-10 flex h-full items-center truncate px-1.5 text-[9px] text-k-text [text-shadow:0_1px_2px_rgba(0,0,0,0.9)]">
+              <span className="relative z-10 flex h-full items-center truncate px-1.5 text-[9px] text-k-strong [text-shadow:0_1px_2px_rgba(0,0,0,0.9)]">
                 {localizeOptions ? localizeUiLabel(option.label, language) : option.label}
               </span>
             </button>

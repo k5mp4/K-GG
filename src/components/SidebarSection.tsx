@@ -34,7 +34,7 @@ export function SidebarSection({
         <span
           className={`relative flex h-5 w-5 shrink-0 items-center justify-center transition-colors ${
             open
-              ? 'text-k-blue-text'
+              ? 'text-k-accent-text'
               : 'text-tab-inactive group-hover:text-k-text'
           }`}
           aria-hidden="true"

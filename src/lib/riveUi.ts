@@ -3,10 +3,11 @@ import wasmUrl from '@rive-app/canvas-lite/rive.wasm?url&no-inline';
 // See the README files in rive/. An inlined data: URL would be blocked by the desktop CSP.
 import controlsUrl from '../assets/rive/kgg-ui-controls.riv?url&no-inline';
 import iconsUrl from '../assets/rive/kgg-ui-icons.riv?url&no-inline';
+import handlesUrl from '../assets/rive/kgg-ui-handles.riv?url&no-inline';
 
 type Runtime = Awaited<ReturnType<typeof RuntimeLoader.awaitInstance>>;
 type File = Awaited<ReturnType<Runtime['load']>>;
-type RiveFileName = 'controls' | 'icons';
+type RiveFileName = 'controls' | 'icons' | 'handles';
 
 /** A loaded file together with the runtime that reads it. */
 export interface RiveUi {
@@ -14,12 +15,12 @@ export interface RiveUi {
   file: File;
 }
 
-const FILE_URLS: Record<RiveFileName, string> = { controls: controlsUrl, icons: iconsUrl };
+const FILE_URLS: Record<RiveFileName, string> = { controls: controlsUrl, icons: iconsUrl, handles: handlesUrl };
 const loaded: Partial<Record<RiveFileName, RiveUi>> = {};
 let loading: Promise<void> | null = null;
 const listeners = new Set<() => void>();
 
-/** Loads the runtime and both files once. Until then, or for a file that fails, the UI keeps its CSS and SVG look. */
+/** Loads the runtime and all files once. Until then, or for a file that fails, the UI keeps its CSS and SVG look. */
 export function loadRiveUi(): Promise<void> {
   loading ??= (async () => {
     try {
@@ -49,10 +50,29 @@ export function loadRiveUi(): Promise<void> {
 
 export const getRiveControls = () => loaded.controls ?? null;
 export const getRiveIcons = () => loaded.icons ?? null;
+export const getRiveHandles = () => loaded.handles ?? null;
 
 export function subscribeRiveUi(listener: () => void) {
   listeners.add(listener);
   return () => { listeners.delete(listener); };
+}
+
+let probe: CanvasRenderingContext2D | null = null;
+const colors = new Map<string, number>();
+
+/** Converts any computed CSS color to 0xAARRGGBB. */
+export function toArgb(color: string): number {
+  let argb = colors.get(color);
+  if (argb === undefined) {
+    probe ??= Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true })!;
+    probe.clearRect(0, 0, 1, 1);
+    probe.fillStyle = color;
+    probe.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = probe.getImageData(0, 0, 1, 1).data;
+    argb = ((a << 24) | (r << 16) | (g << 8) | b) >>> 0;
+    colors.set(color, argb);
+  }
+  return argb;
 }
 
 /** View model values: booleans, and colors as 0xAARRGGBB. */

@@ -68,7 +68,7 @@ function Group({ title, hint, children }: { title: string; hint?: string; childr
   return (
     <div className="space-y-2">
       <div>
-        <h3 className="font-display text-[10px] font-bold uppercase tracking-[0.16em] text-k-text">{title}</h3>
+        <h3 className="font-display text-[10px] font-bold uppercase tracking-[0.16em] text-k-strong">{title}</h3>
         {hint && <p className="mt-0.5 text-[10px] leading-snug text-tab-inactive">{hint}</p>}
       </div>
       {children}
@@ -150,7 +150,7 @@ function ReceiverStatus({ enabled }: { enabled: boolean }) {
   }, []);
 
   let text: string;
-  let tone = 'text-k-text/60';
+  let tone = 'text-k-strong/60';
   if (!receiver.supported) {
     text = 'Available in the desktop app only';
   } else if (receiver.error) {
@@ -259,7 +259,7 @@ export function ControllerPanel() {
           <button
             type="button"
             onClick={() => setParameters([...settings.parameters, { source: 'cstick/y', target: 'noise.scale' }])}
-            className="w-full border border-transparent bg-k-muted/60 py-1.5 text-[10px] text-tab-inactive hover:bg-k-muted hover:text-k-text"
+            className="w-full border border-transparent bg-k-field/60 py-1.5 text-[10px] text-tab-inactive hover:bg-k-muted hover:text-k-text"
           >
             + Add mapping
           </button>
@@ -305,7 +305,7 @@ export function ControllerPanel() {
       <button
         type="button"
         onClick={() => updateControllerSettings({ ...DEFAULT_CONTROLLER_SETTINGS, enabled: settings.enabled, port: settings.port })}
-        className="w-full border border-transparent bg-k-muted/60 py-1.5 text-[10px] text-tab-inactive hover:bg-k-muted hover:text-k-text"
+        className="w-full border border-transparent bg-k-field/60 py-1.5 text-[10px] text-tab-inactive hover:bg-k-muted hover:text-k-text"
       >
         Reset mapping to defaults
       </button>

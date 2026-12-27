@@ -5,11 +5,11 @@ title: UI入力コントロール
 status: current
 owners: [maintainer]
 created: 2026-07-28
-updated: 2026-12-26
-requirement_ids: [UI-001, UI-002, UI-003, UI-004, UI-005, UI-006, UI-007, UI-008, UI-009, UI-010, UI-011, UI-012, UI-013, UI-014, UI-015, UI-019, UI-021, UI-022, UI-023, UI-024, UI-025, UI-026, UI-027, UI-028, UI-029, UI-030, UI-031, UI-032, UI-033, UI-034, UI-035, UI-036, UI-037, UI-038, UI-039]
+updated: 2026-12-27
+requirement_ids: [UI-001, UI-002, UI-003, UI-004, UI-005, UI-006, UI-007, UI-008, UI-009, UI-010, UI-011, UI-012, UI-013, UI-014, UI-015, UI-019, UI-021, UI-022, UI-023, UI-024, UI-025, UI-026, UI-027, UI-028, UI-029, UI-030, UI-031, UI-032, UI-033, UI-034, UI-035, UI-036, UI-037, UI-038, UI-039, UI-040]
 related_adrs: [ADR-0009, ADR-0011, ADR-0012, ADR-20260926-native-secondary-windows, ADR-20260929-sandbox-texture-material-stage, ADR-20260930-sandbox-shapes-final-stage, ADR-20261019-ice-material-field, ADR-20261223-retire-structure-input, ADR-20261125-workspace-layers-column, ADR-20261224-ae-plugin-worker, ADR-20261226-rive-ui-runtime]
 related_changes: [CHANGE-010, CHANGE-012, CHANGE-013, CHANGE-014, CHANGE-015, CHANGE-018, CHANGE-019, CHANGE-024, CHANGE-025, CHANGE-026, CHANGE-027, CHANGE-030, CHANGE-031, CHANGE-032, CHANGE-034, CHANGE-037, CHANGE-038, CHANGE-039, CHANGE-041, CHANGE-046, CHANGE-047, CHANGE-048, CHANGE-051, CHANGE-053]
-related_code: [src/App.tsx, src/App.css, src/index.css, src/design-tokens.css, src/components/SidebarSection.tsx, src/features/workspace/WorkspaceTopBar.tsx, src/features/workspace/CanvasWorkspace.tsx, src/components/ExportPanel.tsx, src/components/DesignAppSendPanel.tsx, src/components/SpoutOutputPanel.tsx, src/components/GradientTypeSelector.tsx, src/components/ColorPaletteGenerator.tsx, src/types/coneView.ts, src/components/CustomSelect.tsx, src/components/TextDropdown.tsx, src/components/Toggle.tsx, src/components/RiveSwitch.tsx, src/components/RiveIcon.tsx, src/components/ShuffleButton.tsx, src/lib/riveUi.ts, src/components/GradientRamp.tsx, src/features/gradientRampEditor/GradientRampEditorWindowApp.tsx, src/features/gradientRampEditor/useGradientRampEditorHost.ts, src/adapters/tauri/gradientRampEditorWindow.ts, src/main.tsx, src-tauri/src/tool_windows.rs, src-tauri/capabilities/tool-windows.json, src/components/SliderField.tsx, src/components/NoiseDistortionPanel.tsx, src/components/BlockNoisePanel.tsx, src/components/DiffuseCurveEditor.tsx, src/components/SlitScanPanel.tsx, src/components/StretchPanel.tsx, src/components/TimelineBar.tsx, src/components/NormalMapPanel.tsx, src/components/SandboxPanel.tsx, src/components/FlowGradientPanel.tsx, src/components/ClothGradientPanel.tsx, src/components/ClothCanvas.tsx, src/components/ConeApexEditor.tsx, src/components/ConeViewPanel.tsx, src/components/PostprocessPanel.tsx, src/components/PostprocessStackPanel.tsx, src/components/EffectStackPanelView.tsx, src/components/EffectStackWorkspace.tsx, src/features/effectStack/effectStackController.ts, src/features/effectStack/effectStackView.ts, src/features/effectStack/effectStackIntents.ts, src/features/effectStack/useEffectStackWindowHost.ts, src/features/effectStack/EffectStackWindowApp.tsx, src/adapters/tauri/toolWindows.ts, src/components/PresetPanel.tsx, src/components/Toggle.tsx, src/lib/effectPipeline.ts, src/lib/parameterLimits.ts, src/lib/voronoi.ts, src/lib/glass.ts, src/lib/glassTile.ts, src/lib/webgl.ts, src/lib/webglShaderSources.ts, src/store/documentModel.ts, src/store/documentActions.ts, packages/kgg-control/src/parameterLimits.ts, packages/kgg-control/src/parameters.ts, src/types/flowGradient.ts, src/types/distortion.ts, src/i18n/uiLabels.ts, src/i18n/messages.ts, src/components/DatamoshPanel.tsx, src/types/datamosh.ts, src/lib/noiseSeed.ts, src/lib/chladniNoise.ts, src/shaders/noise.glsl, src/components/TexturePanel.tsx, src/components/ShapesPanel.tsx, src/components/SandboxPanel.tsx, src/components/AeEffectsPanel.tsx]
+related_code: [src/App.tsx, src/App.css, src/index.css, src/design-tokens.css, src/ui-style-ink.css, src/lib/uiStyle.ts, public/ui-style.js, src/components/SidebarSection.tsx, src/features/workspace/WorkspaceTopBar.tsx, src/features/workspace/CanvasWorkspace.tsx, src/components/ExportPanel.tsx, src/components/DesignAppSendPanel.tsx, src/components/SpoutOutputPanel.tsx, src/components/GradientTypeSelector.tsx, src/components/ColorPaletteGenerator.tsx, src/types/coneView.ts, src/components/CustomSelect.tsx, src/components/TextDropdown.tsx, src/components/Toggle.tsx, src/components/RiveSwitch.tsx, src/components/RiveIcon.tsx, src/components/RiveHandle.tsx, src/components/ShuffleButton.tsx, src/lib/riveUi.ts, src/components/GradientRamp.tsx, src/features/gradientRampEditor/GradientRampEditorWindowApp.tsx, src/features/gradientRampEditor/useGradientRampEditorHost.ts, src/adapters/tauri/gradientRampEditorWindow.ts, src/main.tsx, src-tauri/src/tool_windows.rs, src-tauri/capabilities/tool-windows.json, src/components/SliderField.tsx, src/components/NoiseDistortionPanel.tsx, src/components/BlockNoisePanel.tsx, src/components/DiffuseCurveEditor.tsx, src/components/SlitScanPanel.tsx, src/components/StretchPanel.tsx, src/components/TimelineBar.tsx, src/components/NormalMapPanel.tsx, src/components/SandboxPanel.tsx, src/components/FlowGradientPanel.tsx, src/components/ClothGradientPanel.tsx, src/components/ClothCanvas.tsx, src/components/ConeApexEditor.tsx, src/components/ConeViewPanel.tsx, src/components/PostprocessPanel.tsx, src/components/PostprocessStackPanel.tsx, src/components/EffectStackPanelView.tsx, src/components/EffectStackWorkspace.tsx, src/features/effectStack/effectStackController.ts, src/features/effectStack/effectStackView.ts, src/features/effectStack/effectStackIntents.ts, src/features/effectStack/useEffectStackWindowHost.ts, src/features/effectStack/EffectStackWindowApp.tsx, src/adapters/tauri/toolWindows.ts, src/components/PresetPanel.tsx, src/components/Toggle.tsx, src/lib/effectPipeline.ts, src/lib/parameterLimits.ts, src/lib/voronoi.ts, src/lib/glass.ts, src/lib/glassTile.ts, src/lib/webgl.ts, src/lib/webglShaderSources.ts, src/store/documentModel.ts, src/store/documentActions.ts, packages/kgg-control/src/parameterLimits.ts, packages/kgg-control/src/parameters.ts, src/types/flowGradient.ts, src/types/distortion.ts, src/i18n/uiLabels.ts, src/i18n/messages.ts, src/components/DatamoshPanel.tsx, src/types/datamosh.ts, src/lib/noiseSeed.ts, src/lib/chladniNoise.ts, src/shaders/noise.glsl, src/components/TexturePanel.tsx, src/components/ShapesPanel.tsx, src/components/SandboxPanel.tsx, src/components/AeEffectsPanel.tsx]
 related_tests: [src/adapters/tauri/toolWindows.test.ts, src/features/effectStack/effectStack.test.ts, 'manual: Gradient Ramp editor native window on Tauri (WebView2)', 'manual: Effect Stack native window on Tauri (WebView2)', src/lib/tweeqAngle.test.ts, src/lib/effectPipeline.test.ts, src/lib/parameterLimits.test.ts, src/lib/animationDirection.test.ts, src/lib/effectShaderParity.test.ts, src/lib/glass.test.ts, src/lib/postprocessAnimation.test.ts, src/store/gradientStore.glass.test.ts, src/lib/flowSimulation.test.ts, src/lib/flowGradientPreset.test.ts, src/lib/presetThumbnail.test.ts, src/types/coneView.test.ts, src/lib/coneView.test.ts, src/lib/coneSeam.test.ts, src/lib/webglShaderSources.test.ts, src/components/CustomSelect.test.tsx, src/components/ConeApexEditor.test.tsx, src/components/NoiseDistortionPanel.test.tsx, src/lib/chladniNoise.test.ts, src/store/gradientStore.chladni.test.ts, src/store/gradientStore.effectPipeline.test.ts, tests/e2e/shaders.spec.ts, 'manual: Cone Effect Stack ordering and SANDBOX controls browser check', 'manual: Cone background coverage and color check', src/components/PostprocessPanel.test.tsx, src/components/PostprocessStackPanel.test.tsx, src/components/SandboxPanel.test.tsx, src/components/SandboxPanel.test.tsx, src/components/TimelineBar.test.tsx, src/components/AeEffectsPanel.test.tsx]
 ---
 
@@ -178,25 +178,28 @@ Mode、Motion、Seed、Animationの保存キーを維持し、旧PresetのautoLo
 
 標準のローカル開発ブラウザーで各コントロールの表示とDOM種別を確認済みです。実機GPUごとの描画結果や、未確認の任意Viewportにおける画素単位の差異は本仕様の保証範囲外です。
 
-### UI-036 配色と役割
+### UI-036 スタイルと配色の役割
 
-UIは黒地を主役とし、黒・白・青で構成します。値は`src/design-tokens.css`を一次情報とし、部品は色の値ではなく役割で指定します。キャンバスの描画結果、Gradient Rampの既定色、Presetの色には影響しません。
+設定の「スタイル」で、UIの見た目を篝火（赤）と墨（青）から選べます。既定は篝火です。選択は端末に保存し、次回の起動時は起動画面から適用し、開いている別ウィンドウにも反映します。どちらを選んでも、キャンバスの描画結果、書き出し、Gradient Rampの既定色、Presetの色は変わりません。
 
-| 役割 | トークン | 値 | 使う場所 |
+部品は色の値ではなく役割で指定します。篝火の値は`src/design-tokens.css`、墨の値は`src/ui-style-ink.css`を一次情報とします。主な役割は次のとおりです。
+
+| 役割 | トークン | 篝火 | 墨 |
 | --- | --- | --- | --- |
-| 地 | `k-bg` / `k-surface` | `#0B0C0F` | 画面とパネル |
-| 入力欄の地 | `k-muted` | `#202126` | 入力欄、選択していないボタン |
-| 文字 | `k-text` | `#E6EEFF` | 本文、オンのスイッチ |
-| 補足の文字 | `k-label` | `#898E99` | 項目名、説明 |
-| 装飾の線 | `k-border` | `#343434` | 区切り線、枠線 |
-| 部品の輪郭 | `k-control` | `#6E6E6E` | オフのスイッチ、チェックボックス、枠線のホバー |
-| 選択中の枠 | `k-edge` | `#E8E8E8` | 入力中・フォーカス・画像を選択中の枠 |
-| 青い面 | `k-blue` | `#0125BA` | 選択中・実行ボタンの面 |
-| 値の面 | `k-blue-fill` | `#081D56` | スライダーの値 |
-| 青い線 | `k-blue-line` | `#285FF1` | 青い面の粒子、値の端、小さな印、進捗 |
-| 青い文字 | `k-blue-text` | `#4B81FF` | 黒地に置く青い文字とアイコン |
+| 地 | `k-bg` / `k-surface` | `#141414` / `#0D0D0D` | `#0B0C0F` |
+| 文字 | `k-text` | `#F0EAD9` | `#E6EEFF` |
+| 見出し、レイヤー名 | `k-strong` | `#ECDBBE` | `#E6EEFF` |
+| 補足の文字 | `k-label` | `#6075A4` | `#898E99` |
+| 区切り線 / 部品の輪郭 | `k-border` / `k-control` | 生成りの18% / 40% | `#343434` / `#6E6E6E` |
+| 入力中・フォーカスの枠 | `k-edge` | `#D11402` | `#E8E8E8` |
+| 実行ボタンの面 | `k-accent-face` | `#D11402` | `#0125BA`と粒子 |
+| 選択中の項目の面 | `k-accent-select` | `#D11402`の15% | `#0125BA`と粒子 |
+| 小さな印、進捗 | `k-accent-line` | `#D11402` | `#285FF1` |
+| 地に置く強調の文字 | `k-accent-text` | `#D11402` | `#4B81FF` |
 
-`k-blue`は黒地に対して約1.8:1なので、文字、細い線、小さな印には使いません。面に使うときは縁を付けず、右下へ行くほど密になる`k-blue-line`の粒子を重ね（`k-blue-face`）、面の上の文字は`k-text`とします。粒子は静止画で、文字のある左上側ほど少なくします。スライダーは値の面の中だけに、値の端へ行くほど密になる粒子を重ねます。基準点より左の値では左端へ集めます。入力欄の地、輪郭、値の端の線、つまみには粒子を使いません。枠線と区切り線は無彩色の単色とし、青や半透明の白を使いません。スライダーは値の面と地の差だけに頼らず、値の端を`k-blue-line`の線で常に示します。Riveを読み込めない場合のスイッチ（UI-038）は、オンを`k-text`の地と黒いつまみ、オフを`k-control`の輪郭と灰色のつまみで表し、ON／OFFの文字は表示しません。エラー、警告、成功の色は従来の赤、黄、緑を維持します。
+墨の基本の青`#0125BA`は黒地に対して約1.8:1なので、文字、細い線、小さな印には使いません。墨の青い面には縁を付けず、右下へ行くほど密になる静止した粒子を重ねます。スライダーは値の面だけに、値の端へ集まる粒子を重ねます。墨の枠線は無彩色の単色とします。
+
+スイッチ、アイコン、グラデーションの点をRiveで描くのは墨だけです（UI-038〜UI-040）。篝火ではON／OFFの文字が入ったスイッチとSVGのアイコンを表示し、Riveのランタイムとファイルを読み込みません。
 
 ### UI-037 文字だけの選択欄
 
@@ -204,15 +207,21 @@ UIは黒地を主役とし、黒・白・青で構成します。値は`src/desi
 
 ### UI-038 Riveで描画するスイッチ
 
-スイッチの図形、色、動きは`src/assets/rive/kgg-ui-controls.riv`の`Switch`アートボードで描画します。編集元は公開せず、名前の契約と更新手順を`rive/ui-controls/README.md`に記載します。値、クリック、キーボード操作、`role="switch"`の状態はボタンが持ち、Riveへはオン／オフ、ホバー、押下、フォーカスを渡して表示だけを任せます。Riveの描画領域はボタンより広いですが、クリックには反応しません。
+墨スタイルでは、スイッチの図形、色、動きは`src/assets/rive/kgg-ui-controls.riv`の`Switch`アートボードで描画します。編集元は公開せず、名前の契約と更新手順を`rive/ui-controls/README.md`に記載します。値、クリック、キーボード操作、`role="switch"`の状態はボタンが持ち、Riveへはオン／オフ、ホバー、押下、フォーカスを渡して表示だけを任せます。Riveの描画領域はボタンより広いですが、クリックには反応しません。
 
 表示した直後は現在の値を動きなしで示し、値が変わったときだけ切り替えの動きを再生します。動きが終わると描画を止めます。動きを減らす設定では、切り替え後の状態へすぐに変わります。キーボードフォーカスは、Rive側の枠に加えてUI-036の`k-edge`の枠でも示します。ランタイムとファイルは同梱し、外部から読み込みません。読み込みが終わるまで、または読み込めない場合は、UI-036のスイッチを表示します。
 
 ### UI-039 動くアイコン
 
-ボタンのアイコン、EFFECT STACKのレイヤー、グラデーション形式、シャッフルのアイコンは、`src/assets/rive/kgg-ui-icons.riv`にある同じ名前のアートボードで描画します。アートボードがない場合、ファイルを読み込めない場合、ボタンの中にない場合はSVGを表示します。名前と値の契約は`rive/ui-icons/README.md`に記載します。
+墨スタイルでは、ボタンのアイコン、EFFECT STACKのレイヤー、グラデーション形式、シャッフルのアイコンは、`src/assets/rive/kgg-ui-icons.riv`にある同じ名前のアートボードで描画します。アートボードがない場合、ファイルを読み込めない場合、ボタンの中にない場合はSVGを表示します。名前と値の契約は`rive/ui-icons/README.md`に記載します。
 
 色はボタンの文字色に従います。ホバーと押下に反応し、クリックのたびに動きを1回再生します。レイヤーのアイコンはその行全体のホバーとクリックに反応します。選択中のグラデーション形式とオンのレイヤーは、選択状態としてRiveへ渡します。無効なボタンはホバーに反応しません。動きを減らす設定ではクリックの動きを再生せず、状態の変化もすぐに反映します。並べ替え用のつまみは動かしません。
+
+### UI-040 Riveで描画するハンドル
+
+墨スタイルでは、Linearの始点と終点は、`src/assets/rive/kgg-ui-handles.riv`の`Handle/anchor`アートボードで描画します。点の色はその位置のグラデーションの色に従い、ホバー、ドラッグ、選択を動きで示します。位置、つかめる範囲、スナップ、選択、キーフレームの操作はRiveの有無で変わりません。接続線とガイドはRiveでは描きません。
+
+キャンバスを拡大しても輪郭は画面の解像度で描きます。動きが終わると描画を止め、動きを減らす設定では状態だけをすぐに切り替えます。アートボードを読み込めない場合と、Linear以外の形式では、従来の表示を使います。
 
 ### UI-027 オフラインのライセンス表示
 

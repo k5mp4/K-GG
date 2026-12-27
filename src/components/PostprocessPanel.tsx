@@ -24,6 +24,7 @@ import { DistortChromaPanel } from './DistortChromaPanel';
 import { getDiffuseGrainParameterLimitKey } from '../lib/parameterLimits';
 import { VORONOI_FEATURES, VORONOI_METRICS } from '../lib/voronoi';
 import { StretchPanel } from './StretchPanel';
+import { readColorToken, useUiStyle } from '../lib/uiStyle';
 
 const D = STORE_DEFAULTS.manualDistort;
 const GLASS_COLOR_INPUT_CLASS = 'tq-color-input w-[132px] min-w-0 flex-none border border-panel-border bg-k-bg/50';
@@ -138,6 +139,7 @@ function ParticleLifeGraph({
   repeat?: number;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const uiStyle = useUiStyle();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -152,7 +154,7 @@ function ParticleLifeGraph({
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = '#0b0c0f';
+    ctx.fillStyle = readColorToken(canvas, '--color-k-bg');
     ctx.fillRect(0, 0, w, h);
 
     const padX = 10;
@@ -216,13 +218,13 @@ function ParticleLifeGraph({
       if (i === 0) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
     }
-    ctx.strokeStyle = '#e6eeff';
+    ctx.strokeStyle = readColorToken(canvas, '--color-k-text');
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
     ctx.strokeStyle = 'rgba(255,255,255,0.35)';
     ctx.strokeRect(padX + 0.5, padY + 0.5, graphW - 1, graphH - 1);
-  }, [colorMode, interpolation, mirror, repeat, stops, value, variable]);
+  }, [colorMode, interpolation, mirror, repeat, stops, uiStyle, value, variable]);
 
   return (
     <div className="space-y-1.5">
@@ -672,7 +674,7 @@ export function PostprocessPanel({
                     <button
                       key={value}
                       onClick={() => setPostprocess({ voronoiFeature: value })}
-                      className={`flex-1 text-xs py-1 rounded-none ${postprocess.voronoiFeature === value ? 'k-blue-face text-k-text' : 'bg-k-muted hover:bg-k-muted/70 text-k-text'}`}
+                      className={`flex-1 text-xs py-1 rounded-none ${postprocess.voronoiFeature === value ? 'k-accent-face text-k-text' : 'bg-k-muted hover:bg-k-muted/70 text-k-text'}`}
                     >
                       {label}
                     </button>

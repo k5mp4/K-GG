@@ -69,7 +69,7 @@ export function PresetContextMenu({ x, y, count, name, folders, currentFolderId,
   }
 
   const destinations: PresetMenuFolder[] = [{ id: '', label: t('preset.root') }, ...folders];
-  const itemClass = 'block w-full truncate px-3 py-1.5 text-left text-[11px] outline-none focus:bg-k-blue-line/20 enabled:hover:bg-k-blue-line/20 disabled:opacity-40';
+  const itemClass = 'block w-full truncate px-3 py-1.5 text-left text-[11px] outline-none focus:bg-k-accent-line/20 enabled:hover:bg-k-accent-line/20 disabled:opacity-40';
 
   return createPortal(
     <div

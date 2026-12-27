@@ -183,7 +183,7 @@ export function ClothCanvas({
             padding: '6px 9px',
             border: '1px solid var(--color-k-border)',
             background: 'rgba(11, 13, 21, 0.68)',
-            color: '#e6eeff',
+            color: 'var(--color-k-text)',
             fontSize: 10,
             fontWeight: 700,
             letterSpacing: '0.12em',

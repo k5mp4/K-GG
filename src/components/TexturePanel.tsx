@@ -115,7 +115,7 @@ export function TexturePanel({ imageSource, imageName, onImageLoad, onImageClear
                 type="button"
                 onClick={() => inputRef.current?.click()}
                 disabled={loading}
-                className="bg-k-text/10 px-2 py-0.5 text-[10px] text-k-text transition-all hover:bg-k-text/20 hover:text-k-text disabled:opacity-50"
+                className="bg-k-text/10 px-2 py-0.5 text-[10px] text-k-strong transition-all hover:bg-k-text/20 hover:text-k-text disabled:opacity-50"
               >
                 {loading ? 'Loading...' : t('texture.imageLoad')}
               </button>

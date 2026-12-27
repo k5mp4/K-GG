@@ -59,11 +59,11 @@ export function FfmpegSetupDialog({
         <div className="absolute inset-x-0 top-0 h-px bg-k-border" />
         <header className="flex items-center justify-between border-b border-k-border bg-k-bg/80 px-5 py-4">
           <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center border border-k-control bg-k-muted/60 text-k-blue-text">
+            <span className="flex h-9 w-9 items-center justify-center border border-k-accent-edge bg-k-notice text-k-accent-text">
               <Icon name="warning" className="text-[20px]" />
             </span>
             <div>
-              <p className="text-[9px] font-display font-semibold uppercase tracking-[0.24em] text-k-blue-text">
+              <p className="text-[9px] font-display font-semibold uppercase tracking-[0.24em] text-k-accent-text">
                 {t('ffmpeg.dependency')}
               </p>
               <h2 id="ffmpeg-dialog-title" className="font-display text-lg font-bold uppercase tracking-wider text-k-text">
@@ -130,7 +130,7 @@ export function FfmpegSetupDialog({
             <button
               type="button"
               onClick={onOpenBuildsPage}
-              className="flex items-center justify-center border border-k-control bg-k-muted/60 px-4 py-2.5 text-xs font-display font-bold uppercase tracking-wider text-k-blue-text hover:k-blue-face hover:text-k-text"
+              className="flex items-center justify-center border border-k-accent-edge bg-k-notice px-4 py-2.5 text-xs font-display font-bold uppercase tracking-wider text-k-accent-text hover:k-accent-face hover:text-k-text"
             >
               {t(isMacOs ? 'ffmpeg.openHomebrew' : 'ffmpeg.openBuilds')}
             </button>
@@ -158,7 +158,7 @@ export function FfmpegSetupDialog({
               type="button"
               onClick={onCheckAgain}
               disabled={checking}
-              className="min-w-32 border border-transparent k-blue-face px-4 py-2 text-xs font-display font-bold uppercase tracking-wider text-k-text hover:bg-k-text hover:text-k-bg disabled:cursor-wait disabled:opacity-50"
+              className="min-w-32 border border-k-select-edge k-accent-face px-4 py-2 text-xs font-display font-bold uppercase tracking-wider text-k-text hover:bg-k-text hover:text-k-bg disabled:cursor-wait disabled:opacity-50"
             >
               {checking ? t('common.checking') : t('common.checkAgain')}
             </button>

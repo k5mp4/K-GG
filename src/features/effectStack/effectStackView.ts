@@ -89,7 +89,7 @@ function programKeyForEffect(kind: EffectStackKind): LazyProgramKey {
 }
 
 function programStatusLabel(status: LazyProgramStatus | undefined, enabled: boolean): EffectStackLayerStatus {
-  if (!enabled) return { labelKey: 'stack.status.off', className: 'text-k-text/40', notice: false };
+  if (!enabled) return { labelKey: 'stack.status.off', className: 'text-k-strong/40', notice: false };
   if (status === 'loading') return { labelKey: 'stack.status.loading', className: 'text-amber-300', notice: true };
   if (status === 'failed') return { labelKey: 'stack.status.unavailable', className: 'text-red-300', notice: true };
   if (status === 'fallback') return { labelKey: 'stack.status.fallback', className: 'text-cyan-300', notice: true };

@@ -243,7 +243,7 @@ export function NoiseDistortionPanel() {
                     <button
                       key={val}
                       onClick={() => setNoiseDistortion({ voronoiFeature: val })}
-                      className={`flex-1 text-xs py-1 rounded-none ${noiseDistortion.voronoiFeature === val ? 'k-blue-face text-k-text' : 'bg-k-muted hover:bg-k-muted/70 text-k-text'}`}
+                      className={`flex-1 text-xs py-1 rounded-none ${noiseDistortion.voronoiFeature === val ? 'k-accent-face text-k-text' : 'bg-k-muted hover:bg-k-muted/70 text-k-text'}`}
                     >
                       {label}
                     </button>

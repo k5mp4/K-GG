@@ -354,7 +354,7 @@ export function SlitScanPanel({ sourceImageName, hasSourceImage, onSourceImageLo
                 <button
                   onClick={() => imageInputRef.current?.click()}
                   disabled={isLoadingImage}
-                  className="text-[10px] text-k-text hover:text-k-text px-2 py-0.5 bg-k-text/10 hover:bg-k-text/20 transition-all"
+                  className="text-[10px] text-k-strong hover:text-k-text px-2 py-0.5 bg-k-text/10 hover:bg-k-text/20 transition-all"
                 >
                   {isLoadingImage ? 'Loading...' : '読み込み'}
                 </button>
@@ -365,7 +365,7 @@ export function SlitScanPanel({ sourceImageName, hasSourceImage, onSourceImageLo
             {hasSourceImage ? (
               <p className="text-[10px] text-k-text/60 truncate">{sourceImageName}</p>
             ) : (
-              <p className="text-[10px] text-k-label">画像未選択</p>
+              <p className="text-[10px] text-k-faint">画像未選択</p>
             )}
             <p className="text-[10px] text-tab-inactive">読み込んだ画像をメインキャンバスに表示し、現在のSlit設定を適用します</p>
             {imageError && <p className="text-[10px] text-red-400">{imageError}</p>}

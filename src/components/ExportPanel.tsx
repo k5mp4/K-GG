@@ -637,7 +637,7 @@ export function ExportPanel({
           type="text"
           value={fileName}
           onChange={(e) => setFileName(e.target.value)}
-          className="w-full px-2 py-1.5 bg-k-muted/60 border border-transparent rounded-none text-xs text-k-text focus:outline-none focus:border-k-edge"
+          className="w-full px-2 py-1.5 bg-k-field/60 border border-transparent rounded-none text-xs text-k-text focus:outline-none focus:border-k-edge"
           placeholder="gradient"
           spellCheck={false}
         />
@@ -649,7 +649,7 @@ export function ExportPanel({
           <label className="text-xs text-k-label">{t('export.destination')}</label>
           {dirName ? (
             <div className="flex items-center gap-2">
-              <span className="flex-1 px-2 py-1.5 bg-k-muted/60 border border-transparent rounded-none text-xs text-k-text truncate">
+              <span className="flex-1 px-2 py-1.5 bg-k-field/60 border border-transparent rounded-none text-xs text-k-text truncate">
                 📁 {dirName}
               </span>
               <button
@@ -665,7 +665,7 @@ export function ExportPanel({
             <button
               onClick={handlePickDirectory}
               title={t('export.downloadFallback')}
-              className="w-full px-3 py-1.5 bg-k-muted/60 hover:bg-k-muted border border-transparent rounded-none text-xs text-k-label hover:text-k-text transition-colors"
+              className="w-full px-3 py-1.5 bg-k-field/60 hover:bg-k-muted border border-transparent rounded-none text-xs text-k-label hover:text-k-text transition-colors"
             >
               {t('export.chooseFolder')}
             </button>
@@ -688,7 +688,7 @@ export function ExportPanel({
         </div>
         <button
           onClick={handleSaveImage}
-          className="w-full py-2 k-blue-face hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed rounded-none text-sm font-display font-semibold text-k-text uppercase tracking-wider"
+          className="w-full py-2 k-accent-face hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed rounded-none text-sm font-display font-semibold text-k-text uppercase tracking-wider"
         >
           {savedFormats[imageFormat]
             ? `✓ ${t('export.saved')}`
@@ -732,7 +732,7 @@ export function ExportPanel({
               <button
                 onClick={handleExportSlits}
                 disabled={recording}
-                className="w-full py-2 k-blue-face hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed rounded-none text-sm font-display font-semibold text-k-text uppercase tracking-wider"
+                className="w-full py-2 k-accent-face hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed rounded-none text-sm font-display font-semibold text-k-text uppercase tracking-wider"
               >
                 {savedFormats['slits'] ? '✓ Saved' : 'Export Slit PNGs'}
               </button>
@@ -790,7 +790,7 @@ export function ExportPanel({
                 type="button"
                 onClick={() => void onCheckFfmpeg(true)}
                 disabled={ffmpegChecking}
-                className="shrink-0 bg-k-muted/60 px-2 py-1 text-[9px] font-display font-semibold uppercase tracking-wider text-k-text hover:bg-k-muted disabled:opacity-40"
+                className="shrink-0 bg-k-field/60 px-2 py-1 text-[9px] font-display font-semibold uppercase tracking-wider text-k-text hover:bg-k-muted disabled:opacity-40"
               >
                 Check
               </button>
@@ -803,7 +803,7 @@ export function ExportPanel({
                     setExportError(error instanceof Error ? error.message : String(error));
                   });
                 }}
-                className="mt-2 text-[10px] text-k-blue-text underline underline-offset-2 hover:text-k-text"
+                className="mt-2 text-[10px] text-k-accent-text underline underline-offset-2 hover:text-k-strong"
               >
                 Open K-GG FFmpeg folder
               </button>
@@ -911,7 +911,7 @@ export function ExportPanel({
                 onClick={handleExportVideo}
                 disabled={recording || !videoReady || (selectedNativeVideoFormat !== null
                   && (!nativeVideoEncodeReady || videoExportBlockedByAeQueue))}
-                className="w-full py-1.5 k-blue-face hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed rounded-none text-xs font-display font-semibold text-k-text uppercase tracking-wider"
+                className="w-full py-1.5 k-accent-face hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed rounded-none text-xs font-display font-semibold text-k-text uppercase tracking-wider"
               >
                 {savedFormats[selectedVideoFormat]
                   ? `✓ ${t('export.saved')}`
@@ -932,7 +932,7 @@ export function ExportPanel({
       <div className="border-t border-panel-border pt-4 space-y-2 transition-opacity">
         <div className="flex items-center gap-2">
           <p className="text-xs text-k-label">{t('export.aeConnectionTitle')}</p>
-          <span className="px-1.5 py-0.5 bg-k-blue-line/10 text-[9px] font-display font-semibold uppercase tracking-wider text-k-blue-text">
+          <span className="px-1.5 py-0.5 bg-k-accent-line/10 text-[9px] font-display font-semibold uppercase tracking-wider text-k-accent-text">
             Beta
           </span>
         </div>
@@ -964,7 +964,7 @@ export function ExportPanel({
         )}
 
         {!aePlatformSupported ? (
-          <div className="rounded-none bg-k-muted/60 px-3 py-2 space-y-1">
+          <div className="rounded-none bg-k-field/60 px-3 py-2 space-y-1">
             <p className="text-xs text-red-400">{t('export.aeUnsupported')}</p>
           </div>
         ) : bridgeAvailable ? (
@@ -978,7 +978,7 @@ export function ExportPanel({
                   value="export"
                   checked={aeVideoSendMode === 'export'}
                   onChange={() => setAeVideoSendMode('export')}
-                  className="mt-0.5 accent-k-blue-line"
+                  className="mt-0.5 accent-k-accent-line"
                 />
                 <span className="hint-label text-xs text-k-text/80" title={t('export.aeVideoDestinationExportDescription')}>
                   {t('export.aeVideoDestinationExport')}
@@ -991,7 +991,7 @@ export function ExportPanel({
                   value="custom"
                   checked={aeVideoSendMode === 'custom'}
                   onChange={() => setAeVideoSendMode('custom')}
-                  className="mt-0.5 accent-k-blue-line"
+                  className="mt-0.5 accent-k-accent-line"
                 />
                 <span className="text-xs text-k-text/80">{t('export.aeVideoDestinationCustom')}</span>
               </label>
@@ -1010,7 +1010,7 @@ export function ExportPanel({
               </p>
               {aeSaveDirStatus.mode === 'custom' ? (
                 <div className="flex items-center gap-2">
-                  <span className="flex-1 px-2 py-1.5 bg-k-muted/60 border border-transparent rounded-none text-xs text-k-text truncate">
+                  <span className="flex-1 px-2 py-1.5 bg-k-field/60 border border-transparent rounded-none text-xs text-k-text truncate">
                     {aeSaveDirStatus.name ?? aeSaveDirStatus.path}
                   </span>
                   <button
@@ -1026,7 +1026,7 @@ export function ExportPanel({
                 <button
                   type="button"
                   onClick={handleAePickDirectory}
-                  className="w-full px-3 py-1.5 bg-k-muted/60 hover:bg-k-muted border border-transparent rounded-none text-xs text-k-label hover:text-k-text transition-colors"
+                  className="w-full px-3 py-1.5 bg-k-field/60 hover:bg-k-muted border border-transparent rounded-none text-xs text-k-label hover:text-k-text transition-colors"
                 >
                   {t('export.aeChooseDirectory')}
                 </button>
@@ -1073,7 +1073,7 @@ export function ExportPanel({
             </button>
           </>
         ) : (
-          <div className="rounded-none bg-k-muted/60 px-3 py-2 space-y-1">
+          <div className="rounded-none bg-k-field/60 px-3 py-2 space-y-1">
             <p className="text-xs text-yellow-400">
               {t(aeRuntime === 'tauri-native' ? 'export.aeUnavailable' : 'export.aeDevelopment')}
             </p>
@@ -1115,7 +1115,7 @@ function ProgressBar({ label, stage, progress, onCancel }: { label: string; stag
       </div>
       <div className="w-full bg-k-muted rounded-full h-1.5">
         <div
-          className={`bg-k-blue-line h-1.5 rounded-full transition-all ${stage === 'encoding' ? 'animate-pulse' : ''}`}
+          className={`bg-k-accent-line h-1.5 rounded-full transition-all ${stage === 'encoding' ? 'animate-pulse' : ''}`}
           style={{ width: `${displayProgress * 100}%` }}
         />
       </div>
