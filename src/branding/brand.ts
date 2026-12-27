@@ -2,7 +2,7 @@ import type { SplashVisualDefinition } from '../features/splash/splashVisual';
 
 /**
  * Branding values that are not colors. The splash uses a black background,
- * `--color-fire` for the progress bar and `--color-cream` for the name and
+ * `--color-k-accent-line` for the progress bar and `--color-k-strong` for the name and
  * version; the pre-JavaScript poster in `index.html` repeats them as literals
  * because it paints before any stylesheet from the bundle loads. Update both
  * together.

@@ -123,7 +123,7 @@ export function NormalMapPanel({ embedded = false }: NormalMapPanelProps = {}) {
           />
 
           <div className="flex items-center justify-between">
-            <label className="text-xs text-deep">凹凸反転 (Invert)</label>
+            <label className="text-xs text-k-label">凹凸反転 (Invert)</label>
             <Toggle checked={normalMap.invert} onChange={(v) => setNormalMap({ invert: v })} />
           </div>
 

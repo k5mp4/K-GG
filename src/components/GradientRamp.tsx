@@ -31,7 +31,9 @@ import { GradientTypeSelector } from './GradientTypeSelector';
 import { IconButton } from './IconButton';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { localizeUiLabel } from '../i18n/uiLabels';
-import { InputNumber, InputShuffle } from 'tweeq';
+import { InputNumber } from 'tweeq';
+import { readColorToken, useUiStyle } from '../lib/uiStyle';
+import { ShuffleButton } from './ShuffleButton';
 import { clampParameter, getParameterLimit } from '../lib/parameterLimits';
 import { applicationCommands } from '../application/commands';
 import { isTauriRuntime } from '../adapters/tauri/exportService';
@@ -201,7 +203,7 @@ function drawRamp(
     ctx.closePath();
     ctx.fillStyle = `rgb(${g},${g},${g})`;
     ctx.fill();
-    ctx.strokeStyle = isSelected ? '#d11402' : 'rgba(255,255,255,0.45)';
+    ctx.strokeStyle = isSelected ? readColorToken(ctx.canvas, '--color-k-accent-line') : 'rgba(255,255,255,0.45)';
     ctx.lineWidth = isSelected ? 2 : 1;
     ctx.stroke();
     if (isSelected) {
@@ -529,6 +531,7 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
   useEffect(() => { selectedIdxsRef.current = selectedIdxs; });
   useEffect(() => { selectedOpacityIdxsRef.current = selectedOpacityIdxs; });
   useEffect(() => { stopsRef.current = gradient.stops; });
+  const uiStyle = useUiStyle();
   useEffect(() => { opacityStopsRef.current = gradient.opacityStops ?? DEFAULT_OPACITY_STOPS; });
   useEffect(() => { setGradientRef.current = setGradient; });
   useEffect(() => { mirrorRef.current = gradient.rampMirror ?? false; });
@@ -602,7 +605,7 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
     roRef.current.observe(el);
   };
 
-  useEffect(() => { doDrawRef.current(); }, [gradient.stops, gradient.opacityStops, selectedIdxs, selectedOpacityIdxs, interpolation, colorMode, rampVariable, rampRepeat, gradient.rampMirror]);
+  useEffect(() => { doDrawRef.current(); }, [gradient.stops, gradient.opacityStops, selectedIdxs, selectedOpacityIdxs, interpolation, colorMode, rampVariable, rampRepeat, gradient.rampMirror, uiStyle]);
 
   function sidebarPos(e: { clientX: number }): number {
     const rect = canvasRef.current!.getBoundingClientRect();
@@ -917,7 +920,7 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
     mRoRef.current.observe(el);
   };
 
-  useEffect(() => { doDrawModalRef.current(); }, [gradient.stops, gradient.opacityStops, selectedIdxs, selectedOpacityIdxs, interpolation, colorMode, rampVariable, rampRepeat, isModalOpen, gradient.rampMirror]);
+  useEffect(() => { doDrawModalRef.current(); }, [gradient.stops, gradient.opacityStops, selectedIdxs, selectedOpacityIdxs, interpolation, colorMode, rampVariable, rampRepeat, isModalOpen, gradient.rampMirror, uiStyle]);
 
   function modalPos(e: { clientX: number }): number {
     const rect = mCanvasRef.current!.getBoundingClientRect();
@@ -1400,7 +1403,7 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
         onTouchEnd={(e) => runTouchAction(e, reverseGradient)}
         className="h-7 w-7 bg-k-muted text-k-text hover:bg-k-muted/70"
       />
-      <InputShuffle
+      <ShuffleButton
         value={gradient.stops}
         generate={(previous) => {
           const maxPosition = gradient.rampMirror ? 0.5 : 1;
@@ -1423,7 +1426,7 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
           label={t('common.restoreShuffle')}
           onClick={resetDiceRampPositions}
           onTouchEnd={(e) => runTouchAction(e, resetDiceRampPositions)}
-          className="h-7 w-7 text-fire bg-fire/10 hover:bg-fire/20 border-fire/50"
+          className="h-7 w-7 text-k-accent-text bg-k-accent-line/10 hover:bg-k-accent-line/20 border-k-accent-edge"
         />
       )}
       <button
@@ -1433,7 +1436,7 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
         className="flex items-center gap-1 text-xs text-k-text bg-k-muted hover:bg-k-muted/70 px-2 py-1 rounded-none disabled:opacity-40"
         title={t('gradient.recordColorKeyframe')}
       >
-        <Icon name="timer" className="text-[10.5px] text-fire" />
+        <Icon name="timer" className="text-[10.5px] text-k-accent-text" />
       </button>
     </div>
   );
@@ -1537,7 +1540,7 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
           className="flex items-center gap-1 text-xs text-k-text bg-k-muted hover:bg-k-muted/70 px-2 py-1 rounded-none disabled:opacity-35"
           title={t('gradient.recordOpacityKeyframe')}
         >
-          <Icon name="timer" className="text-[10.5px] text-fire" />
+          <Icon name="timer" className="text-[10.5px] text-k-accent-text" />
         </button>
       </div>
       <IconButton
@@ -1616,7 +1619,7 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
           <div
             role="note"
             aria-label="Direct mesh colors are independent from the gradient ramp."
-            style={{ padding: '4px 6px', color: 'rgba(240,234,217,.62)', fontSize: 9, lineHeight: 1.3 }}
+            style={{ padding: '4px 6px', color: 'color-mix(in srgb, var(--color-k-text) 62%, transparent)', fontSize: 9, lineHeight: 1.3 }}
           >
             Mesh uses Direct colors — this ramp does not color the mesh. Edit point colors on the canvas.
           </div>
@@ -1633,7 +1636,7 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
           onTouchEnd={(e) => runTouchAction(e, toggleRampMirror)}
           className={`text-xs px-2 py-1 rounded-none transition-colors ${
             gradient.rampMirror
-              ? 'bg-fire/30 text-fire border border-fire/50'
+              ? 'k-accent-select text-k-on-select border border-k-select-edge'
               : 'bg-k-muted text-k-text border border-transparent hover:bg-k-muted/70'
           }`}
           title={t('gradient.mirrorDescription')}
@@ -1681,13 +1684,13 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
             onChange={(e) => setPaletteName(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') handleSavePalette(); }}
             placeholder={t('gradient.paletteName')}
-            className="min-w-0 flex-1 bg-k-surface text-k-text text-xs rounded-none px-2 py-1 border border-cream/30 focus:border-fire focus:outline-none"
+            className="min-w-0 flex-1 bg-k-surface text-k-text text-xs rounded-none px-2 py-1 border border-k-border focus:border-k-edge focus:outline-none"
           />
           <button
             onClick={handleSavePalette}
             onTouchEnd={(e) => runTouchAction(e, handleSavePalette)}
             disabled={!paletteName.trim()}
-            className="text-xs bg-fire hover:brightness-110 disabled:opacity-40 text-k-text px-3 py-1 rounded-none shrink-0 font-bold"
+            className="text-xs k-accent-face hover:brightness-110 disabled:opacity-40 text-k-text px-3 py-1 rounded-none shrink-0 font-bold"
           >
             {t('common.save')}
           </button>
@@ -1718,7 +1721,7 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
             <p className="text-[10px] font-bold text-tab-inactive uppercase tracking-widest">User Palettes</p>
             <div className="flex gap-1 flex-wrap">
               {userPalettes.map((palette) => (
-                <div key={palette.id} className="inline-flex items-stretch border border-cream/20 bg-k-surface">
+                <div key={palette.id} className="inline-flex items-stretch border border-k-border bg-k-surface">
                   <button
                     onClick={() => applyColorPalette(palette.stops)}
                     onTouchEnd={(e) => runTouchAction(e, () => applyColorPalette(palette.stops))}
@@ -1750,7 +1753,7 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
   if (variant === 'window') {
     return (
       <div className="h-screen flex flex-col bg-k-surface text-k-text k-touch-controls">
-        <div className="flex items-center justify-between px-3 py-2 border-b border-cream/15 select-none shrink-0">
+        <div className="flex items-center justify-between px-3 py-2 border-b border-k-border select-none shrink-0">
           <span className="font-semibold text-sm tracking-wide">Gradient Ramp</span>
           <div className="flex items-center gap-1.5">
             {historyButtons}
@@ -1778,7 +1781,7 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
                 label={t('gradient.openEditor')}
                 onClick={openEditor}
                 onTouchEnd={(e) => runTouchAction(e, openEditor)}
-                className="flex items-center justify-center w-7 h-7 p-0 bg-[#2A2A2A] border border-white/10 text-[#F0EAD9] hover:bg-[#3A3A3A] hover:border-white/20 transition-all duration-200"
+                className="flex items-center justify-center w-7 h-7 p-0 bg-k-muted border border-white/10 text-k-text hover:bg-k-border hover:border-white/20 transition-all duration-200"
               />
           </div>
         </div>
@@ -1799,7 +1802,7 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
                 }}
               />
               {(gradient.gradientType === 'freeform' || gradient.gradientType === 'fourcolor') && (
-                <button type="button" className="mt-1.5 w-full rounded border border-current/20 py-1 text-xs text-deep hover:bg-current/5"
+                <button type="button" className="mt-1.5 w-full rounded border border-current/20 py-1 text-xs text-k-label hover:bg-current/5"
                   onClick={() => {
                     const anchors = gradient.gradientType === 'fourcolor' ? gradient.anchors : undefined;
                     applicationCommands.setSelectedGradientAnchors([]);
@@ -1846,7 +1849,7 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
                     : {}),
                 });
               })}
-              className="mb-0.5 h-8 w-8 shrink-0 bg-k-surface border-k-muted hover:border-k-text hover:text-k-text"
+              className="mb-0.5 h-8 w-8 shrink-0 bg-k-surface border-k-border hover:border-k-control hover:text-k-text"
             />
           </div>
 
@@ -1874,7 +1877,7 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
               <div
                 role="note"
                 aria-label="Direct mesh colors are independent from the gradient ramp."
-                style={{ padding: '4px 6px', color: 'rgba(240,234,217,.62)', fontSize: 9, lineHeight: 1.3 }}
+                style={{ padding: '4px 6px', color: 'color-mix(in srgb, var(--color-k-text) 62%, transparent)', fontSize: 9, lineHeight: 1.3 }}
               >
                 Mesh uses Direct colors — this ramp does not color the mesh. Edit point colors on the canvas.
               </div>
@@ -1933,10 +1936,10 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
               type="button"
               aria-pressed={showRampOptionPreviews}
               onClick={() => setShowRampOptionPreviews((visible) => !visible)}
-              className={`inline-flex items-center gap-1.5 border px-2 py-1 text-[10px] uppercase tracking-wider transition-colors focus:outline-none focus:ring-1 focus:ring-fire ${showRampOptionPreviews ? 'border-fire/70 bg-fire/15 text-cream' : 'border-transparent text-tab-inactive hover:bg-k-muted/60 hover:text-k-text'}`}
+              className={`inline-flex items-center gap-1.5 border px-2 py-1 text-[10px] uppercase tracking-wider transition-colors focus:outline-none focus:ring-1 focus:ring-k-edge ${showRampOptionPreviews ? 'k-accent-select text-k-strong border-k-select-edge' : 'border-transparent text-tab-inactive hover:bg-k-muted/60 hover:text-k-text'}`}
               title="常時プレビューを切り替え"
             >
-              <span className="h-2.5 w-5 bg-[linear-gradient(90deg,#d11402,#e5dabd,#6075a4)]" aria-hidden="true" />
+              <span className="h-2.5 w-5 bg-(image:--k-swatch)" aria-hidden="true" />
               {showRampOptionPreviews ? 'Hide previews' : 'Show previews'}
             </button>
           </div>
@@ -1944,7 +1947,7 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
           {interpolation === 'variable' && (
             <div className="group/row">
               <div className="mb-1.5 flex items-center justify-between">
-                <label className="select-none cursor-default font-body text-xs text-deep">{localizeUiLabel('Variable', language)}</label>
+                <label className="select-none cursor-default font-body text-xs text-k-label">{localizeUiLabel('Variable', language)}</label>
               </div>
               <div className="tq-input-number-shell w-full">
                 <InputNumber
@@ -1990,7 +1993,7 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
               onTouchEnd={(e) => runTouchAction(e, toggleRampMirror)}
               className={`text-xs px-2 py-1 rounded-none transition-colors ${
                 gradient.rampMirror
-                  ? 'bg-fire/30 text-fire border border-fire/50'
+                  ? 'k-accent-select text-k-on-select border border-k-select-edge'
                   : 'bg-k-muted text-k-text border border-transparent hover:bg-k-muted/70'
               }`}
               title={t('gradient.mirrorDescription')}
@@ -2021,13 +2024,13 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
                 onChange={(e) => setPaletteName(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') handleSavePalette(); }}
                 placeholder={t('gradient.paletteName')}
-                className="min-w-0 flex-1 bg-k-surface text-k-text text-[10px] rounded-none px-2 py-1 border border-cream/30 focus:border-fire focus:outline-none"
+                className="min-w-0 flex-1 bg-k-surface text-k-text text-[10px] rounded-none px-2 py-1 border border-k-border focus:border-k-edge focus:outline-none"
               />
               <button
                 onClick={handleSavePalette}
                 onTouchEnd={(e) => runTouchAction(e, handleSavePalette)}
                 disabled={!paletteName.trim()}
-                className="text-[10px] bg-fire hover:brightness-110 disabled:opacity-40 text-k-text px-2 py-1 rounded-none shrink-0 font-bold"
+                className="text-[10px] k-accent-face hover:brightness-110 disabled:opacity-40 text-k-text px-2 py-1 rounded-none shrink-0 font-bold"
               >
                 {t('common.save')}
               </button>
@@ -2058,7 +2061,7 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
                 <p className="text-[9px] font-bold text-tab-inactive uppercase tracking-widest">{t('gradient.userPalettes')}</p>
                 <div className="flex gap-1 flex-wrap">
                   {userPalettes.map((palette) => (
-                    <div key={palette.id} className="inline-flex items-stretch border border-cream/20 bg-k-surface">
+                    <div key={palette.id} className="inline-flex items-stretch border border-k-border bg-k-surface">
                       <button
                         onClick={() => applyColorPalette(palette.stops)}
                         onTouchEnd={(e) => runTouchAction(e, () => applyColorPalette(palette.stops))}
@@ -2090,7 +2093,7 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
       {/* ===== フローティングウィンドウ (portal で body に描画) ===== */}
       {isModalOpen && createPortal(
         <div
-          className="bg-k-surface flex flex-col k-touch-controls fixed z-50 border border-cream/25 shadow-2xl"
+          className="bg-k-surface flex flex-col k-touch-controls fixed z-50 border border-k-border shadow-2xl"
           onPointerDown={stopTouchPropagation}
           onPointerMove={stopTouchPropagation}
           onPointerUp={stopTouchPropagation}
@@ -2106,7 +2109,7 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
         >
           {/* タイトルバー（ドラッグハンドル）※PiP時はOSの枠があるため非表示にしても良いが、一応残す */}
           <div
-            className="flex items-center justify-between px-3 py-2 border-b border-cream/15 cursor-move select-none shrink-0 bg-k-surface/80"
+            className="flex items-center justify-between px-3 py-2 border-b border-k-border cursor-move select-none shrink-0 bg-k-surface/80"
             onPointerDown={onTitlePointerDown}
             onPointerMove={onTitlePointerMove}
             onPointerUp={onTitlePointerUp}

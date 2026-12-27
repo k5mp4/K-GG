@@ -6,7 +6,7 @@
   }
 }
 
-/* Tweeq theme: 篝火の炭色、生成り、火種レッドを入力UIへ継承する。 */
+/* Tweeqの見た目。ここは既定の篝火スタイルで、墨スタイルは ui-style-ink.css が上書きする。 */
 .TqViewport {
   --tq-color-accent: var(--color-fire);
   --tq-color-on-accent: #fff7ec;
@@ -299,8 +299,8 @@
     border-radius: 9999px;
     background: linear-gradient(
       to right,
-      var(--color-deep) 0%,
-      var(--color-fire) var(--slider-pct, 0%),
+      var(--k-slider-from) 0%,
+      var(--color-k-accent-line) var(--slider-pct, 0%),
       var(--color-k-muted) var(--slider-pct, 0%),
       var(--color-k-muted) 100%
     );
@@ -320,10 +320,10 @@
   }
   &:hover::-webkit-slider-thumb {
     transform: scale(1.2);
-    box-shadow: 0 0 0 3px rgba(209, 20, 2, 0.4);
+    box-shadow: 0 0 0 3px var(--k-slider-hover);
   }
   &:focus-visible::-webkit-slider-thumb {
-    box-shadow: 0 0 0 3px rgba(209, 20, 2, 0.5);
+    box-shadow: 0 0 0 3px var(--k-slider-focus);
   }
 
   &::-moz-range-thumb {
@@ -343,7 +343,7 @@
   &::-moz-range-progress {
     height: 4px;
     border-radius: 9999px;
-    background: var(--color-fire);
+    background: var(--color-k-accent-line);
   }
 }
 
@@ -366,7 +366,7 @@
     transition: background-color 0.2s;
   }
   &::-webkit-scrollbar-thumb:hover {
-    background-color: var(--color-deep);
+    background-color: var(--k-scrollbar-hover);
   }
   &::-webkit-scrollbar-corner {
     background: transparent;

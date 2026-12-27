@@ -60,6 +60,10 @@ export default defineConfig({
       testMatch: '**/{flow-lines,reaction-diffusion}.spec.ts',
     },
     {
+      name: 'ui-controls',
+      testMatch: '**/ui-controls.spec.ts',
+    },
+    {
       name: 'ice',
       testMatch: '**/ice.spec.ts',
     },

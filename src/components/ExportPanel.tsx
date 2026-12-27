@@ -632,12 +632,12 @@ export function ExportPanel({
 
       {/* ファイル名 */}
       <div className="space-y-1">
-        <label className="text-xs text-deep">{t('export.fileName')}</label>
+        <label className="text-xs text-k-label">{t('export.fileName')}</label>
         <input
           type="text"
           value={fileName}
           onChange={(e) => setFileName(e.target.value)}
-          className="w-full px-2 py-1.5 bg-k-bg/60 border border-transparent rounded-none text-xs text-k-text focus:outline-none focus:border-fire"
+          className="w-full px-2 py-1.5 bg-k-field/60 border border-transparent rounded-none text-xs text-k-text focus:outline-none focus:border-k-edge"
           placeholder="gradient"
           spellCheck={false}
         />
@@ -646,10 +646,10 @@ export function ExportPanel({
       {/* 書き出し先フォルダ */}
       {pickerAvailable && (
         <div className="space-y-1">
-          <label className="text-xs text-deep">{t('export.destination')}</label>
+          <label className="text-xs text-k-label">{t('export.destination')}</label>
           {dirName ? (
             <div className="flex items-center gap-2">
-              <span className="flex-1 px-2 py-1.5 bg-k-bg/60 border border-transparent rounded-none text-xs text-k-text truncate">
+              <span className="flex-1 px-2 py-1.5 bg-k-field/60 border border-transparent rounded-none text-xs text-k-text truncate">
                 📁 {dirName}
               </span>
               <button
@@ -665,7 +665,7 @@ export function ExportPanel({
             <button
               onClick={handlePickDirectory}
               title={t('export.downloadFallback')}
-              className="w-full px-3 py-1.5 bg-k-bg/60 hover:bg-k-muted border border-transparent rounded-none text-xs text-deep hover:text-k-text transition-colors"
+              className="w-full px-3 py-1.5 bg-k-field/60 hover:bg-k-muted border border-transparent rounded-none text-xs text-k-label hover:text-k-text transition-colors"
             >
               {t('export.chooseFolder')}
             </button>
@@ -675,7 +675,7 @@ export function ExportPanel({
 
       {/* 静止画 */}
       <div className="space-y-2">
-        <p className="text-xs text-deep">{t('export.stillImage')}</p>
+        <p className="text-xs text-k-label">{t('export.stillImage')}</p>
         <div>
           <InputDrum
             value={imageFormat}
@@ -688,7 +688,7 @@ export function ExportPanel({
         </div>
         <button
           onClick={handleSaveImage}
-          className="w-full py-2 bg-fire hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed rounded-none text-sm font-display font-semibold text-k-text uppercase tracking-wider"
+          className="w-full py-2 k-accent-face hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed rounded-none text-sm font-display font-semibold text-k-text uppercase tracking-wider"
         >
           {savedFormats[imageFormat]
             ? `✓ ${t('export.saved')}`
@@ -700,7 +700,7 @@ export function ExportPanel({
       {slitScan.enabled && (
         <div className="border-t border-panel-border pt-4 space-y-2">
           <p
-            className="hint-label text-xs text-deep"
+            className="hint-label text-xs text-k-label"
             title={`${slitScan.mode === 'circular' ? '同心円' : slitScan.mode === 'polygon' ? `正${slitScan.polygonSides ?? 6}角形` : '直線'}スリットごとに個別 PNG を書き出します`}
           >
             スリット書き出し
@@ -732,7 +732,7 @@ export function ExportPanel({
               <button
                 onClick={handleExportSlits}
                 disabled={recording}
-                className="w-full py-2 bg-fire hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed rounded-none text-sm font-display font-semibold text-k-text uppercase tracking-wider"
+                className="w-full py-2 k-accent-face hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed rounded-none text-sm font-display font-semibold text-k-text uppercase tracking-wider"
               >
                 {savedFormats['slits'] ? '✓ Saved' : 'Export Slit PNGs'}
               </button>
@@ -745,7 +745,7 @@ export function ExportPanel({
       {/* 動画 */}
       <div className="border-t border-panel-border pt-4 space-y-3">
         <p
-          className="hint-label w-fit text-xs text-deep"
+          className="hint-label w-fit text-xs text-k-label"
           title={selectedNativeVideoFormat
             ? selectedNativeVideoFormat.description
             : t('export.imageSequenceDescription')}
@@ -790,7 +790,7 @@ export function ExportPanel({
                 type="button"
                 onClick={() => void onCheckFfmpeg(true)}
                 disabled={ffmpegChecking}
-                className="shrink-0 bg-k-bg/60 px-2 py-1 text-[9px] font-display font-semibold uppercase tracking-wider text-k-text hover:bg-k-muted disabled:opacity-40"
+                className="shrink-0 bg-k-field/60 px-2 py-1 text-[9px] font-display font-semibold uppercase tracking-wider text-k-text hover:bg-k-muted disabled:opacity-40"
               >
                 Check
               </button>
@@ -803,7 +803,7 @@ export function ExportPanel({
                     setExportError(error instanceof Error ? error.message : String(error));
                   });
                 }}
-                className="mt-2 text-[10px] text-fire underline underline-offset-2 hover:text-cream"
+                className="mt-2 text-[10px] text-k-accent-text underline underline-offset-2 hover:text-k-strong"
               >
                 Open K-GG FFmpeg folder
               </button>
@@ -834,7 +834,7 @@ export function ExportPanel({
                 localizeLabel={false}
                 localizeOptions={false}
               />
-              <p className="text-xs text-deep">{movDefinition?.description}</p>
+              <p className="text-xs text-k-label">{movDefinition?.description}</p>
             </>
           )}
 
@@ -864,7 +864,7 @@ export function ExportPanel({
 
           {selectedNativeVideoFormat?.value === 'gif' && (
             <div>
-              <p className="hint-label w-fit text-xs mb-1 text-deep font-display uppercase tracking-wider" title={t('export.gifMaxFileSizeDescription')}>{t('export.gifMaxFileSize')}</p>
+              <p className="hint-label w-fit text-xs mb-1 text-k-label font-display uppercase tracking-wider" title={t('export.gifMaxFileSizeDescription')}>{t('export.gifMaxFileSize')}</p>
               <div className="tq-input-number-shell w-full">
                 <InputNumber
                   className="tq-input-number w-full"
@@ -911,7 +911,7 @@ export function ExportPanel({
                 onClick={handleExportVideo}
                 disabled={recording || !videoReady || (selectedNativeVideoFormat !== null
                   && (!nativeVideoEncodeReady || videoExportBlockedByAeQueue))}
-                className="w-full py-1.5 bg-fire hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed rounded-none text-xs font-display font-semibold text-k-text uppercase tracking-wider"
+                className="w-full py-1.5 k-accent-face hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed rounded-none text-xs font-display font-semibold text-k-text uppercase tracking-wider"
               >
                 {savedFormats[selectedVideoFormat]
                   ? `✓ ${t('export.saved')}`
@@ -931,8 +931,8 @@ export function ExportPanel({
       {/* After Effects Connect */}
       <div className="border-t border-panel-border pt-4 space-y-2 transition-opacity">
         <div className="flex items-center gap-2">
-          <p className="text-xs text-deep">{t('export.aeConnectionTitle')}</p>
-          <span className="px-1.5 py-0.5 bg-fire/10 text-[9px] font-display font-semibold uppercase tracking-wider text-fire">
+          <p className="text-xs text-k-label">{t('export.aeConnectionTitle')}</p>
+          <span className="px-1.5 py-0.5 bg-k-accent-line/10 text-[9px] font-display font-semibold uppercase tracking-wider text-k-accent-text">
             Beta
           </span>
         </div>
@@ -964,7 +964,7 @@ export function ExportPanel({
         )}
 
         {!aePlatformSupported ? (
-          <div className="rounded-none bg-k-bg/60 px-3 py-2 space-y-1">
+          <div className="rounded-none bg-k-field/60 px-3 py-2 space-y-1">
             <p className="text-xs text-red-400">{t('export.aeUnsupported')}</p>
           </div>
         ) : bridgeAvailable ? (
@@ -978,7 +978,7 @@ export function ExportPanel({
                   value="export"
                   checked={aeVideoSendMode === 'export'}
                   onChange={() => setAeVideoSendMode('export')}
-                  className="mt-0.5 accent-fire"
+                  className="mt-0.5 accent-k-accent-line"
                 />
                 <span className="hint-label text-xs text-k-text/80" title={t('export.aeVideoDestinationExportDescription')}>
                   {t('export.aeVideoDestinationExport')}
@@ -991,7 +991,7 @@ export function ExportPanel({
                   value="custom"
                   checked={aeVideoSendMode === 'custom'}
                   onChange={() => setAeVideoSendMode('custom')}
-                  className="mt-0.5 accent-fire"
+                  className="mt-0.5 accent-k-accent-line"
                 />
                 <span className="text-xs text-k-text/80">{t('export.aeVideoDestinationCustom')}</span>
               </label>
@@ -1010,7 +1010,7 @@ export function ExportPanel({
               </p>
               {aeSaveDirStatus.mode === 'custom' ? (
                 <div className="flex items-center gap-2">
-                  <span className="flex-1 px-2 py-1.5 bg-k-bg/60 border border-transparent rounded-none text-xs text-k-text truncate">
+                  <span className="flex-1 px-2 py-1.5 bg-k-field/60 border border-transparent rounded-none text-xs text-k-text truncate">
                     {aeSaveDirStatus.name ?? aeSaveDirStatus.path}
                   </span>
                   <button
@@ -1026,7 +1026,7 @@ export function ExportPanel({
                 <button
                   type="button"
                   onClick={handleAePickDirectory}
-                  className="w-full px-3 py-1.5 bg-k-bg/60 hover:bg-k-muted border border-transparent rounded-none text-xs text-deep hover:text-k-text transition-colors"
+                  className="w-full px-3 py-1.5 bg-k-field/60 hover:bg-k-muted border border-transparent rounded-none text-xs text-k-label hover:text-k-text transition-colors"
                 >
                   {t('export.aeChooseDirectory')}
                 </button>
@@ -1073,11 +1073,11 @@ export function ExportPanel({
             </button>
           </>
         ) : (
-          <div className="rounded-none bg-k-bg/60 px-3 py-2 space-y-1">
+          <div className="rounded-none bg-k-field/60 px-3 py-2 space-y-1">
             <p className="text-xs text-yellow-400">
               {t(aeRuntime === 'tauri-native' ? 'export.aeUnavailable' : 'export.aeDevelopment')}
             </p>
-            <p className="text-xs text-deep">
+            <p className="text-xs text-k-label">
               {t(aeRuntime === 'tauri-native' ? 'export.aeUnavailableDescription' : 'export.aeDevelopmentDescription')}
             </p>
             <button
@@ -1103,7 +1103,7 @@ function ProgressBar({ label, stage, progress, onCancel }: { label: string; stag
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
-        <span className="text-xs text-deep">{label} · {exportStageLabel(stage)}{percent}</span>
+        <span className="text-xs text-k-label">{label} · {exportStageLabel(stage)}{percent}</span>
         {onCancel && (
           <button
             onClick={onCancel}
@@ -1115,7 +1115,7 @@ function ProgressBar({ label, stage, progress, onCancel }: { label: string; stag
       </div>
       <div className="w-full bg-k-muted rounded-full h-1.5">
         <div
-          className={`bg-fire h-1.5 rounded-full transition-all ${stage === 'encoding' ? 'animate-pulse' : ''}`}
+          className={`bg-k-accent-line h-1.5 rounded-full transition-all ${stage === 'encoding' ? 'animate-pulse' : ''}`}
           style={{ width: `${displayProgress * 100}%` }}
         />
       </div>

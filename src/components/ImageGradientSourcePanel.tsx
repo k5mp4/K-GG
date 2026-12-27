@@ -57,7 +57,7 @@ export function ImageGradientSourcePanel({ sourceImageCanvas, sourceImageName, o
         type="button"
         onClick={() => inputRef.current?.click()}
         disabled={loading}
-        className="text-[10px] text-cream hover:text-k-text px-2 py-0.5 bg-cream/10 hover:bg-cream/20 transition-all disabled:opacity-50"
+        className="text-[10px] text-k-strong hover:text-k-text px-2 py-0.5 bg-k-text/10 hover:bg-k-text/20 transition-all disabled:opacity-50"
       >
         {loading ? 'Loading...' : '読み込み'}
       </button>
@@ -74,9 +74,9 @@ export function ImageGradientSourcePanel({ sourceImageCanvas, sourceImageName, o
         </div>
       )}
       {sourceImageCanvas ? (
-        <p className="text-[10px] text-deep truncate">{sourceImageName}</p>
+        <p className="text-[10px] text-k-label truncate">{sourceImageName}</p>
       ) : (
-        <p className={imageGradient.enabled ? 'text-[10px] text-amber-300' : 'text-[10px] text-k-muted'}>
+        <p className={imageGradient.enabled ? 'text-[10px] text-amber-300' : 'text-[10px] text-k-faint'}>
           {imageGradient.enabled ? '画像を再読み込みしてください' : '画像未選択'}
         </p>
       )}

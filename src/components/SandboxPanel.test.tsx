@@ -128,7 +128,7 @@ describe('SANDBOX module list', () => {
     const markup = renderSandbox();
 
     // Row status text uses the cream/40 class; the switch carries Off/On itself.
-    expect(markup).not.toContain('tracking-wider text-cream/40">Off<');
+    expect(markup).not.toContain('tracking-wider text-k-strong/40">Off<');
     expect(markup).not.toContain('text-emerald-300">Applied<');
   });
 });

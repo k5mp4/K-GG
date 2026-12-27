@@ -9,6 +9,27 @@
   transform: scale(1.2);
 }
 
+/* RiveHandle draws the point; the element keeps its size and input. */
+.gradient-control-point > canvas {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  max-width: none;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.gradient-control-point:not([data-rive-drawn]) > canvas {
+  visibility: hidden;
+}
+
+.gradient-control-point[data-rive-drawn] {
+  transform: none !important;
+  background: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
 @media (hover: hover) {
   .gradient-rotation-grip:hover > .gradient-control-point,
   .gradient-control-point:hover {

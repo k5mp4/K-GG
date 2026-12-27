@@ -1,9 +1,16 @@
 import { renderToStaticMarkup } from 'react-dom/server';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LanguageProvider } from '../i18n/LanguageProvider';
 import { getNoiseSeedField } from '../lib/noiseSeed';
 import { useGradientStore } from '../store/gradientStore';
 import { NoiseDistortionPanel } from './NoiseDistortionPanel';
+
+// Tweeq draws the options only while its list is open; list them here to check what it is given.
+vi.mock('./TextDropdown', () => ({
+  TextDropdown: ({ options }: { options: { value: string; label: string }[] }) => (
+    <ul>{options.map(option => <li key={option.value} title={option.label}>{option.label}</li>)}</ul>
+  ),
+}));
 
 const TYPE_ORDER = [
   'Fast Curl',

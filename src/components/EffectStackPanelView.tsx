@@ -349,7 +349,7 @@ export function EffectStackPanelView({
     };
   }
 
-  const headerButtonClass ='rounded px-1 text-[12px] leading-none text-cream/55 transition-colors hover:bg-cream/10 hover:text-fire focus:outline-none focus-visible:ring-2 focus-visible:ring-fire';
+  const headerButtonClass ='rounded px-1 text-[12px] leading-none text-k-strong/55 transition-colors hover:bg-k-text/10 hover:text-k-accent-text focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge';
 
   return (
     <div
@@ -359,11 +359,11 @@ export function EffectStackPanelView({
       className={`flex w-full min-w-0 flex-col bg-k-bg ${variant === 'window' ? 'h-screen' : 'h-full'}`}
     >
       {variant === 'rail' ? (
-      <div className="flex h-8 shrink-0 items-center justify-center border-b border-cream/15">
+      <div className="flex h-8 shrink-0 items-center justify-center border-b border-k-border">
         {onExpand && (
           <button
             type="button"
-            className="flex h-7 w-8 items-center justify-center p-0 text-cream/70 transition-colors hover:bg-cream/10 hover:text-fire focus:outline-none focus-visible:ring-2 focus-visible:ring-fire"
+            className="flex h-7 w-8 items-center justify-center p-0 text-k-strong/70 transition-colors hover:bg-k-text/10 hover:text-k-accent-text focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge"
             title={t('stack.expandColumn')}
             aria-label={t('stack.expandColumn')}
             onClick={onExpand}
@@ -373,8 +373,8 @@ export function EffectStackPanelView({
         )}
       </div>
       ) : (
-      <div className="flex h-8 shrink-0 items-center justify-between gap-1.5 border-b border-cream/15 px-2">
-        <span className="min-w-0 truncate font-display text-[11px] font-bold uppercase tracking-wider text-cream/90">{t('effect.stack')}</span>
+      <div className="flex h-8 shrink-0 items-center justify-between gap-1.5 border-b border-k-border px-2">
+        <span className="min-w-0 truncate font-display text-[11px] font-bold uppercase tracking-wider text-k-strong/90">{t('effect.stack')}</span>
         <div className="flex shrink-0 items-center gap-1">
           <button
             type="button"
@@ -465,7 +465,7 @@ export function EffectStackPanelView({
                 }}
                 onBlur={() => setFlyout(current => (current?.kind === layer.kind ? null : current))}
               >
-                <EffectStackIcon kind={layer.kind} />
+                <EffectStackIcon kind={layer.kind} active={layer.enabled} />
                 <span aria-hidden="true" className="effect-stack-rail-row__dot" />
               </button>
             );
@@ -476,6 +476,7 @@ export function EffectStackPanelView({
             <div
               key={layer.kind}
               role="listitem"
+              data-icon-host=""
               className="effect-stack-row"
               data-selected={selected ? 'true' : 'false'}
               data-enabled={layer.enabled ? 'true' : 'false'}
@@ -505,9 +506,9 @@ export function EffectStackPanelView({
                 onPointerDown={(e) => startDrag(e, layer.kind, index)}
                 onClick={onDragSelect ? event => event.stopPropagation() : undefined}
               >
-                <EffectStackIcon kind={layer.kind} />
+                <EffectStackIcon kind={layer.kind} active={layer.enabled} />
                 <span aria-hidden="true" className="effect-stack-row__grip">
-                  <Icon name="gripVertical" className="text-[14px]" />
+                  <Icon name="gripVertical" className="text-[14px]" animated={false} />
                 </span>
               </button>
               <button
@@ -563,7 +564,7 @@ export function EffectStackPanelView({
         })}
       </div>
       {view.imageGradientEnabled && variant !== 'rail' && (
-        <div className="border-t border-cream/15 px-2 py-1.5 text-[11px] text-amber-300">
+        <div className="border-t border-k-border px-2 py-1.5 text-[11px] text-amber-300">
           Image Gradient: geometry-resampling layers are protected
         </div>
       )}

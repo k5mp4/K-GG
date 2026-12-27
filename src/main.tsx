@@ -7,8 +7,11 @@ import { SplashScreen } from './features/splash/SplashScreen'
 import { currentToolWindow } from './adapters/tauri/toolWindows'
 import { WindowRoot } from './WindowRoot'
 import { installDevUserTimingCleanup } from './lib/devUserTimingCleanup'
+import { installUiStyle } from './lib/uiStyle'
 
 if (import.meta.env.DEV) installDevUserTimingCleanup()
+
+installUiStyle()
 
 const toolWindow = currentToolWindow()
 if (toolWindow) document.documentElement.dataset.toolWindow = toolWindow

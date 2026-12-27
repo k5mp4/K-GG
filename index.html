@@ -5,6 +5,8 @@
     <link rel="icon" type="image/png" href="/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>kagaribi15_grad</title>
+    <!-- Applies the saved UI style before the first paint. A file because the CSP blocks inline scripts. -->
+    <script src="/ui-style.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500&family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
     <!--
       Pre-JavaScript splash poster: a black screen with the K-GG name and the
@@ -40,6 +42,9 @@
         font: 700 28px/1 'Open Sans', system-ui, sans-serif;
         letter-spacing: 0.18em;
       }
+      /* Same values as src/ui-style-ink.css. */
+      [data-ui-style='ink'] #kgg-boot-splash { background: #0B0C0F; color: #898E99; }
+      [data-ui-style='ink'] .kgg-boot-splash__name { color: #E6EEFF; }
       .kgg-boot-splash__version {
         position: absolute;
         left: 0;

@@ -1,23 +1,44 @@
 /**
- * 篝火 Design Tokens
+ * K-GG Design Tokens
  * ──────────────────────────────────────────────────────────────
+ * 部品は色の値ではなく役割で指定する。ここは既定の篝火スタイルの値で、
+ * 設定で選べる墨スタイル（黒・白・青）の値は ui-style-ink.css にある。
  */
 
 @theme {
-  /* Brand Colors */
+  /* 篝火の基本色。部品からは直接使わず、下の役割を使う */
   --color-fire: #D11402;
   --color-cream: #ECDBBE;
   --color-deep: #6075A4;
 
-  /* Surface / Structural Colors */
+  /* 地と線 */
   --color-k-bg: #141414;
   --color-k-surface: #0D0D0D;
-  --color-k-border: #1A1A1A;
-  --color-k-muted: #2E2E2E;
+  --color-k-muted: #2E2E2E;  /* ボタンの地 */
+  --color-k-field: #141414;  /* 入力欄の地 */
+  --color-k-card: color-mix(in srgb, #6075A4 42%, transparent); /* プリセットのカード */
+  --color-k-border: color-mix(in srgb, #ECDBBE 18%, transparent);  /* 装飾の区切り線 */
+  --color-k-control: color-mix(in srgb, #ECDBBE 40%, transparent); /* 部品の輪郭 */
+  --color-k-edge: #D11402;   /* 入力中・フォーカス・選択中の枠 */
+
+  /* 文字 */
   --color-k-text: #F0EAD9;
+  --color-k-strong: #ECDBBE; /* 見出し、レイヤー名、選択中の項目 */
+  --color-k-label: #6075A4;  /* 項目名などの補足 */
+
+  --color-k-faint: #2E2E2E;  /* 使っていないキーフレームの印など、目立たせない文字 */
+
+  /* アクセント。広い面は k-accent-face、選択中の項目は k-accent-select で塗る */
+  --color-k-accent: #D11402;
+  --color-k-accent-line: #D11402; /* 小さな印、進捗、薄い重ね塗り */
+  --color-k-accent-text: #D11402; /* 地に直接置く文字とアイコン */
+  --color-k-accent-edge: color-mix(in srgb, #D11402 70%, transparent); /* 強調した枠、ホバーの枠 */
+  --color-k-select-edge: #D11402; /* 選択中の項目の枠 */
+  --color-k-on-select: #D11402;   /* 選択中の項目の文字 */
+  --color-k-notice: color-mix(in srgb, #D11402 12%, transparent); /* 案内の地 */
 
   /* Border Tokens - ここを編集すれば境界線が一括で変わります */
-  --color-panel-border: rgba(236, 219, 190, 0.18); /* 境界線の色 (#ECDBBE の 18%)。強調が必要な箇所は fire/cream を個別に使う */
+  --color-panel-border: rgba(236, 219, 190, 0.18); /* 境界線の色 (#ECDBBE の 18%) */
   --border-width-panel: 1px;                      /* 境界線の太さ */
 
   /* Component-Level Tokens */
@@ -26,4 +47,16 @@
   /* Typography */
   --font-display: 'Open Sans', sans-serif;
   --font-body: 'Noto Sans JP', sans-serif;
+}
+
+:root {
+  --k-accent-face: #D11402;
+  --k-accent-select: color-mix(in srgb, #D11402 15%, transparent);
+  /* index.html の起動画面と同じ色 */
+  --k-splash-bg: #000;
+  --k-swatch: linear-gradient(90deg, #D11402, #E5DABD, #6075A4); /* 色プレビューの印 */
+  --k-slider-from: #6075A4;
+  --k-slider-hover: rgba(209, 20, 2, 0.4);
+  --k-slider-focus: rgba(209, 20, 2, 0.5);
+  --k-scrollbar-hover: #6075A4;
 }

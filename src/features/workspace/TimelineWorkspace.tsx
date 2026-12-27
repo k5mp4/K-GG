@@ -42,7 +42,7 @@ export function TimelineWorkspace({
       <Collapsible isOpen={isOpen}>
         <div id="animation-timeline-panel" className="relative group/timeline border-t border-panel-border bg-k-bg/95">
           <div
-            className="absolute top-0 left-0 right-0 h-1.5 cursor-row-resize z-[70] hover:bg-fire/40 transition-colors"
+            className="absolute top-0 left-0 right-0 h-1.5 cursor-row-resize z-[70] hover:bg-k-accent-line/40 transition-colors"
             onPointerDown={onResizeStart}
           />
           <div className="flex min-h-0 overflow-x-auto scrollbar-thin" style={{ height }}>

@@ -29,12 +29,12 @@ export function SidebarSection({
         onClick={onToggle}
         aria-expanded={open}
         aria-controls={contentId}
-        className="group flex w-full items-center gap-2 bg-transparent px-0 py-3 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-fire"
+        className="group flex w-full items-center gap-2 bg-transparent px-0 py-3 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge"
       >
         <span
           className={`relative flex h-5 w-5 shrink-0 items-center justify-center transition-colors ${
             open
-              ? 'text-fire'
+              ? 'text-k-accent-text'
               : 'text-tab-inactive group-hover:text-k-text'
           }`}
           aria-hidden="true"

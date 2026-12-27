@@ -19,7 +19,7 @@ const EDGE_STYLES = {
     hotspot: 'top-1/2 -right-[38px] h-30 w-11 -translate-y-1/2',
     button: 'absolute left-1.5 top-3 h-24 w-8',
     border: 'border-y border-r',
-    color: 'text-fire hover:bg-fire/15',
+    color: 'text-k-accent-text hover:bg-k-accent-line/15',
     shadow: 'shadow-[8px_0_26px_rgba(0,0,0,0.24)]',
     openIcon: 'chevronLeft',
     closedIcon: 'chevronRight',
@@ -28,7 +28,7 @@ const EDGE_STYLES = {
     hotspot: 'top-1/2 -left-[38px] h-30 w-11 -translate-y-1/2',
     button: 'absolute right-1.5 top-3 h-24 w-8',
     border: 'border-y border-l',
-    color: 'text-deep hover:bg-deep/15 hover:text-cream',
+    color: 'text-k-label hover:bg-k-text/10 hover:text-k-text',
     shadow: 'shadow-[-8px_0_26px_rgba(0,0,0,0.24)]',
     openIcon: 'chevronRight',
     closedIcon: 'chevronLeft',
@@ -37,7 +37,7 @@ const EDGE_STYLES = {
     hotspot: 'bottom-full left-1/2 h-10 w-40 -translate-x-1/2',
     button: 'absolute bottom-0 left-1/2 h-8 min-w-36 -translate-x-1/2 px-4',
     border: 'border-x border-t',
-    color: 'text-fire hover:bg-fire/15',
+    color: 'text-k-accent-text hover:bg-k-accent-line/15',
     shadow: 'shadow-[0_-8px_26px_rgba(0,0,0,0.24)]',
     openIcon: 'chevronDown',
     closedIcon: 'chevronUp',
@@ -97,7 +97,7 @@ export function PanelEdgeToggle({
           ${stateStyle}
           flex items-center justify-center gap-2 p-0
           transition-[background-color,border-color,color,opacity,box-shadow] duration-150
-          focus:outline-none focus-visible:ring-2 focus-visible:ring-fire
+          focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge
         `}
         title={accessibleLabel}
         aria-label={accessibleLabel}

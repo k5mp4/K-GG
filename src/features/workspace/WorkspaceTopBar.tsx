@@ -68,10 +68,10 @@ function getTabClassName(value: LeftTab, leftTab: LeftTab, tabHoverSwitchEnabled
   const isUtility = value === 'export' || value === 'preset';
   const colorClass = isUtility
     ? leftTab === value
-      ? 'text-k-text bg-deep/10'
-      : 'text-deep/80 hover:text-deep bg-transparent hover:bg-k-surface/60'
+      ? 'text-k-text bg-k-text/10'
+      : 'text-k-label hover:text-k-label bg-transparent hover:bg-k-surface/60'
     : leftTab === value
-      ? 'text-k-text bg-fire/10'
+      ? 'text-k-text k-accent-select'
       : 'text-tab-inactive/60 hover:text-tab-inactive bg-k-surface/80 hover:bg-k-surface';
   return `${colorClass} ${getInteractionClassName(leftTab === value, tabHoverSwitchEnabled, isHoverLocked)}`;
 }
@@ -136,7 +136,7 @@ export function WorkspaceTopBar({
           aria-controls="property-modules-panel"
           aria-label={`${translate('workspace.editingLayer')}: ${editingLayer.label}`}
           onClick={(event) => { onTabClick(editingLayer.tab); if (panelsPresentation === 'docked') blur(event); }}
-          className={`mr-1 flex h-10 min-w-[132px] max-w-[200px] shrink-0 flex-col items-start justify-center gap-0.5 !border-0 px-3 py-1 text-left font-display uppercase tracking-wider transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-fire ${editing ? 'bg-fire/10 text-k-text' : 'bg-k-surface/80 text-fire/80 hover:bg-k-surface hover:text-fire'} ${getInteractionClassName(editing, tabHoverSwitchEnabled, isHoverLocked)}`}
+          className={`mr-1 flex h-10 min-w-[132px] max-w-[200px] shrink-0 flex-col items-start justify-center gap-0.5 !border-0 px-3 py-1 text-left font-display uppercase tracking-wider transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge ${editing ? 'k-accent-select text-k-text' : 'bg-k-surface/80 text-k-accent-text hover:bg-k-surface hover:text-k-accent-text'} ${getInteractionClassName(editing, tabHoverSwitchEnabled, isHoverLocked)}`}
         >
           <span className="text-[9px] font-semibold leading-none text-tab-inactive">{translate('workspace.editingLayer')}</span>
           <span className="w-full truncate text-[11px] font-bold leading-tight">{editingLayer.label}</span>
@@ -153,11 +153,11 @@ export function WorkspaceTopBar({
               aria-controls="property-modules-panel"
               title={isPresetTab ? presetStatusTitle : undefined}
               onClick={(event) => { onTabClick(value); if (panelsPresentation === 'docked') blur(event); }}
-              className={`h-10 w-[86px] !border-0 px-2 py-1 text-[10px] font-display font-semibold uppercase tracking-wider transition-all flex flex-col items-center justify-center gap-0.5 shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-fire ${getTabClassName(value, leftTab, tabHoverSwitchEnabled, isHoverLocked)}`}
+              className={`h-10 w-[86px] !border-0 px-2 py-1 text-[10px] font-display font-semibold uppercase tracking-wider transition-all flex flex-col items-center justify-center gap-0.5 shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge ${getTabClassName(value, leftTab, tabHoverSwitchEnabled, isHoverLocked)}`}
             >
               <span>{translate(labelKey)}</span>
               {enabled !== undefined && (
-                <span className={`text-[8px] font-bold leading-none ${enabled ? 'text-emerald-400' : 'text-k-muted'}`}>
+                <span className={`text-[8px] font-bold leading-none ${enabled ? 'text-emerald-400' : 'text-k-faint'}`}>
                   {enabled ? translate('common.on') : translate('common.off')}
                 </span>
               )}
@@ -178,8 +178,8 @@ export function WorkspaceTopBar({
                 onClick={(event) => { onTabClick('preset'); if (panelsPresentation === 'docked') blur(event); }}
                 title={presetStatusTitle}
                 aria-label={`${translate('workspace.currentPreset')}: ${presetStatusTitle}`}
-                className={`hidden sm:flex h-10 max-w-[200px] shrink-0 items-center !border-0 border-l border-cream/10 px-3 text-left transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-fire ${isPresetSelected
-                  ? 'bg-deep/10 text-k-text'
+                className={`hidden sm:flex h-10 max-w-[200px] shrink-0 items-center !border-0 border-l border-k-border px-3 text-left transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge ${isPresetSelected
+                  ? 'bg-k-text/10 text-k-text'
                   : 'bg-transparent text-tab-inactive hover:bg-k-surface/60 hover:text-k-text'
                   } ${getInteractionClassName(isPresetSelected, tabHoverSwitchEnabled, isHoverLocked)}`}
               >
@@ -191,7 +191,7 @@ export function WorkspaceTopBar({
                     <span>{translate('workspace.currentPreset')}</span>
                     {isDirty && (
                       <span
-                        className="h-1.5 w-1.5 shrink-0 rounded-full bg-fire"
+                        className="h-1.5 w-1.5 shrink-0 rounded-full bg-k-accent-line"
                         aria-hidden="true"
                       />
                     )}
@@ -219,7 +219,7 @@ export function WorkspaceTopBar({
             onClick={(event) => { onUndo(); blur(event); }}
             title={`${translate('common.undo')} (Ctrl+Z)`}
             aria-label={translate('common.undo')}
-            className="inline-flex h-10 w-9 items-center justify-center !border-0 bg-transparent text-k-text transition-colors hover:bg-k-surface hover:text-cream disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-k-text focus:outline-none focus-visible:ring-2 focus-visible:ring-fire"
+            className="inline-flex h-10 w-9 items-center justify-center !border-0 bg-transparent text-k-text transition-colors hover:bg-k-surface hover:text-k-strong disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-k-text focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge"
           >
             <Icon name="undo" className="text-[15px]" />
           </button>
@@ -229,7 +229,7 @@ export function WorkspaceTopBar({
             onClick={(event) => { onRedo(); blur(event); }}
             title={`${translate('common.redo')} (Ctrl+Y)`}
             aria-label={translate('common.redo')}
-            className="inline-flex h-10 w-9 items-center justify-center !border-0 bg-transparent text-k-text transition-colors hover:bg-k-surface hover:text-cream disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-k-text focus:outline-none focus-visible:ring-2 focus-visible:ring-fire"
+            className="inline-flex h-10 w-9 items-center justify-center !border-0 bg-transparent text-k-text transition-colors hover:bg-k-surface hover:text-k-strong disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-k-text focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge"
           >
             <Icon name="redo" className="text-[15px]" />
           </button>
@@ -242,15 +242,15 @@ export function WorkspaceTopBar({
           onClick={(event) => { onTogglePlayback(); blur(event); }}
           title={isAnimationPlaying ? translate('animation.pause') : translate('animation.play')}
           aria-label={isAnimationPlaying ? translate('animation.pause') : translate('animation.play')}
-          className={`${panelsPresentation === 'docked' ? 'inline-flex' : 'hidden'} relative h-10 w-10 shrink-0 items-center justify-center !border-0 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-fire ${isAnimationPlaying
-            ? 'bg-fire/15 text-fire hover:bg-fire/25'
-            : 'bg-k-surface/80 text-k-text hover:bg-k-surface hover:text-cream'
+          className={`${panelsPresentation === 'docked' ? 'inline-flex' : 'hidden'} relative h-10 w-10 shrink-0 items-center justify-center !border-0 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge ${isAnimationPlaying
+            ? 'k-accent-select text-k-on-select hover:brightness-110'
+            : 'bg-k-surface/80 text-k-text hover:bg-k-surface hover:text-k-strong'
             }`}
         >
           <Icon name={isAnimationPlaying ? 'pause' : 'play'} className="text-[15px]" />
           {animationEnabled && (
             <span
-              className={`absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full ${isAnimationPlaying ? 'bg-fire' : 'bg-emerald-400'}`}
+              className={`absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full ${isAnimationPlaying ? 'bg-k-accent-line' : 'bg-emerald-400'}`}
               aria-hidden="true"
             />
           )}
@@ -263,9 +263,9 @@ export function WorkspaceTopBar({
             onClick={(event) => { onTabClick('export'); blur(event); }}
             title={translate('workspace.exportingStatus', { percent: exportPercent })}
             aria-label={translate('workspace.exportingStatus', { percent: exportPercent })}
-            className="inline-flex h-7 shrink-0 items-center gap-1.5 !border-0 bg-fire/15 px-2.5 text-[10px] font-display font-bold uppercase tracking-wider tabular-nums text-cream transition-colors hover:bg-fire/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-fire"
+            className="inline-flex h-7 shrink-0 items-center gap-1.5 !border-0 bg-k-accent-line/15 px-2.5 text-[10px] font-display font-bold uppercase tracking-wider tabular-nums text-k-strong transition-colors hover:bg-k-accent-line/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge"
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-fire animate-pulse" aria-hidden="true" />
+            <span className="h-1.5 w-1.5 rounded-full bg-k-accent-line animate-pulse" aria-hidden="true" />
             <span>EXPORT {exportPercent}%</span>
           </button>
         )}
@@ -277,7 +277,7 @@ export function WorkspaceTopBar({
             onClick={(event) => { onTabClick('export'); blur(event); }}
             title={translate('workspace.spoutLive')}
             aria-label={translate('workspace.spoutLive')}
-            className="inline-flex h-7 shrink-0 items-center gap-1.5 !border-0 bg-emerald-500/15 px-2.5 text-[10px] font-display font-bold uppercase tracking-wider text-emerald-300 transition-colors hover:bg-emerald-500/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-fire"
+            className="inline-flex h-7 shrink-0 items-center gap-1.5 !border-0 bg-emerald-500/15 px-2.5 text-[10px] font-display font-bold uppercase tracking-wider text-emerald-300 transition-colors hover:bg-emerald-500/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
             <span>SPOUT</span>
@@ -291,7 +291,7 @@ export function WorkspaceTopBar({
             onClick={(event) => { onTabClick('sandbox'); blur(event); }}
             title={translate('workspace.oscListening', { port: oscPort })}
             aria-label={translate('workspace.oscListening', { port: oscPort })}
-            className="inline-flex h-7 shrink-0 items-center gap-1.5 !border-0 bg-cyan-500/15 px-2.5 text-[10px] font-display font-bold uppercase tracking-wider tabular-nums text-cyan-300 transition-colors hover:bg-cyan-500/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-fire"
+            className="inline-flex h-7 shrink-0 items-center gap-1.5 !border-0 bg-cyan-500/15 px-2.5 text-[10px] font-display font-bold uppercase tracking-wider tabular-nums text-cyan-300 transition-colors hover:bg-cyan-500/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" aria-hidden="true" />
             <span>OSC</span>
@@ -307,8 +307,8 @@ export function WorkspaceTopBar({
           onClick={(event) => { onResetViewport(); blur(event); }}
           title={translate('canvas.resetViewport')}
           aria-label={`${translate('canvas.resetViewport')} (${zoomPercent}%)`}
-          className={`${panelsPresentation === 'docked' ? 'inline-flex' : 'hidden'} h-10 min-w-[54px] shrink-0 items-center justify-center !border-0 px-2 text-[10px] font-display font-semibold tracking-wider tabular-nums transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-fire ${viewportModified
-            ? 'bg-fire/10 text-cream hover:bg-fire/20'
+          className={`${panelsPresentation === 'docked' ? 'inline-flex' : 'hidden'} h-10 min-w-[54px] shrink-0 items-center justify-center !border-0 px-2 text-[10px] font-display font-semibold tracking-wider tabular-nums transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge ${viewportModified
+            ? 'bg-k-accent-line/10 text-k-strong hover:bg-k-accent-line/20'
             : 'bg-k-surface/80 text-tab-inactive hover:bg-k-surface hover:text-k-text'
             }`}
         >
@@ -326,7 +326,7 @@ export function WorkspaceTopBar({
             onClick={(event) => { onQuickSavePng(); blur(event); }}
             title={quickExportFeedback === 'saved' ? translate('workspace.quickExportSaved') : translate('workspace.quickSavePng')}
             aria-label={quickExportFeedback === 'saved' ? translate('workspace.quickExportSaved') : translate('workspace.quickSavePng')}
-            className={`inline-flex h-10 w-9 items-center justify-center !border-0 bg-transparent transition-colors hover:bg-k-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-fire ${quickExportFeedback === 'saved' ? 'text-emerald-400' : 'text-k-text hover:text-cream'}`}
+            className={`inline-flex h-10 w-9 items-center justify-center !border-0 bg-transparent transition-colors hover:bg-k-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge ${quickExportFeedback === 'saved' ? 'text-emerald-400' : 'text-k-text hover:text-k-strong'}`}
           >
             <Icon name={quickExportFeedback === 'saved' ? 'verified' : 'download'} className="text-[15px]" />
           </button>
@@ -337,7 +337,7 @@ export function WorkspaceTopBar({
               onClick={(event) => { onQuickCopyPng(); blur(event); }}
               title={quickExportFeedback === 'copied' ? translate('workspace.quickExportCopied') : translate('workspace.quickCopyPng')}
               aria-label={quickExportFeedback === 'copied' ? translate('workspace.quickExportCopied') : translate('workspace.quickCopyPng')}
-              className={`inline-flex h-10 w-9 items-center justify-center !border-0 bg-transparent transition-colors hover:bg-k-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-fire ${quickExportFeedback === 'copied' ? 'text-emerald-400' : 'text-k-text hover:text-cream'}`}
+              className={`inline-flex h-10 w-9 items-center justify-center !border-0 bg-transparent transition-colors hover:bg-k-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge ${quickExportFeedback === 'copied' ? 'text-emerald-400' : 'text-k-text hover:text-k-strong'}`}
             >
               <Icon name={quickExportFeedback === 'copied' ? 'verified' : 'copy'} className="text-[15px]" />
             </button>
@@ -357,7 +357,7 @@ export function WorkspaceTopBar({
           className={`${panelsPresentation === 'docked' ? 'hidden 2xl:flex' : 'hidden'} min-w-0 max-w-[140px] items-center gap-2 px-2 text-tab-inactive`}
           title={gpuInfo.title}
         >
-          <Icon name="memory" className="text-[16px] text-deep" />
+          <Icon name="memory" className="text-[16px] text-k-label" />
           <span className="truncate text-[9px] font-display font-semibold uppercase tracking-wider">
             {gpuInfo.label}
           </span>
@@ -371,7 +371,7 @@ export function WorkspaceTopBar({
         <button
           type="button"
           onClick={(event) => { onOpenFeedback(); blur(event); }}
-          className="inline-flex min-w-9 items-center justify-center border border-transparent bg-transparent px-2 text-tab-inactive transition-colors hover:bg-k-surface hover:text-k-text focus:outline-none focus-visible:ring-2 focus-visible:ring-fire"
+          className="inline-flex min-w-9 items-center justify-center border border-transparent bg-transparent px-2 text-tab-inactive transition-colors hover:bg-k-surface hover:text-k-text focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge"
           title={translate('common.feedback')}
           aria-label={translate('common.feedback')}
         >
@@ -380,7 +380,7 @@ export function WorkspaceTopBar({
         <button
           type="button"
           onClick={(event) => { onOpenHelp(); blur(event); }}
-          className="inline-flex min-w-9 items-center justify-center border border-transparent bg-transparent px-2 text-tab-inactive transition-colors hover:bg-k-surface hover:text-k-text focus:outline-none focus-visible:ring-2 focus-visible:ring-fire"
+          className="inline-flex min-w-9 items-center justify-center border border-transparent bg-transparent px-2 text-tab-inactive transition-colors hover:bg-k-surface hover:text-k-text focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge"
           title={translate('common.help')}
           aria-label={translate('common.help')}
         >
@@ -389,8 +389,8 @@ export function WorkspaceTopBar({
         <button
           type="button"
           onClick={(event) => { onOpenSettings(); blur(event); }}
-          className={`inline-flex min-w-9 items-center justify-center gap-2 border px-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-fire ${tabHoverSwitchEnabled
-            ? 'border-transparent bg-fire/10 text-fire hover:bg-fire/20'
+          className={`inline-flex min-w-9 items-center justify-center gap-2 border px-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge ${tabHoverSwitchEnabled
+            ? 'border-transparent k-accent-select text-k-on-select hover:brightness-110'
             : 'border-transparent bg-transparent text-tab-inactive hover:bg-k-surface hover:text-k-text'
             }`}
           title={`${translate('settings.title')} · ${tabHoverSwitchEnabled ? translate('settings.hover') : translate('settings.clickOnly')}`}
@@ -406,7 +406,7 @@ export function WorkspaceTopBar({
         aria-label={translate('panel.toggle', { action: showRightSidebar ? translate('common.close') : translate('common.open'), panel: 'K-GG' })}
         aria-controls="gradient-settings-panel"
         aria-expanded={showRightSidebar}
-        className={`${panelsPresentation === 'overlay' ? 'block' : 'hidden'} ml-1 h-10 w-10 shrink-0 p-0 bg-k-surface border border-transparent text-k-text hover:text-cream focus:outline-none focus-visible:ring-2 focus-visible:ring-fire`}
+        className={`${panelsPresentation === 'overlay' ? 'block' : 'hidden'} ml-1 h-10 w-10 shrink-0 p-0 bg-k-surface border border-transparent text-k-text hover:text-k-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge`}
       >
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
           <line x1="3" y1="12" x2="21" y2="12"></line>

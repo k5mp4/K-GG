@@ -64,10 +64,10 @@ function SandboxModule({
           aria-expanded={open}
           aria-controls={contentId}
           title={description}
-          className="group flex min-w-0 flex-1 items-center gap-2 bg-transparent px-0 py-2.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-fire"
+          className="group flex min-w-0 flex-1 items-center gap-2 bg-transparent px-0 py-2.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge"
         >
           <svg
-            className={`h-3 w-3 shrink-0 transition-transform duration-200 ${open ? 'rotate-180 text-fire' : 'text-tab-inactive group-hover:text-k-text'}`}
+            className={`h-3 w-3 shrink-0 transition-transform duration-200 ${open ? 'rotate-180 text-k-accent-text' : 'text-tab-inactive group-hover:text-k-text'}`}
             viewBox="0 0 16 16"
             fill="none"
             stroke="currentColor"
@@ -111,7 +111,7 @@ function moduleStatus(
   programStatus: Partial<Record<SandboxProgramKey, SandboxProgramStatus>>,
   t: (key: 'stack.status.off' | 'stack.status.loading' | 'stack.status.unavailable' | 'stack.status.fallback' | 'stack.status.applied' | 'stack.status.preparing') => string,
 ) {
-  if (!enabled) return { label: t('stack.status.off'), className: 'text-cream/40', quiet: true };
+  if (!enabled) return { label: t('stack.status.off'), className: 'text-k-strong/40', quiet: true };
   const status = programStatus[key];
   if (status === 'loading') return { label: t('stack.status.loading'), className: 'text-amber-300' };
   if (status === 'failed') return { label: t('stack.status.unavailable'), className: 'text-red-300' };
@@ -174,15 +174,15 @@ export function SandboxPanel({ onRenderViewModeChange }: SandboxPanelProps) {
   const aeReport = useSyncExternalStore(aeEffectsRuntime.subscribe, aeEffectsRuntime.getReport, aeEffectsRuntime.getReport);
   const aeEffectsUnavailable = !aeEffectsRuntime.service.supported || aeReport.error !== null || aeReport.statuses.some(status => status.state !== 'ok');
   const aeEffectsStatus: SandboxModuleProps['status'] = !aeEffects.enabled
-    ? { label: t('stack.status.off'), className: 'text-cream/40', quiet: true }
+    ? { label: t('stack.status.off'), className: 'text-k-strong/40', quiet: true }
     : aeEffectsUnavailable
       ? { label: t('stack.status.unavailable'), className: 'text-red-300' }
       : { label: t('stack.status.applied'), className: 'text-emerald-300', quiet: true };
 
   const controllerStatus: SandboxModuleProps['status'] = !oscReceiver.supported
-    ? { label: t('stack.status.unavailable'), className: 'text-cream/40' }
+    ? { label: t('stack.status.unavailable'), className: 'text-k-strong/40' }
     : !controllerSettings.enabled
-      ? { label: t('stack.status.off'), className: 'text-cream/40', quiet: true }
+      ? { label: t('stack.status.off'), className: 'text-k-strong/40', quiet: true }
       : oscReceiver.error
         ? { label: t('stack.status.unavailable'), className: 'text-red-300' }
         : oscReceiver.listening

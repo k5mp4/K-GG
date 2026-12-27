@@ -83,7 +83,7 @@ export function ColorSwatch({ color, onChange }: Props) {
 export function ColorPicker({ color, onChange, onClose }: Props) {
   const { t } = useLanguage();
   return (
-    <div className="k-color-picker relative flex flex-col gap-3 p-4 bg-[#1A1A1A]/95 backdrop-blur-md border border-white/10 shadow-2xl overflow-visible group">
+    <div className="k-color-picker relative flex flex-col gap-3 p-4 bg-k-surface/95 backdrop-blur-md border border-white/10 shadow-2xl overflow-visible group">
       <div className="flex items-center justify-between mb-1">
         <span className="k-color-picker__title text-[10px] font-bold uppercase tracking-[0.2em] text-white/40 select-none">
           {t('common.colorPicker')}

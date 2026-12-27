@@ -143,7 +143,7 @@ export function DesignAppSendPanel({ canvas, imageName }: Props) {
       </div>
 
       {!bridge.available && (
-        <p className="text-[10px] leading-relaxed text-deep" role="status">
+        <p className="text-[10px] leading-relaxed text-k-label" role="status">
           {loading ? 'ローカル接続を確認しています…' : bridge.error || 'K-GG DesktopからFigmaへ直接送信できます。'}
         </p>
       )}
@@ -157,7 +157,7 @@ export function DesignAppSendPanel({ canvas, imageName }: Props) {
             type="button"
             onClick={() => void handleOpenFigmaConnectorFolder()}
             disabled={openingConnectorFolder}
-            className="shrink-0 bg-k-bg/60 px-2 py-1.5 text-[10px] font-semibold text-k-text hover:bg-k-muted disabled:cursor-not-allowed disabled:opacity-40"
+            className="shrink-0 bg-k-field/60 px-2 py-1.5 text-[10px] font-semibold text-k-text hover:bg-k-muted disabled:cursor-not-allowed disabled:opacity-40"
           >
             {openingConnectorFolder ? '開いています…' : 'manifest.jsonの場所を開く'}
           </button>
@@ -185,7 +185,7 @@ export function DesignAppSendPanel({ canvas, imageName }: Props) {
 
       {actionMessage && (
         <p
-          className={`border px-2.5 py-2 text-[10px] leading-relaxed ${actionMessage.level === 'error' ? 'border-red-500/40 bg-red-950/30 text-red-300' : 'border-transparent bg-k-bg/60 text-k-text/80'}`}
+          className={`border px-2.5 py-2 text-[10px] leading-relaxed ${actionMessage.level === 'error' ? 'border-red-500/40 bg-red-950/30 text-red-300' : 'border-transparent bg-k-field/60 text-k-text/80'}`}
           role={actionMessage.level === 'error' ? 'alert' : 'status'}
           aria-live="polite"
         >
@@ -236,7 +236,7 @@ function SendButton({
       type="button"
       onClick={() => onSend(target)}
       disabled={!canvas || !connected || pending || sending !== null}
-      className="min-h-10 border border-fire/60 bg-fire/15 px-2 py-2 text-left text-xs font-semibold text-k-text transition-colors hover:bg-fire/25 disabled:cursor-not-allowed disabled:opacity-40"
+      className="min-h-10 border border-k-accent-edge bg-k-accent-line/15 px-2 py-2 text-left text-xs font-semibold text-k-text transition-colors hover:bg-k-accent-line/25 disabled:cursor-not-allowed disabled:opacity-40"
     >
       {sending === target ? '送信中…' : pending ? '受信処理中…' : `${appName}に送信`}
     </button>
@@ -269,14 +269,14 @@ function ConnectionRow({
         : null;
 
   return (
-    <div className="bg-k-bg/60 px-2.5 py-2">
+    <div className="bg-k-field/60 px-2.5 py-2">
       <div className="flex items-center gap-2">
         <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${connection.connected ? 'bg-emerald-400' : 'bg-k-muted'}`} />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[10px] font-semibold text-k-text">{appName} <span className="font-normal text-deep">· {connection.connected ? `${connection.displayName || appName} 接続中` : '受信アプリから接続'}</span></p>
+          <p className="truncate text-[10px] font-semibold text-k-text">{appName} <span className="font-normal text-k-label">· {connection.connected ? `${connection.displayName || appName} 接続中` : '受信アプリから接続'}</span></p>
           {transferLabel && <p className={`mt-0.5 truncate text-[10px] ${connection.lastTransfer?.status === 'failed' ? 'text-red-300' : 'text-emerald-300'}`}>{transferLabel}</p>}
         </div>
-        {connection.connected && <button type="button" onClick={() => onDisconnect(target)} className="shrink-0 px-1 text-[10px] text-deep hover:text-k-text">解除</button>}
+        {connection.connected && <button type="button" onClick={() => onDisconnect(target)} className="shrink-0 px-1 text-[10px] text-k-label hover:text-k-text">解除</button>}
       </div>
       {connection.connectionRequest && (
         <div className="mt-2 flex items-center gap-2 border-t border-panel-border pt-2">
@@ -285,14 +285,14 @@ function ConnectionRow({
             type="button"
             onClick={() => onApprove(target, connection.connectionRequest!.id)}
             disabled={approving}
-            className="shrink-0 bg-fire/20 px-2 py-1 text-[10px] font-semibold text-k-text hover:bg-fire/30 disabled:opacity-50"
+            className="shrink-0 bg-k-accent-line/20 px-2 py-1 text-[10px] font-semibold text-k-text hover:bg-k-accent-line/20 disabled:opacity-50"
           >
             {approving ? '許可中…' : '許可'}
           </button>
           <button
             type="button"
             onClick={() => onDismiss(target, connection.connectionRequest!.id)}
-            className="shrink-0 px-1 py-1 text-[10px] text-deep hover:text-k-text"
+            className="shrink-0 px-1 py-1 text-[10px] text-k-label hover:text-k-text"
           >
             閉じる
           </button>

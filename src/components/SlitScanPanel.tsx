@@ -9,7 +9,8 @@ import { Toggle } from './Toggle';
 import { imageFileToCanvas } from '../lib/applySlitToImage';
 import { Icon } from './Icon';
 import { CustomSelect } from './CustomSelect';
-import { InputDrum, InputRadio, InputShuffle, fromNumber } from 'tweeq';
+import { InputDrum, InputRadio, fromNumber } from 'tweeq';
+import { ShuffleButton } from './ShuffleButton';
 import { useLanguage } from '../i18n/LanguageProvider';
 
 const D = STORE_DEFAULTS.slitScan;
@@ -97,7 +98,7 @@ export function SlitScanPanel({ sourceImageName, hasSourceImage, onSourceImageLo
         <div className="space-y-4 pt-2">
           {/* Overlay ON/OFF */}
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs text-deep">Overlay Edit</p>
+            <p className="text-xs text-k-label">Overlay Edit</p>
             <div className="flex min-w-0 items-center gap-1.5">
               <span className="text-[10px] text-k-text/40">PixelPerfect</span>
               <Toggle
@@ -122,7 +123,7 @@ export function SlitScanPanel({ sourceImageName, hasSourceImage, onSourceImageLo
                   }
                 }}
               />
-              <div className="w-[1px] h-3 bg-cream/10 mx-1" />
+              <div className="w-[1px] h-3 bg-k-text/10 mx-1" />
               {slitOverlayEnabled && Object.values(slitScan.slitDeltas ?? {}).some(v => v !== 0) && (
                 <button
                   onClick={() => setSlitScan({ slitDeltas: {}, selectedSlitIdx: -1 })}
@@ -146,7 +147,7 @@ export function SlitScanPanel({ sourceImageName, hasSourceImage, onSourceImageLo
 
           {/* Mode toggle */}
           <div>
-            <p className="text-xs text-deep mb-1">Mode</p>
+            <p className="text-xs text-k-label mb-1">Mode</p>
             <InputDrum
               value={slitScan.mode}
               options={SLIT_MODES}
@@ -325,7 +326,7 @@ export function SlitScanPanel({ sourceImageName, hasSourceImage, onSourceImageLo
                 limitKey="slit.seed"
               />
             </div>
-            <InputShuffle
+            <ShuffleButton
               value={slitScan.seed}
               onChange={(seed) => setSlitScan({ seed })}
               generate={fromNumber(0, 100, 1)}
@@ -337,7 +338,7 @@ export function SlitScanPanel({ sourceImageName, hasSourceImage, onSourceImageLo
 
           <div className="border border-panel-border border-panel bg-k-bg/40 p-2 space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs text-deep">Source Image</p>
+              <p className="text-xs text-k-label">Source Image</p>
               <div className="flex items-center gap-1">
                 {hasSourceImage && (
                   <button
@@ -353,7 +354,7 @@ export function SlitScanPanel({ sourceImageName, hasSourceImage, onSourceImageLo
                 <button
                   onClick={() => imageInputRef.current?.click()}
                   disabled={isLoadingImage}
-                  className="text-[10px] text-cream hover:text-k-text px-2 py-0.5 bg-cream/10 hover:bg-cream/20 transition-all"
+                  className="text-[10px] text-k-strong hover:text-k-text px-2 py-0.5 bg-k-text/10 hover:bg-k-text/20 transition-all"
                 >
                   {isLoadingImage ? 'Loading...' : '読み込み'}
                 </button>
@@ -364,7 +365,7 @@ export function SlitScanPanel({ sourceImageName, hasSourceImage, onSourceImageLo
             {hasSourceImage ? (
               <p className="text-[10px] text-k-text/60 truncate">{sourceImageName}</p>
             ) : (
-              <p className="text-[10px] text-k-muted">画像未選択</p>
+              <p className="text-[10px] text-k-faint">画像未選択</p>
             )}
             <p className="text-[10px] text-tab-inactive">読み込んだ画像をメインキャンバスに表示し、現在のSlit設定を適用します</p>
             {imageError && <p className="text-[10px] text-red-400">{imageError}</p>}

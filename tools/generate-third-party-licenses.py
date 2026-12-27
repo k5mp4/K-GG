@@ -93,6 +93,8 @@ for location, package in sorted(lock['packages'].items()):
     if not texts and metadata['name'] == 'ogl':
         readme = (directory / 'README.md').read_text(encoding='utf-8')
         texts = [{'file': 'README.md (Unlicense)', 'text': readme[readme.index('This is free and unencumbered software'):].strip()}]
+    # Packages published without a license file use a reviewed text from their pinned upstream tag.
+    texts = texts or cache.get(f"npm:{metadata['name']}@{metadata['version']}")
     if not texts:
         raise RuntimeError(f'No license text: {location}')
     entries.append({'ecosystem': 'npm', 'name': metadata['name'], 'version': metadata['version'],

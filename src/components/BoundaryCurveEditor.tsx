@@ -198,7 +198,7 @@ export function BoundaryCurveToolbar({ curves, selected, top, onSelect, onChange
   const curve = selected === null ? undefined : curves[selected];
   const update = (patch: Partial<BoundaryCurve>) =>
     onChange(curves.map((c, i) => (i === selected ? { ...c, ...patch } : c)));
-  const button = 'whitespace-nowrap px-2 py-1 hover:bg-k-muted aria-pressed:bg-fire/20 aria-pressed:text-fire disabled:opacity-40';
+  const button = 'whitespace-nowrap px-2 py-1 hover:bg-k-muted aria-pressed:k-accent-select aria-pressed:text-k-on-select disabled:opacity-40';
   return (
     <div
       role="toolbar"

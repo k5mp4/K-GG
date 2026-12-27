@@ -33,7 +33,7 @@ function emitVideoMotionFrame(): void {
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
-    <div className="space-y-2.5 border border-cream/15 bg-black/10 p-3">
+    <div className="space-y-2.5 border border-k-border bg-black/10 p-3">
       <span className={`block w-fit text-[10px] font-display uppercase tracking-wider text-cyan-100${hint ? ' hint-label' : ''}`} title={hint}>{title}</span>
       {children}
     </div>
@@ -43,7 +43,7 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
 function ToggleRow({ label, checked, onChange }: { label: string; checked: boolean; onChange: (checked: boolean) => void }) {
   return (
     <div className="flex items-center justify-between gap-2">
-      <span className="text-[10px] uppercase tracking-wider text-cream/75">{label}</span>
+      <span className="text-[10px] uppercase tracking-wider text-k-strong/75">{label}</span>
       <Toggle variant="switch" size="xs" checked={checked} ariaLabel={label} onChange={onChange} />
     </div>
   );
@@ -279,7 +279,7 @@ export function DatamoshPanel() {
         ) : (
           <div className="space-y-2.5" data-datamosh-video-source>
             <div className="flex items-center justify-between gap-2">
-              <span className="min-w-0 truncate text-[10px] text-cream/70" title={fileName}>{fileName}</span>
+              <span className="min-w-0 truncate text-[10px] text-k-strong/70" title={fileName}>{fileName}</span>
               <label className="shrink-0 cursor-pointer border border-cyan-200/35 bg-cyan-300/10 px-2 py-1 text-[9px] font-display uppercase tracking-wider text-cyan-100 hover:border-cyan-100">
                 Choose Video
                 <input className="sr-only" type="file" accept="video/*" onChange={handleFileChange} />
@@ -290,7 +290,7 @@ export function DatamoshPanel() {
                 type="button"
                 disabled={!hasVideo}
                 onClick={() => void handlePlayToggle()}
-                className="border border-cream/25 bg-k-surface px-3 py-1 text-[9px] font-display uppercase tracking-wider text-cream transition-colors hover:border-fire disabled:cursor-not-allowed disabled:opacity-40"
+                className="border border-k-border bg-k-surface px-3 py-1 text-[9px] font-display uppercase tracking-wider text-k-strong transition-colors hover:border-k-accent-edge disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {isPlaying ? 'Pause' : 'Play'}
               </button>
@@ -299,10 +299,10 @@ export function DatamoshPanel() {
             {field('Field Smoothing', 'videoFieldSmoothing', percent)}
             {field('Motion Damping', 'videoMotionDamping', percent)}
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[10px] font-display uppercase tracking-wider text-cream/70">Motion Debug</span>
+              <span className="text-[10px] font-display uppercase tracking-wider text-k-strong/70">Motion Debug</span>
               <button
                 type="button"
-                className="text-[9px] uppercase tracking-wider text-tab-inactive hover:text-cream"
+                className="text-[9px] uppercase tracking-wider text-tab-inactive hover:text-k-strong"
                 onClick={() => setShowDebug(value => !value)}
               >
                 {showDebug ? 'Hide' : 'Show'}
@@ -318,14 +318,14 @@ export function DatamoshPanel() {
                   className="block h-auto w-full border border-cyan-200/20 bg-[#101820]"
                 />
                 <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[9px] uppercase tracking-wider text-tab-inactive">
-                  <span>Field <b className="text-cream/80">{fieldStats.hasFrame ? 'READY' : 'WAITING'}</b></span>
-                  <span>Samples <b className="text-cream/80">{runtime.source.frameCount}</b></span>
-                  <span>Mean <b className="text-cream/80">{fieldStats.meanMagnitude.toFixed(3)}</b></span>
-                  <span>Peak <b className="text-cream/80">{fieldStats.maxMagnitude.toFixed(3)}</b></span>
-                  <span>Active <b className="text-cream/80">{Math.round(fieldStats.activeRatio * 100)}%</b></span>
-                  <span>Direction <b className="text-cream/80">{fieldStats.meanX.toFixed(2)}, {fieldStats.meanY.toFixed(2)}</b></span>
-                  <span>Video time <b className="text-cream/80">{videoTime.toFixed(2)}s</b></span>
-                  <span>Mapped <b className="text-cream/80">{mapVideoMotionTimelineTime(timelineTime, videoRef.current?.duration ?? 0).toFixed(2)}s</b></span>
+                  <span>Field <b className="text-k-strong/80">{fieldStats.hasFrame ? 'READY' : 'WAITING'}</b></span>
+                  <span>Samples <b className="text-k-strong/80">{runtime.source.frameCount}</b></span>
+                  <span>Mean <b className="text-k-strong/80">{fieldStats.meanMagnitude.toFixed(3)}</b></span>
+                  <span>Peak <b className="text-k-strong/80">{fieldStats.maxMagnitude.toFixed(3)}</b></span>
+                  <span>Active <b className="text-k-strong/80">{Math.round(fieldStats.activeRatio * 100)}%</b></span>
+                  <span>Direction <b className="text-k-strong/80">{fieldStats.meanX.toFixed(2)}, {fieldStats.meanY.toFixed(2)}</b></span>
+                  <span>Video time <b className="text-k-strong/80">{videoTime.toFixed(2)}s</b></span>
+                  <span>Mapped <b className="text-k-strong/80">{mapVideoMotionTimelineTime(timelineTime, videoRef.current?.duration ?? 0).toFixed(2)}s</b></span>
                 </div>
               </div>
             )}

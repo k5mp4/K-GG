@@ -6,6 +6,13 @@ vi.mock('../i18n/LanguageProvider', () => ({
   useLanguage: () => ({ language: 'ja' }),
 }));
 
+// Tweeq draws the options only while its list is open; list them here to check what it is given.
+vi.mock('./TextDropdown', () => ({
+  TextDropdown: ({ options }: { options: { value: string; label: string }[] }) => (
+    <ul>{options.map(option => <li key={option.value} title={option.label}>{option.label}</li>)}</ul>
+  ),
+}));
+
 describe('CustomSelect localization controls', () => {
   it('keeps an opted-out Cone Seam Mode label and options in English', () => {
     const markup = renderToStaticMarkup(
@@ -27,9 +34,9 @@ describe('CustomSelect localization controls', () => {
     expect(markup).toContain('title="Mirror Repeat"');
     expect(markup).toContain('title="Edge Weld"');
     expect(markup).toContain('title="Gradient Reapply"');
-    expect(markup).toContain('>Mirror Repeat</span>');
-    expect(markup).toContain('>Edge Weld</span>');
-    expect(markup).toContain('>Gradient Reapply</span>');
+    expect(markup).toContain('>Mirror Repeat</li>');
+    expect(markup).toContain('>Edge Weld</li>');
+    expect(markup).toContain('>Gradient Reapply</li>');
     expect(markup).not.toContain('シーム方式');
     expect(markup).not.toContain('ミラー反復');
     expect(markup).not.toContain('エッジ溶接');

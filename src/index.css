@@ -3,6 +3,7 @@
 @import "tailwindcss" source("./");
 @import "./design-tokens.css";
 @import "./App.css";
+@import "./ui-style-ink.css";
 
 :root {
   /* design-tokens.css の --font-body を参照 */
@@ -21,11 +22,11 @@
 
 a {
   font-weight: 500;
-  color: var(--color-fire);
+  color: var(--color-k-accent-text);
   text-decoration: inherit;
 }
 a:hover {
-  color: var(--color-cream);
+  color: var(--color-k-text);
 }
 
 body {
@@ -129,9 +130,19 @@ h1 {
     outline: none;
   }
   button:focus-visible {
-    outline: 2px solid var(--color-fire);
+    outline: 2px solid var(--color-k-edge);
     outline-offset: 1px;
   }
+}
+
+/* アクセントの広い面。実行ボタンなど。 */
+@utility k-accent-face {
+  background: var(--k-accent-face);
+}
+
+/* 選択中・有効中の項目の面。文字は text-k-on-select か text-k-strong、枠は border-k-select-edge。 */
+@utility k-accent-select {
+  background: var(--k-accent-select);
 }
 
 /* title属性のツールチップを持つ文字ラベルの目印（点線の下線 + ヘルプカーソル） */
@@ -142,4 +153,33 @@ h1 {
   text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
+}
+
+/* アニメーションアイコン（RiveIcon）の土台。Riveで描けたときだけSVGを隠す。
+   1msのcolorの変化は、文字色が変わったことをRiveIconへ知らせるためのもの。 */
+.rive-icon {
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+  transition: color 1ms;
+}
+
+.rive-icon > canvas {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  max-width: none;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.rive-icon:not([data-rive-drawn]) > canvas,
+.rive-icon[data-rive-drawn] > [data-rive-fallback],
+.rive-icon[data-rive-drawn] > svg > [data-rive-fallback],
+.rive-shuffle[data-rive-drawn] > button > [data-tq-part='icon'] {
+  visibility: hidden;
+}
+
+.rive-shuffle {
+  display: inline-flex;
 }

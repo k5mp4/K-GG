@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { EffectStackKind } from '../types/distortion';
+import { RiveIcon } from './RiveIcon';
 
 const shapes: Record<EffectStackKind, ReactNode> = {
   diffuse: (
@@ -31,9 +32,11 @@ const shapes: Record<EffectStackKind, ReactNode> = {
   ice: <path d="M12 2v20M3.3 7l17.4 10m0-10L3.3 17M9.5 4 12 6.5 14.5 4m-5 16 2.5-2.5 2.5 2.5" />,
 };
 
-export function EffectStackIcon({ kind }: { kind: EffectStackKind }) {
+export function EffectStackIcon({ kind, active }: { kind: EffectStackKind; active?: boolean }) {
   return (
+    <span className="rive-icon h-[22px] w-[22px] shrink-0" aria-hidden="true">
     <svg
+      data-rive-fallback=""
       aria-hidden="true"
       focusable="false"
       width="22"
@@ -47,5 +50,7 @@ export function EffectStackIcon({ kind }: { kind: EffectStackKind }) {
     >
       {shapes[kind]}
     </svg>
+    <RiveIcon artboard={`Layer/${kind}`} active={active} />
+    </span>
   );
 }

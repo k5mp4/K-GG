@@ -11,10 +11,7 @@ export async function chooseNoiseType(page: Page, name: string) {
   await page.evaluate(async path => {
     (await import(path)).useGradientStore.getState().setNoiseDistortion({ enabled: true });
   }, '/src/store/gradientStore.ts');
-  // The Type list is the first list of the panel; its button shows the current type.
-  const trigger = panel.locator('button[aria-expanded]').first();
-  // Hovering can already open the list; a click would then close it again.
-  await trigger.hover();
-  if (await trigger.getAttribute('aria-expanded') !== 'true') await trigger.click();
-  await panel.getByRole('button', { name, exact: true }).last().click();
+  // The Type list is the first list of the panel; its field shows the current type.
+  await panel.locator('[data-tq-component="input-dropdown"]').first().click();
+  await page.getByRole('option', { name, exact: true }).click();
 }

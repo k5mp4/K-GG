@@ -55,7 +55,7 @@ const COLOR_LABELS: Record<typeof ICE_COLOR_KEYS[number], MessageKey> = {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="space-y-3 border border-cream/25 bg-k-surface/35 p-3">
+    <div className="space-y-3 border border-k-border bg-k-surface/35 p-3">
       <span className="block w-fit font-display text-[10px] font-semibold uppercase tracking-[0.16em] text-cyan-100">{title}</span>
       {children}
     </div>
@@ -107,7 +107,7 @@ export function IcePanel() {
         {OPTIC_ROWS.map(renderRow)}
         {ICE_COLOR_KEYS.map(key => (
           <div key={key} className="flex items-center justify-between gap-3">
-            <span className="text-xs text-deep font-display uppercase tracking-wider">{t(COLOR_LABELS[key])}</span>
+            <span className="text-xs text-k-label font-display uppercase tracking-wider">{t(COLOR_LABELS[key])}</span>
             <div className={COLOR_INPUT_CLASS}>
               <InputColor
                 value={ice[key]}

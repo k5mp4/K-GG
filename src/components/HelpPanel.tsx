@@ -40,11 +40,11 @@ export function HelpPanel({
       />
       
       {/* モーダル本体 */}
-      <div className="relative bg-k-surface w-full max-w-2xl max-h-[85vh] overflow-hidden rounded-none shadow-2xl border border-cream/40 flex flex-col animate-in fade-in zoom-in duration-200">
+      <div className="relative bg-k-surface w-full max-w-2xl max-h-[85vh] overflow-hidden rounded-none shadow-2xl border border-k-control flex flex-col animate-in fade-in zoom-in duration-200">
         {/* ヘッダー */}
-        <div className="sticky top-0 bg-k-surface border-b border-cream/40 p-4 flex justify-between items-center z-10 shrink-0">
+        <div className="sticky top-0 bg-k-surface border-b border-k-control p-4 flex justify-between items-center z-10 shrink-0">
           <h2 className="text-xl font-display font-bold text-k-text flex items-center gap-2">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-fire">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-k-accent-text">
               <circle cx="12" cy="12" r="10"></circle>
               <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
               <line x1="12" y1="17" x2="12.01" y2="17"></line>
@@ -54,7 +54,7 @@ export function HelpPanel({
           <div className="flex items-center gap-4">
             <ExternalLink
               href={ONLINE_DOCS_URL}
-              className="text-sm text-fire hover:text-cream underline decoration-fire/30 underline-offset-4 transition-colors font-medium flex items-center gap-1"
+              className="text-sm text-k-accent-text hover:text-k-strong underline decoration-k-accent-text/30 underline-offset-4 transition-colors font-medium flex items-center gap-1"
             >
               <span>{t('common.onlineDocs')}</span>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -74,33 +74,33 @@ export function HelpPanel({
         </div>
 
         <div className="flex gap-2 border-b border-panel-border px-5 py-2">
-          <button type="button" aria-pressed={!showLicenses} onClick={() => setShowLicenses(false)} className="px-3 py-2 text-sm text-fire">{t('help.title')}</button>
-          <button type="button" aria-pressed={showLicenses} onClick={() => setShowLicenses(true)} className="px-3 py-2 text-sm text-fire">{t('help.licenses')}</button>
+          <button type="button" aria-pressed={!showLicenses} onClick={() => setShowLicenses(false)} className="px-3 py-2 text-sm text-k-accent-text">{t('help.title')}</button>
+          <button type="button" aria-pressed={showLicenses} onClick={() => setShowLicenses(true)} className="px-3 py-2 text-sm text-k-accent-text">{t('help.licenses')}</button>
         </div>
         {/* コンテンツエリア (スクロール可能) */}
         <div className="p-8 text-k-text overflow-y-auto scrollbar-thin">
           {showLicenses ? <ThirdPartyLicenses /> : <ReactMarkdown
             components={{
               a: ({ href, children }) => href ? (
-                <ExternalLink href={href} className="text-fire hover:text-cream underline decoration-fire/30 underline-offset-4 transition-colors">
+                <ExternalLink href={href} className="text-k-accent-text hover:text-k-strong underline decoration-k-accent-text/30 underline-offset-4 transition-colors">
                   {children}
                 </ExternalLink>
               ) : <span>{children}</span>,
               h1: ({ children }) => <h1 className="hidden">{children}</h1>,
-              h2: ({ children }) => <h2 className="text-lg font-display font-bold mt-8 mb-4 text-k-text border-l-4 border-fire pl-3 bg-fire/5 py-1">{children}</h2>,
-              h3: ({ children }) => <h3 className="text-md font-display font-semibold mt-6 mb-2 text-cream">{children}</h3>,
+              h2: ({ children }) => <h2 className="text-lg font-display font-bold mt-8 mb-4 text-k-text border-l-4 border-k-edge pl-3 bg-k-accent-line/5 py-1">{children}</h2>,
+              h3: ({ children }) => <h3 className="text-md font-display font-semibold mt-6 mb-2 text-k-strong">{children}</h3>,
               p: ({ children }) => <p className="text-sm leading-relaxed mb-4 text-k-text/80">{children}</p>,
               ul: ({ children }) => <ul className="list-disc list-outside ml-5 space-y-2 mb-6">{children}</ul>,
               li: ({ children }) => <li className="text-sm text-k-text/80">{children}</li>,
-              code: ({ children }) => <code className="bg-k-bg px-1.5 py-0.5 rounded-none text-xs text-cream border border-cream/40 font-display">{children}</code>,
-              hr: () => <hr className="border-cream/40 my-8" />,
+              code: ({ children }) => <code className="bg-k-bg px-1.5 py-0.5 rounded-none text-xs text-k-strong border border-k-control font-display">{children}</code>,
+              hr: () => <hr className="border-k-control my-8" />,
               strong: ({ children }) => <strong className="font-bold text-k-text">{children}</strong>,
             }}
           >
             {language === 'ja' ? helpContentJa : helpContentEn}
           </ReactMarkdown>}
         </div>
-        <footer className="flex shrink-0 flex-col gap-3 border-t border-cream/30 bg-k-bg/65 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <footer className="flex shrink-0 flex-col gap-3 border-t border-k-border bg-k-bg/65 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-[9px] font-display font-semibold uppercase tracking-[0.22em] text-tab-inactive">
               {t('help.desktop')}
@@ -114,7 +114,7 @@ export function HelpPanel({
               type="button"
               onClick={onCheckForUpdates}
               disabled={checking}
-              className="inline-flex items-center justify-center gap-2 border border-fire/60 bg-fire/10 px-4 py-2 text-[10px] font-display font-bold uppercase tracking-wider text-fire transition-colors hover:bg-fire hover:text-k-bg disabled:cursor-wait disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 border border-k-accent-edge bg-k-notice px-4 py-2 text-[10px] font-display font-bold uppercase tracking-wider text-k-accent-text transition-colors hover:k-accent-face hover:text-k-text disabled:cursor-wait disabled:opacity-60"
             >
               <Icon
                 name={checking ? 'progress' : 'systemUpdate'}

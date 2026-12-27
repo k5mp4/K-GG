@@ -127,7 +127,7 @@ export function AngleDial({ label, value, onChange, defaultValue }: Props) {
       {/* Label + value + reset */}
       <div className="flex flex-col min-w-0">
         <div className="flex items-center gap-1">
-          <span className="text-xs text-deep select-none">{label}</span>
+          <span className="text-xs text-k-label select-none">{label}</span>
           {defaultValue !== undefined && (
             <button
               onClick={() => isDirty && onChangeRef.current(defaultValue)}
@@ -154,7 +154,7 @@ export function AngleDial({ label, value, onChange, defaultValue }: Props) {
               if (e.key === 'Escape') setEditing(false);
             }}
             autoFocus
-            className="w-16 bg-k-surface border border-fire rounded-none px-1 text-k-text text-xs leading-none outline-none font-display"
+            className="w-16 bg-k-surface border border-k-edge rounded-none px-1 text-k-text text-xs leading-none outline-none font-display"
           />
         ) : (
           <span

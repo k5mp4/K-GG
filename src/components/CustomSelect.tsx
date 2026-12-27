@@ -3,6 +3,7 @@ import { useDisclosureAnimation } from '../hooks/useDisclosureAnimation';
 import { useInteractionSettings } from './InteractionSettingsContext';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { localizeUiLabel } from '../i18n/uiLabels';
+import { TextDropdown } from './TextDropdown';
 
 export interface Option {
   value: string;
@@ -22,7 +23,28 @@ interface CustomSelectProps {
   localizeOptions?: boolean;
 }
 
-export function CustomSelect({
+/** A labelled select. Text-only options use Tweeq's dropdown; options with a color preview use the list below. */
+export function CustomSelect(props: CustomSelectProps) {
+  return props.optionPreview ? <PreviewSelect {...props} /> : <TextSelect {...props} />;
+}
+
+function TextSelect({ value, options, onChange, label, className = '', localizeLabel = true, localizeOptions = true }: CustomSelectProps) {
+  const { language } = useLanguage();
+  const shownLabel = label && localizeLabel ? localizeUiLabel(label, language) : label;
+  return (
+    <div className={className}>
+      {shownLabel && <label className="block text-xs mb-1 text-k-label font-display uppercase tracking-wider">{shownLabel}</label>}
+      <TextDropdown
+        value={value}
+        options={options.map(option => ({ value: option.value, label: localizeOptions ? localizeUiLabel(option.label, language) : option.label }))}
+        onChange={onChange}
+        ariaLabel={shownLabel}
+      />
+    </div>
+  );
+}
+
+function PreviewSelect({
   value,
   options,
   onChange,
@@ -85,7 +107,7 @@ export function CustomSelect({
         if (!isPreviewOnly && hoverInteractionsEnabled) setIsOpen(false);
       }}
     >
-      {label && <label className="block text-xs mb-1 text-deep font-display uppercase tracking-wider">{localizeLabel ? localizeUiLabel(label, language) : label}</label>}
+      {label && <label className="block text-xs mb-1 text-k-label font-display uppercase tracking-wider">{localizeLabel ? localizeUiLabel(label, language) : label}</label>}
       {!isPreviewOnly && (
         <button
             ref={triggerRef}
@@ -93,7 +115,7 @@ export function CustomSelect({
             onClick={() => setIsOpen(!isOpen)}
             aria-expanded={isOpen}
             title={localizeOptions ? localizeUiLabel(selectedOption.label, language) : selectedOption.label}
-            className="relative w-full overflow-hidden bg-k-surface border border-panel-border border-panel rounded-none px-2 py-1 text-sm text-cream text-left flex justify-between items-center hover:border-fire transition-colors focus:outline-none focus:ring-1 focus:ring-fire"
+            className="relative w-full overflow-hidden bg-k-surface border border-panel-border border-panel rounded-none px-2 py-1 text-sm text-k-strong text-left flex justify-between items-center hover:border-k-accent-edge transition-colors focus:outline-none focus:ring-1 focus:ring-k-edge"
           >
             {optionPreview && (
               <span aria-hidden="true" className="pointer-events-none absolute inset-0">
@@ -129,8 +151,8 @@ export function CustomSelect({
                     onChange(option.value);
                     setIsOpen(false);
                   }}
-                  className={`relative w-full overflow-hidden text-left px-3 py-1.5 text-sm transition-all duration-150 hover:bg-fire ${
-                    option.value === value ? 'bg-fire/20 text-cream' : 'text-k-text hover:text-k-text'
+                  className={`relative w-full overflow-hidden text-left px-3 py-1.5 text-sm transition-all duration-150 hover:k-accent-face ${
+                    option.value === value ? 'k-accent-select text-k-strong' : 'text-k-text hover:text-k-text'
                   }`}
                 >
                   {optionPreview && (
@@ -139,7 +161,7 @@ export function CustomSelect({
                     </span>
                   )}
                   {optionPreview && <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-black/45" />}
-                  <span className="relative z-10 block truncate text-cream">
+                  <span className="relative z-10 block truncate text-k-strong">
                     {localizeOptions ? localizeUiLabel(option.label, language) : option.label}
                   </span>
                 </button>
@@ -154,14 +176,14 @@ export function CustomSelect({
               key={`preview-${option.value}`}
               type="button"
               onClick={() => onChange(option.value)}
-              className={`relative min-w-0 h-8 overflow-hidden text-left transition-colors hover:bg-fire/30 focus:outline-none focus:ring-1 focus:ring-fire ${option.value === value ? 'bg-fire/20' : 'bg-k-surface'}`}
+              className={`relative min-w-0 h-8 overflow-hidden text-left transition-colors hover:bg-k-accent-line/20 focus:outline-none focus:ring-1 focus:ring-k-edge ${option.value === value ? 'k-accent-select' : 'bg-k-surface'}`}
               title={localizeOptions ? localizeUiLabel(option.label, language) : option.label}
             >
               <span aria-hidden="true" className="pointer-events-none absolute inset-0">
                 {optionPreview(option)}
               </span>
               <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-black/45" />
-              <span className="relative z-10 flex h-full items-center truncate px-1.5 text-[9px] text-cream [text-shadow:0_1px_2px_rgba(0,0,0,0.9)]">
+              <span className="relative z-10 flex h-full items-center truncate px-1.5 text-[9px] text-k-strong [text-shadow:0_1px_2px_rgba(0,0,0,0.9)]">
                 {localizeOptions ? localizeUiLabel(option.label, language) : option.label}
               </span>
             </button>

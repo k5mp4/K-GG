@@ -38,14 +38,14 @@ export function SpoutOutputPanel({ canvasRef }: Props) {
     <section className="space-y-3 border-t border-panel-border pt-4" aria-labelledby="spout-output-title">
       <div className="flex items-center justify-between gap-3">
         <h3 id="spout-output-title" className="font-display text-xs font-semibold uppercase tracking-wider text-k-text">{t('spout.title')}</h3>
-        <span className="flex items-center gap-1.5 text-[10px] text-deep" role="status" aria-live="polite">
+        <span className="flex items-center gap-1.5 text-[10px] text-k-label" role="status" aria-live="polite">
           <span className={`h-2 w-2 shrink-0 rounded-full ${STATUS_DOT[state.status]}`} aria-hidden="true" />
           {t(`spout.status.${state.status}`)}
         </span>
       </div>
 
       {!state.supported ? (
-        <p className="text-[10px] leading-relaxed text-deep">
+        <p className="text-[10px] leading-relaxed text-k-label">
           {state.status === 'checking' ? t('common.checking') : t('spout.unsupported')}
         </p>
       ) : (
@@ -56,7 +56,7 @@ export function SpoutOutputPanel({ canvasRef }: Props) {
           </label>
 
           <div className="space-y-1">
-            <p className="text-xs text-deep">{t('spout.senderName')}</p>
+            <p className="text-xs text-k-label">{t('spout.senderName')}</p>
             <InputString
               value={nameDraft}
               onChange={setNameDraft}
@@ -71,7 +71,7 @@ export function SpoutOutputPanel({ canvasRef }: Props) {
           </div>
 
           <div className="space-y-1">
-            <p className="text-xs text-deep">{t('spout.frameRate')}</p>
+            <p className="text-xs text-k-label">{t('spout.frameRate')}</p>
             <InputRadio
               value={state.targetFps}
               options={SPOUT_FRAME_RATES}
