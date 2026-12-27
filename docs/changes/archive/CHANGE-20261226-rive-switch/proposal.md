@@ -2,7 +2,7 @@
 type: change
 id: CHANGE-20261226-rive-switch
 title: スイッチ、アイコン、ハンドルをRiveで描画する
-status: draft
+status: archived
 change_kind: F
 owners: [maintainer]
 created: 2026-12-26
@@ -11,7 +11,9 @@ current_specs: [CURRENT-UI-CONTROLS]
 related_adrs: [ADR-20261226-rive-ui-runtime]
 related_code: [src/lib/riveUi.ts, src/components/RiveSwitch.tsx, src/components/RiveIcon.tsx, src/components/RiveHandle.tsx, src/components/GradientAnchorEditor.tsx, src/components/ShuffleButton.tsx, src/components/Icon.tsx, src/components/Toggle.tsx, src/main.tsx, src-tauri/tauri.conf.json]
 related_tests: [tests/e2e/ui-controls.spec.ts]
-human_review: required
+human_review: completed
+outcome: follow-up
+follow_up: "issue-needed: Tauri実機でのRiveの表示、スイッチのオンとオフを色でも区別するか、Riveのフォーカス枠の色、Linear以外のハンドルへ広げるか"
 ---
 
 # スイッチ、アイコン、ハンドルをRiveで描画する
@@ -63,3 +65,10 @@ Riveで作った部品を本体へ組み込む経路を、最も数の多いス�
 
 - オンとオフは同じ地の色で、つまみの位置だけが異なる。色でも区別するか。
 - Rive側のフォーカス枠`#00007D`は黒地で見えにくいため、本体の枠を併用している。Rive側を明るくして一本化するか。
+
+## Finalization
+
+- Finalized: 2026-12-27
+- Outcome: `follow-up`
+- Mode: normal implementation finalization.
+- Follow-up: issue-needed: Tauri実機でのRiveの表示、スイッチのオンとオフを色でも区別するか、Riveのフォーカス枠の色、Linear以外のハンドルへ広げるか

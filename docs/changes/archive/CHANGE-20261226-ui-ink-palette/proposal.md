@@ -2,7 +2,7 @@
 type: change
 id: CHANGE-20261226-ui-ink-palette
 title: 黒・白・青の墨スタイルを設定で選べるようにし、文字だけのプルダウンをTweeqにする
-status: draft
+status: archived
 change_kind: F
 owners: [maintainer]
 created: 2026-12-26
@@ -11,7 +11,9 @@ current_specs: [CURRENT-UI-CONTROLS]
 related_adrs: [ADR-0011]
 related_code: [src/design-tokens.css, src/ui-style-ink.css, src/lib/uiStyle.ts, public/ui-style.js, src/components/PropertyModulesSettingsPanel.tsx, src/App.css, src/index.css, src/components/CustomSelect.tsx, src/components/TextDropdown.tsx, src/components/Toggle.tsx]
 related_tests: [tests/e2e/ui-controls.spec.ts, src/components/CustomSelect.test.tsx]
-human_review: required
+human_review: completed
+outcome: follow-up
+follow_up: "issue-needed: Tauri実機でのスタイルの表示と別ウィンドウへの反映"
 ---
 
 # 黒・白・青の墨スタイルを設定で選べるようにし、文字だけのプルダウンをTweeqにする
@@ -56,3 +58,10 @@ UI全体を独自のデザインへ刷新する。当初は篝火の配色（赤
 ## 未決定事項
 
 なし。
+
+## Finalization
+
+- Finalized: 2026-12-27
+- Outcome: `follow-up`
+- Mode: normal implementation finalization.
+- Follow-up: issue-needed: Tauri実機でのスタイルの表示と別ウィンドウへの反映
