@@ -85,7 +85,7 @@ Fonts
 -----
 
 The web app currently loads Google Fonts from Google-hosted CSS in `index.html`.
-The loaded font families are Noto Sans JP and Open Sans. For offline desktop distribution or stricter privacy/compliance
+The loaded font families are Golos Text and Noto Sans JP. For offline desktop distribution or stricter privacy/compliance
 requirements, self-host these fonts and include their license files.
 
 Full third-party license texts, copyright notices, and version-specific source

@@ -45,8 +45,8 @@
   --color-tab-inactive: #7A7A7A;
 
   /* Typography */
-  --font-display: 'Open Sans', sans-serif;
-  --font-body: 'Noto Sans JP', sans-serif;
+  --font-display: 'Golos Text', 'Noto Sans JP', sans-serif;
+  --font-body: 'Golos Text', 'Noto Sans JP', sans-serif;
 }
 
 :root {

@@ -18,7 +18,7 @@ FFmpegは主にGNU Lesser General Public License version 2.1 or laterの下で�
 K-GG は React、Tauri、fflate、ogl、tweeq、zustand、react-markdown などの第三者ライブラリを使用しています。現在の依存関係は MIT、Apache-2.0、BSD、ISC 系が中心で、Tauri/Rust 依存ツリーには MPL-2.0 のコンポーネントが含まれます。第三者ライセンスの要点はリポジトリの `NOTICE` に記載しています。
 
 
-Web 版は `index.html` で Google Fonts から Noto Sans JP、Open Sans を読み込んでいます。オフライン配布やプライバシー要件を重視する配布では、フォントをセルフホストし、該当フォントのライセンスファイルを同梱してください。
+Web 版は `index.html` で Google Fonts から Golos Text、Noto Sans JP を読み込んでいます。オフライン配布やプライバシー要件を重視する配布では、フォントをセルフホストし、該当フォントのライセンスファイルを同梱してください。
 
 - FFmpeg: https://ffmpeg.org
 - FFmpeg Windows builds: https://www.gyan.dev/ffmpeg/builds/
