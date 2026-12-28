@@ -7,7 +7,7 @@
     <title>kagaribi15_grad</title>
     <!-- Applies the saved UI style before the first paint. A file because the CSP blocks inline scripts. -->
     <script src="/ui-style.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500&family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!--
       Pre-JavaScript splash poster: a black screen with the K-GG name and the
       app version. The name mirrors BRAND.displayName in src/branding/brand.ts. It
@@ -22,7 +22,7 @@
         z-index: 2147483001;
         background: #000;
         color: rgba(236, 219, 190, 0.55);
-        font: 500 11px/1 'Open Sans', system-ui, sans-serif;
+        font: 500 11px/1 'Golos Text', 'Noto Sans JP', system-ui, sans-serif;
         letter-spacing: 0.16em;
         /* Failsafe: never hide the app if the bundle fails before React adopts the poster. */
         animation: kgg-boot-splash-failsafe 300ms ease-out 12s forwards;
@@ -39,7 +39,7 @@
         padding-left: 0.18em;
         text-align: center;
         color: #ECDBBE;
-        font: 700 28px/1 'Open Sans', system-ui, sans-serif;
+        font: 700 28px/1 'Golos Text', 'Noto Sans JP', system-ui, sans-serif;
         letter-spacing: 0.18em;
       }
       /* Same values as src/ui-style-ink.css. */
