@@ -8,6 +8,9 @@ import { useWebGL } from '../hooks/useWebGL';
 import { renderFallbackPreview } from '../lib/presetPreview';
 import { setTimelineTime } from '../lib/timelineClock';
 import { hasActiveAnimation } from '../lib/sceneEvaluation';
+import { renderPreviewScene } from '../features/diffuse/diffuseCompare';
+import { DiffuseCompareOverlay } from '../features/diffuse/DiffuseCompareOverlay';
+import { useDiffuseCompareStore } from '../features/diffuse/diffuseCompareStore';
 import { renderSceneAtTime } from '../lib/renderSceneAtTime';
 import { renderBridge } from '../lib/renderBridge';
 import { LatestFrameScheduler } from '../lib/latestFrameScheduler';
@@ -67,6 +70,7 @@ export function GradientCanvas({ width = 800, height = 800, animLoopRef, seekVer
     analysis: state.analysis,
     compareOriginal: state.compareOriginal,
   })));
+  const diffuseCompare = useDiffuseCompareStore(state => state.enabled);
   const clothGradientForCanvas = disableClothBase
     ? { ...clothGradient, enabled: false }
     : clothGradient;
@@ -163,7 +167,7 @@ export function GradientCanvas({ width = 800, height = 800, animLoopRef, seekVer
           ? (animLoopRef.current?.currentNormalizedTime ?? useGradientStore.getState().currentTime)
           : 0;
         syncVideoMotionFrame(frameState, normalizedTime, Boolean(frameState.animation.enabled && !(animLoopRef.current?.isPaused ?? true)));
-        renderSceneAtTime(ctx, frameState, normalizedTime, {});
+        renderPreviewScene(ctx, frameState, normalizedTime);
         publishProcessedCanvasFrame(normalizedTime);
       });
     };
@@ -206,11 +210,11 @@ export function GradientCanvas({ width = 800, height = 800, animLoopRef, seekVer
         : 0;
       renderBridge.renderPreview(() => {
         syncVideoMotionFrame(frameState, normalizedTime, Boolean(frameState.animation.enabled && !(animLoopRef.current?.isPaused ?? true)));
-        renderSceneAtTime(ctx, frameState, normalizedTime, {});
+        renderPreviewScene(ctx, frameState, normalizedTime);
         publishProcessedCanvasFrame(normalizedTime);
       });
     });
-  }, [gradient, noiseDistortion, diffuse, imageGradient, colorRegions, slitScan, stretch, normalMap, manualDistort, postprocess, effectPipeline, clothGradient, coneView, seamless, materialField, texture, distortChroma, ice, shapes, shapesCustomMask, colorRegionsSource, colorRegionsSourceVersion, colorRegionsAnalysis, colorRegionsCompareOriginal, aeEffects, flowGradient, datamosh, disableClothBase, width, height, animation.enabled, animation.speed, animation.rampOffsetSpeed, animation.direction, animation.easing, animation.affectNoise, animation.affectSlit, animation.affectRamp, animation.affectStretch, keyframeTracks, currentTime, lazyProgramReadyCount, seekVersion, isWebGLReady, sourceImageCanvas, imageGradientSource, imageMaskSource, imageMaskEnabled, textureImageSource, distortChromaImageSource]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [gradient, noiseDistortion, diffuse, imageGradient, colorRegions, slitScan, stretch, normalMap, manualDistort, postprocess, effectPipeline, clothGradient, coneView, seamless, materialField, texture, distortChroma, ice, shapes, shapesCustomMask, colorRegionsSource, colorRegionsSourceVersion, colorRegionsAnalysis, colorRegionsCompareOriginal, aeEffects, flowGradient, datamosh, diffuseCompare, disableClothBase, width, height, animation.enabled, animation.speed, animation.rampOffsetSpeed, animation.direction, animation.easing, animation.affectNoise, animation.affectSlit, animation.affectRamp, animation.affectStretch, keyframeTracks, currentTime, lazyProgramReadyCount, seekVersion, isWebGLReady, sourceImageCanvas, imageGradientSource, imageMaskSource, imageMaskEnabled, textureImageSource, distortChromaImageSource]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // アニメーションループの管理。
   // フレーム描画は latestRef から最新の設定を読むため、時計に関わる設定が変わったときだけ作り直す。
@@ -243,7 +247,7 @@ export function GradientCanvas({ width = 800, height = 800, animLoopRef, seekVer
           if (!ctx || !frameState) return;
           renderBridge.renderPreview(() => {
             syncVideoMotionFrame(frameState, normalizedTime, Boolean(frameState.animation.enabled && !(animLoopRef.current?.isPaused ?? true)));
-            renderSceneAtTime(ctx, frameState, normalizedTime, {});
+            renderPreviewScene(ctx, frameState, normalizedTime);
             publishProcessedCanvasFrame(normalizedTime);
           });
         },
@@ -275,7 +279,7 @@ export function GradientCanvas({ width = 800, height = 800, animLoopRef, seekVer
             ? useGradientStore.getState().currentTime
             : 0;
           syncVideoMotionFrame(frameState, normalizedTime, Boolean(frameState.animation.enabled && !(animLoopRef.current?.isPaused ?? true)));
-          renderSceneAtTime(ctx, frameState, normalizedTime, {});
+          renderPreviewScene(ctx, frameState, normalizedTime);
           publishProcessedCanvasFrame(normalizedTime);
         });
       });
@@ -366,6 +370,7 @@ export function GradientCanvas({ width = 800, height = 800, animLoopRef, seekVer
           backgroundSize: '24px 24px',
         }}
       />
+      <DiffuseCompareOverlay width={width} height={height} />
       <div data-viewport-ui><WebGLPerformancePanel
         profiler={webglRef.current?.performanceProfiler ?? null}
         canvas={canvasRef.current}

@@ -1,5 +1,6 @@
 import type {
   DiffuseApplyMode,
+  DiffuseColorPick,
   DiffuseMode,
   EffectPipelineConfig,
   EffectPipelineVersion,
@@ -346,6 +347,8 @@ export type V2RenderPlanOptions = {
   diffuseMode?: DiffuseMode;
   /** Missing values mean `noiseLinked`, matching presets saved before the option existed. */
   diffuseApplyMode?: DiffuseApplyMode;
+  /** The effective pick. `beforeColor` only works where the Generator still knows the ramp position. */
+  diffuseColorPick?: DiffuseColorPick;
   /** Distort Chroma Lens Blur sigma in pixels. The blurred Lens needs two scratch targets. */
   distortChromaLensBlur?: number;
   /**
@@ -441,6 +444,8 @@ export type V2RenderPlan = {
   normalizedStack: EffectStackLayer[];
   enabledLayers: EffectStackLayer[];
   analyticPrefix: AnalyticPrefixPlan;
+  /** The Generator reads several colors per pixel (Color Pick `similar`, `average`, or `misregister`) and needs that variant. */
+  generatorPicksColors: boolean;
   noiseDiffuseComposition: NoiseDiffuseCompositionPlan;
   diffuseEnabled: boolean;
   normalRequested: boolean;
@@ -482,6 +487,36 @@ function disabledAnalyticPrefix(reason: AnalyticPrefixReason, firstTextureLayerI
     consumedLayers: [],
     firstTextureLayerIndex,
     reason,
+  };
+}
+
+/**
+ * Color Pick `beforeColor` shakes the ramp position, which exists only inside
+ * the Generator. The Diffuse layer is therefore evaluated there from any stack
+ * position. Returns null when Noise has to run after the Generator, because it
+ * would warp the grain; Diffuse then scatters positions at its usual place.
+ */
+function getBeforeColorPrefixPlan(
+  enabledLayers: EffectStackLayer[],
+  options: V2RenderPlanOptions,
+): AnalyticPrefixPlan | null {
+  if (options.diffuseColorPick !== 'beforeColor') return null;
+  if (!enabledLayers.some(layer => layer.kind === 'diffuse')) return null;
+  const others = enabledLayers.filter(layer => layer.kind !== 'diffuse');
+  const noiseIndex = others.findIndex(layer => layer.kind === 'noise');
+  if (noiseIndex > 0) return null;
+  if (noiseIndex === 0 && (
+    options.noiseType === undefined
+    || !ANALYTIC_NOISE_TYPES.has(options.noiseType)
+    || options.noiseLoopMode === 'seamless'
+    || options.analyticNoisePending
+  )) return null;
+  const firstTextureLayerIndex = enabledLayers.findIndex(layer => layer.kind !== 'noise' && layer.kind !== 'diffuse');
+  return {
+    enabled: true,
+    consumedLayers: noiseIndex === 0 ? ['noise', 'diffuse'] : ['diffuse'],
+    firstTextureLayerIndex: firstTextureLayerIndex < 0 ? null : firstTextureLayerIndex,
+    reason: 'enabled',
   };
 }
 
@@ -573,6 +608,9 @@ export function getAnalyticGradientPrefixPlan(
   if (pipeline.prismEnabled) return disabledAnalyticPrefix('prism');
   if (pipeline.particlesEnabled) return disabledAnalyticPrefix('particles');
 
+  const beforeColorPlan = getBeforeColorPrefixPlan(enabledLayers, options);
+  if (beforeColorPlan) return beforeColorPlan;
+
   // Uniform Diffuse after Noise is evaluated at its own stack position, so the
   // Generator must not fold it into the Noise UV. It becomes the texture
   // boundary instead; a Diffuse without a preceding Noise is identical in both
@@ -660,10 +698,17 @@ export function getAnalyticGradientPrefixPlan(
  */
 export function getV2RenderPlan(
   pipeline: EffectPipelineConfig,
-  options: V2RenderPlanOptions,
+  requestedOptions: V2RenderPlanOptions,
 ): V2RenderPlan {
   const normalizedStack = normalizeEffectStack(pipeline.effectStack);
   const enabledLayers = normalizedStack.filter(layer => layer.enabled);
+  // Similar, Average, and Misregister evaluate the gradient several times, which needs its
+  // own Generator variant. Without Noise the finished picture gives the same
+  // colors, so Diffuse reads that and no variant is compiled.
+  const picksSeveral = ['similar', 'average', 'misregister'].includes(requestedOptions.diffuseColorPick ?? 'single');
+  const options = picksSeveral && !enabledLayers.some(layer => layer.kind === 'noise')
+    ? { ...requestedOptions, forceTextureDiffusePass: true }
+    : requestedOptions;
   const diffuseEnabled = enabledLayers.some(layer => layer.kind === 'diffuse');
   const forceTextureDiffusePass = diffuseEnabled && Boolean(options.forceTextureDiffusePass);
   const seamlessEnabled = Boolean(options.seamlessEnabled);
@@ -713,6 +758,9 @@ export function getV2RenderPlan(
     normalizedStack,
     enabledLayers,
     analyticPrefix,
+    generatorPicksColors: picksSeveral
+      && analyticPrefix.consumedLayers.includes('noise')
+      && analyticPrefix.consumedLayers.includes('diffuse'),
     noiseDiffuseComposition,
     diffuseEnabled,
     normalRequested,

@@ -7,6 +7,7 @@ import { ConeApexEditor } from '../../components/ConeApexEditor';
 import { DistortOverlay } from '../../components/DistortOverlay';
 import { ColorRegionsOverlay } from '../../components/ColorRegionsOverlay';
 import { GradientAnchorEditor } from '../../components/GradientAnchorEditor';
+import { DiffuseCompareDivider } from '../diffuse/DiffuseCompareOverlay';
 import { GradientCanvas } from '../../components/GradientCanvas';
 import { Icon } from '../../components/Icon';
 import { PostprocessOverlay } from '../../components/PostprocessOverlay';
@@ -387,6 +388,7 @@ export function CanvasWorkspace({
           )}
           {!compact && !editingFluid && showGradientAnchors && <GradientTransformBox width={displayW} height={displayH} zoom={zoom} />}
           <GradientAnchorEditor width={displayW} height={displayH} visible={!compact && !editingFluid && showGradientAnchors} zoom={compact ? 1 : zoom} />
+          {!compact && <DiffuseCompareDivider />}
           {!compact && renderViewMode === 'canvas' && <SlitOverlay width={displayW} height={displayH} canvasW={canvasW} canvasH={canvasH} />}
         </div>
         {!compact && renderViewMode === 'canvas' && exportProgress === null && <GradientOverlay />}

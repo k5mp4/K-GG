@@ -1,12 +1,14 @@
 import { createEmptyManualDistortMap, createEmptyManualSmoothMask, normalizeNoiseDistortionConfig, normalizePostprocessConfig, STORE_DEFAULTS } from '../store/documentModel';
 import { normalizeEffectPipelineConfig } from './effectPipeline';
 import type { StoreSnapshot } from './presetModel';
+import { evaluateSceneAtTime } from './sceneEvaluation';
 import { renderSceneAtTime } from './renderSceneAtTime';
 import { normalizeImageGradientConfig } from '../types/imageGradient';
 import { normalizeMeshGradientConfig } from '../types/gradient';
 import type { LatestState } from '../types/latestState';
 import { disposeWebGL, initWebGL, settleLazyProgram, type WebGLContext } from './webgl';
 import { getRequiredSceneProgramKeys, getSceneNoiseProgramVariants } from './sceneRenderPlan';
+import { isNoiseVariantProgramKey } from './webglShaderSources';
 import { resolveDiffuseBezier } from './diffuseCurve';
 import { moveGradientPatternToNoise } from './surfacePatterns';
 import { normalizeSeamlessConfig } from '../types/seamless';
@@ -175,12 +177,13 @@ async function captureNow(snapshot: StoreSnapshot): Promise<string> {
   // compile still renders, without that layer, as the preview does. Compiles
   // poll on animation frames, which stop while the window is hidden, so the
   // wait is capped to keep preset saving from stalling.
-  const requiredPrograms = getRequiredSceneProgramKeys(state);
+  const frameState = { ...state, ...evaluateSceneAtTime(state, 0) };
+  const requiredPrograms = getRequiredSceneProgramKeys(frameState, { analyticNoisePending: true });
   // Analytic Noise variants keep their Stack pass fallback and are not awaited.
-  const { generator } = getSceneNoiseProgramVariants(state, { analyticNoisePending: true });
+  const variants = getSceneNoiseProgramVariants(frameState, { analyticNoisePending: true });
   let timeoutId: ReturnType<typeof setTimeout> | undefined;
   await Promise.race([
-    Promise.all(requiredPrograms.map(key => settleLazyProgram(context, key, 'demand', key === 'generator' ? generator : undefined))),
+    Promise.all(requiredPrograms.map(key => settleLazyProgram(context, key, 'demand', isNoiseVariantProgramKey(key) ? variants[key] : undefined))),
     new Promise<void>(resolve => { timeoutId = setTimeout(resolve, PRESET_THUMBNAIL_PROGRAM_WAIT_MS); }),
   ]);
   clearTimeout(timeoutId);

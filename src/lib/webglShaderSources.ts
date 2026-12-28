@@ -1,4 +1,6 @@
 import type { SurfacePatternType } from './surfacePatterns';
+import { GLASS_SURFACE_TYPE_INDEX, type GlassMotionSurfaceType } from './glass';
+import type { GlassSurfaceType } from '../types/distortion';
 import noiseGLSL from '../shaders/noise.glsl?raw';
 import vertexGLSL from '../shaders/vertex.vert.glsl?raw';
 import gradientGLSL from '../shaders/gradient.frag.glsl?raw';
@@ -10,10 +12,12 @@ import postprocessUniformsGLSL from '../shaders/postprocess/uniforms.glsl?raw';
 import postprocessSharedGLSL from '../shaders/postprocess/shared.glsl?raw';
 import postprocessPrismGLSL from '../shaders/postprocess/prism.glsl?raw';
 import postprocessStackGLSL from '../shaders/postprocess/stack.glsl?raw';
-import postprocessDiffuseGLSL from '../shaders/postprocess/diffuse.glsl?raw';
+import postprocessDiffuseTemplateGLSL from '../shaders/postprocess/diffuse.glsl?raw';
+import diffuseScatterGLSL from '../shaders/diffuse-scatter.glsl?raw';
 import postprocessGlassFieldGLSL from '../shaders/postprocess/glass-field.glsl?raw';
 import postprocessGlassOpticsGLSL from '../shaders/postprocess/glass-optics.glsl?raw';
 import postprocessGlassCompactGLSL from '../shaders/postprocess/glass-compact.glsl?raw';
+import postprocessGlassMotionGLSL from '../shaders/postprocess/glass-motion.glsl?raw';
 import postprocessGlassTileGLSL from '../shaders/postprocess/glass-tile.glsl?raw';
 import postprocessMainGLSL from '../shaders/postprocess/main.glsl?raw';
 import postprocessNoiseMainGLSL from '../shaders/postprocess/noise-main.glsl?raw';
@@ -38,6 +42,8 @@ import shapesGLSL from '../shaders/shapes.frag.glsl?raw';
 import { CONE_GRADIENT_REAPPLY_SHADER } from './coneSeam';
 import { CONE_SHAPE_INDEX, type ConeShape } from '../types/coneView';
 
+const postprocessDiffuseGLSL = postprocessDiffuseTemplateGLSL.replace('// KGG_DIFFUSE_SCATTER', () => diffuseScatterGLSL);
+
 const postprocessGLSL = [
   postprocessUniformsGLSL,
   postprocessSharedGLSL,
@@ -46,6 +52,7 @@ const postprocessGLSL = [
   postprocessDiffuseGLSL,
   postprocessGlassFieldGLSL,
   postprocessGlassOpticsGLSL,
+  postprocessGlassMotionGLSL,
   postprocessGlassTileGLSL,
   postprocessMainGLSL,
 ].join('');
@@ -69,6 +76,7 @@ export type LazyProgramKey =
   | 'noiseDiffuseStack'
   | 'glass'
   | 'glassV2'
+  | GlassMotionProgramKey
   | 'glassTile'
   | 'prism'
   | 'postprocess'
@@ -102,6 +110,35 @@ export function getThreeDProgramKey(shape: ConeShape): ThreeDProgramKey {
 
 export function isThreeDProgramKey(key: LazyProgramKey): key is ThreeDProgramKey {
   return (THREE_D_PROGRAM_KEYS as readonly LazyProgramKey[]).includes(key);
+}
+
+/**
+ * Each moving Glass surface has its own program (`KGG_GLASS_SURFACE`). Adding
+ * them to Glass V2 would triple the ANGLE/Direct3D compile time of the Organic
+ * and Ripple surfaces, which use none of that code.
+ */
+export type GlassMotionProgramKey = `glass${Capitalize<GlassMotionSurfaceType>}`;
+export type GlassProgramKey = 'glassV2' | GlassMotionProgramKey;
+
+const GLASS_MOTION_PROGRAM_SURFACES: Record<GlassMotionProgramKey, GlassMotionSurfaceType> = {
+  glassFlow: 'flow',
+  glassMelt: 'melt',
+  glassSlab: 'slab',
+  glassFluted: 'fluted',
+  glassLiquid: 'liquid',
+  glassSheets: 'sheets',
+  glassCellophane: 'cellophane',
+};
+
+export const GLASS_MOTION_PROGRAM_KEYS = Object.keys(GLASS_MOTION_PROGRAM_SURFACES) as readonly GlassMotionProgramKey[];
+
+/** The dedicated program that draws a Glass surface. */
+export function getGlassProgramKey(surface: GlassSurfaceType | undefined): GlassProgramKey {
+  return GLASS_MOTION_PROGRAM_KEYS.find(key => GLASS_MOTION_PROGRAM_SURFACES[key] === surface) ?? 'glassV2';
+}
+
+export function isGlassMotionProgramKey(key: string): key is GlassMotionProgramKey {
+  return key in GLASS_MOTION_PROGRAM_SURFACES;
 }
 
 export type ProgramSource = {
@@ -197,6 +234,7 @@ uniform sampler2D u_diffuseCurve;
 /** Bump this automatically when any shader source changes. */
 export const SHADER_VERSION = (
   gradientGLSL.length * 1000003
+  + diffuseScatterGLSL.length * 199
   + noiseGLSL.length
   + normalMapGLSL.length * 997
   + stretchGLSL.length * 313
@@ -250,6 +288,7 @@ vec2 diffuseHash(vec2 p) {
 
 function createSpecializedPostprocessSource(
   define: 'KGG_LEGACY_GLASS_ONLY' | 'KGG_GLASS_V2_ONLY' | 'KGG_GLASS_TILE_ONLY' | 'KGG_PRISM_ONLY',
+  motionSurface?: GlassMotionSurfaceType,
 ): string {
   const glassOnly = define === 'KGG_LEGACY_GLASS_ONLY'
     || define === 'KGG_GLASS_V2_ONLY'
@@ -260,6 +299,7 @@ function createSpecializedPostprocessSource(
         postprocessSharedGLSL,
         GLASS_DIFFUSE_STUBS_GLSL,
         define === 'KGG_GLASS_TILE_ONLY' ? postprocessGlassTileGLSL : postprocessGlassCompactGLSL,
+        motionSurface ? postprocessGlassMotionGLSL : '',
         postprocessMainGLSL,
       ].join('')
     : [
@@ -271,7 +311,9 @@ function createSpecializedPostprocessSource(
       ].join('');
   return specializedSource.replace(
     'precision highp float;',
-    `precision highp float;\n${SPECIALIZED_NOISE_UNIFORMS}\n${glassOnly ? '#define KGG_GLASS_ONLY\n' : ''}#define ${define}`,
+    `precision highp float;\n${SPECIALIZED_NOISE_UNIFORMS}\n${glassOnly ? '#define KGG_GLASS_ONLY\n' : ''}#define ${define}${
+      motionSurface ? `\n#define KGG_GLASS_SURFACE ${GLASS_SURFACE_TYPE_INDEX[motionSurface]}` : ''
+    }`,
   );
 }
 
@@ -416,6 +458,14 @@ export function getGeneratorVariant(noiseVariant: number, pattern: SurfacePatter
   return (pattern ? SURFACE_PATTERN_TYPE_MAP[pattern] : 0) * PATTERN_VARIANT_STEP + noiseVariant;
 }
 
+/** Offset of the Generator variants that evaluate the gradient once per Color Pick candidate (`KGG_COLOR_PICK`). */
+const COLOR_PICK_VARIANT_OFFSET = 50;
+
+/** Variant for Color Pick `similar`, `average`, and `misregister` after an analytic Noise. Surface patterns have none. */
+export function getColorPickGeneratorVariant(noiseVariant: number): number {
+  return COLOR_PICK_VARIANT_OFFSET + noiseVariant;
+}
+
 export type ProgramSourceOptions = {
   /** NOISE_TYPE_MAP index for a program in NOISE_VARIANT_PROGRAM_KEYS, or `getGeneratorVariant` for the Generator. Omitted keeps every Noise type. */
   noiseVariant?: number;
@@ -440,11 +490,17 @@ export function getProgramSource(key: LazyProgramKey, options: ProgramSourceOpti
     const base = noiseVariant < 0 ? getInitialProgramSource() : source;
     return { vertex: base.vertex, fragment: `#define KGG_PATTERN ${pattern}\n${withNoiseVariant(base.fragment, noiseVariant)}` };
   }
+  if (key === 'generator' && options.noiseVariant !== undefined && options.noiseVariant >= COLOR_PICK_VARIANT_OFFSET) {
+    return {
+      vertex: source.vertex,
+      fragment: `#define KGG_COLOR_PICK\n${withNoiseVariant(source.fragment, options.noiseVariant - COLOR_PICK_VARIANT_OFFSET)}`,
+    };
+  }
   return { vertex: source.vertex, fragment: withNoiseVariant(source.fragment, options.noiseVariant) };
 }
 
 function getBaseProgramSource(key: LazyProgramKey): ProgramSource {
-  if (key === 'generator') return { vertex: vertexGLSL, fragment: `${noiseGLSL}\n${gradientGLSL}` };
+  if (key === 'generator') return { vertex: vertexGLSL, fragment: `${noiseGLSL}\n${diffuseScatterGLSL}\n${gradientGLSL}` };
   if (key === 'blur') return { vertex: vertexGLSL, fragment: blurGLSL };
   if (key === 'normalMap') return { vertex: vertexGLSL, fragment: normalMapGLSL };
   if (key === 'stretch') return { vertex: vertexGLSL, fragment: stretchGLSL };
@@ -453,6 +509,9 @@ function getBaseProgramSource(key: LazyProgramKey): ProgramSource {
   if (key === 'noiseDiffuseStack') return { vertex: vertexGLSL, fragment: createNoiseDiffuseStackSource() };
   if (key === 'glass') return { vertex: vertexGLSL, fragment: createSpecializedPostprocessSource('KGG_LEGACY_GLASS_ONLY') };
   if (key === 'glassV2') return { vertex: vertexGLSL, fragment: createSpecializedPostprocessSource('KGG_GLASS_V2_ONLY') };
+  if (isGlassMotionProgramKey(key)) {
+    return { vertex: vertexGLSL, fragment: createSpecializedPostprocessSource('KGG_GLASS_V2_ONLY', GLASS_MOTION_PROGRAM_SURFACES[key]) };
+  }
   if (key === 'glassTile') return { vertex: vertexGLSL, fragment: createSpecializedPostprocessSource('KGG_GLASS_TILE_ONLY') };
   if (key === 'prism') return { vertex: vertexGLSL, fragment: createSpecializedPostprocessSource('KGG_PRISM_ONLY') };
   if (key === 'postprocess') return { vertex: vertexGLSL, fragment: createGeneralPostprocessSource() };
@@ -489,6 +548,6 @@ export function getInitialProgramSource(): ProgramSource {
   const bootstrapNoise = getBootstrapNoiseSource();
   return {
     vertex: normalizeShaderLineEndings(vertexGLSL),
-    fragment: normalizeShaderLineEndings(`${bootstrapNoise}\n#define KGG_BOOTSTRAP\n${gradientGLSL}`),
+    fragment: normalizeShaderLineEndings(`${bootstrapNoise}\n#define KGG_BOOTSTRAP\n${diffuseScatterGLSL}\n${gradientGLSL}`),
   };
 }

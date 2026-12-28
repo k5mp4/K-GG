@@ -5,6 +5,7 @@ import {
   normalizeEffectStack,
   type EffectStackEnabledState,
 } from '../../lib/effectPipeline';
+import type { GlassProgramKey } from '../../lib/webglShaderSources';
 import type { MessageKey } from '../../i18n/messages';
 import { withoutNoiseLayer } from '../../lib/surfacePatterns';
 import { isBasicEffectStackKind } from './effectStackGenres';
@@ -16,7 +17,7 @@ import type { EffectPipelineConfig, EffectStackKind } from '../../types/distorti
  * receives it as-is and renders the same panel from it.
  */
 
-export type LazyProgramKey = 'generator' | 'stackCore' | 'noiseStack' | 'glassV2' | 'glassTile' | 'datamosh' | 'texture' | 'distortChroma' | 'ice' | 'threeD' | 'stretch' | 'prism' | 'prismComposite' | 'normalMap' | 'blur' | 'particles';
+export type LazyProgramKey = 'generator' | 'stackCore' | 'noiseStack' | GlassProgramKey | 'glassTile' | 'datamosh' | 'texture' | 'distortChroma' | 'ice' | 'threeD' | 'stretch' | 'prism' | 'prismComposite' | 'normalMap' | 'blur' | 'particles';
 export type LazyProgramStatus = 'loading' | 'ready' | 'failed' | 'fallback';
 
 /**
@@ -63,6 +64,8 @@ export type EffectStackViewInput = {
   effectPipeline: EffectPipelineConfig;
   /** The Noise type draws a surface pattern: the Generator draws it, and the stack runs without Noise. */
   noiseIsPattern?: boolean;
+  /** The program that draws the selected Glass surface. */
+  glassProgramKey?: GlassProgramKey;
   normalMapEnabled: boolean;
   imageGradientEnabled: boolean;
   programStatus: Partial<Record<LazyProgramKey, LazyProgramStatus>>;
@@ -120,7 +123,9 @@ function layerStatus(kind: EffectStackKind, enabled: boolean, input: EffectStack
   if (enabled && kind === 'diffuse' && canRenderV2Direct(stackPipeline, input.normalMapEnabled)) {
     return { labelKey: 'stack.status.applied', className: 'text-emerald-300', notice: false };
   }
-  const programKey = kind === 'noise' && input.noiseIsPattern ? 'generator' : programKeyForEffect(kind);
+  const programKey = kind === 'noise' && input.noiseIsPattern ? 'generator'
+    : kind === 'glass' && input.glassProgramKey ? input.glassProgramKey
+      : programKeyForEffect(kind);
   return programStatusLabel(input.programStatus[programKey], enabled);
 }
 

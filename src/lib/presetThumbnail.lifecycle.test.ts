@@ -4,6 +4,7 @@ import { initWebGL, disposeWebGL, settleLazyProgram } from './webgl';
 import { renderSceneAtTime } from './renderSceneAtTime';
 import { STORE_DEFAULTS } from '../store/documentModel';
 import type { StoreSnapshot } from './presetModel';
+import { getGlassProgramKey, NOISE_TYPE_MAP } from './webglShaderSources';
 import type { WebGLContext } from './webgl';
 
 vi.mock('./webgl', () => ({ initWebGL: vi.fn(), disposeWebGL: vi.fn(), settleLazyProgram: vi.fn(async () => 'ready') }));
@@ -93,6 +94,18 @@ describe('thumbnail frame', () => {
 
     expect(order).toContain('settle:glassV2');
     expect(order.slice(order.indexOf('render'))).toEqual(['render']);
+  });
+
+  it('prepares the selected moving Glass surface and the Diffuse shader before capture', async () => {
+    stubRenderer();
+    const snapshot = snapshotWithStack(['noise', 'diffuse', 'glass']);
+    snapshot.postprocess = { ...STORE_DEFAULTS.postprocess, glassSurfaceType: 'liquid' };
+    snapshot.noiseDistortion = { ...STORE_DEFAULTS.noiseDistortion, enabled: true, type: 'perlin' };
+    await capturePresetThumbnail(snapshot);
+
+    const calls = vi.mocked(settleLazyProgram).mock.calls;
+    expect(calls.some(([, key]) => key === getGlassProgramKey('liquid'))).toBe(true);
+    expect(calls.some(([, key, , variant]) => key === 'noiseDiffuseStack' && variant === NOISE_TYPE_MAP.perlin)).toBe(true);
   });
 
   it('warms Datamosh history up to time 0 in a fresh session without stack transitions', async () => {

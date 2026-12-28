@@ -45,6 +45,9 @@ describe('Effect Stack view', () => {
     expect(status('glass', { programStatus: { glassV2: 'ready' } })).toMatchObject({ labelKey: 'stack.status.applied', notice: false });
     expect(status('glass', {})).toMatchObject({ labelKey: 'stack.status.preparing', notice: true });
     expect(status('glass', { programStatus: { glassV2: 'failed' } })).toMatchObject({ labelKey: 'stack.status.unavailable', notice: true });
+    // The row follows the program of the selected Glass surface.
+    expect(status('glass', { glassProgramKey: 'glassSlab', programStatus: { glassV2: 'ready', glassSlab: 'loading' } }))
+      .toMatchObject({ labelKey: 'stack.status.loading', notice: true });
   });
 
   it('reports lazy program state, image-gradient protection and solo STAY', () => {

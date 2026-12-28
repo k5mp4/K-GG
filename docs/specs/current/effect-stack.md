@@ -5,12 +5,12 @@ title: Effect Stack
 status: current
 owners: [maintainer]
 created: 2026-07-27
-updated: 2026-12-25
-requirement_ids: [EFFECT-001, EFFECT-002, EFFECT-003, EFFECT-004, EFFECT-005, EFFECT-006, EFFECT-007, EFFECT-008, EFFECT-009, EFFECT-010, EFFECT-011, EFFECT-012, EFFECT-013, EFFECT-014, EFFECT-015, EFFECT-016, EFFECT-017, EFFECT-018, EFFECT-019, EFFECT-020, EFFECT-021, EFFECT-022, EFFECT-023, EFFECT-025, EFFECT-026, EFFECT-027, EFFECT-028, EFFECT-029, EFFECT-030, EFFECT-031, EFFECT-032, EFFECT-033, DISTORT-001, DISTORT-002, CLOTH-001, CLOTH-002, CLOTH-003, SANDBOX-001, FLOW-001, FLOW-002, FLOW-003, FLOW-004, FLOW-005, FLOW-006, FLOW-007, FLOW-008, FLOW-009, FLOW-010, FLOW-011, FLOW-012, VIDEO-MOTION-001, VIDEO-MOTION-002, VIDEO-MOTION-003, VIDEO-MOTION-004, DATAMOSH-001, DATAMOSH-002, DATAMOSH-003, DATAMOSH-004, DATAMOSH-005, DATAMOSH-006, TEXTURE-001, TEXTURE-002, TEXTURE-003, DISTORT-CHROMA-001, DISTORT-CHROMA-002, DISTORT-CHROMA-003, ICE-001, ICE-002, ICE-003, SHAPES-001, SHAPES-002, SHAPES-003, SHAPES-004, SHAPES-005, AE-PLUGIN-001, AE-PLUGIN-002, AE-PLUGIN-003, AE-PLUGIN-004, AE-PLUGIN-005]
+updated: 2026-12-27
+requirement_ids: [EFFECT-001, EFFECT-002, EFFECT-003, EFFECT-004, EFFECT-005, EFFECT-006, EFFECT-007, EFFECT-008, EFFECT-009, EFFECT-010, EFFECT-011, EFFECT-012, EFFECT-013, EFFECT-014, EFFECT-015, EFFECT-016, EFFECT-017, EFFECT-018, EFFECT-019, EFFECT-020, EFFECT-021, EFFECT-022, EFFECT-023, EFFECT-025, EFFECT-026, EFFECT-027, EFFECT-028, EFFECT-029, EFFECT-030, EFFECT-031, EFFECT-032, EFFECT-033, EFFECT-037, DISTORT-001, DISTORT-002, CLOTH-001, CLOTH-002, CLOTH-003, SANDBOX-001, FLOW-001, FLOW-002, FLOW-003, FLOW-004, FLOW-005, FLOW-006, FLOW-007, FLOW-008, FLOW-009, FLOW-010, FLOW-011, FLOW-012, VIDEO-MOTION-001, VIDEO-MOTION-002, VIDEO-MOTION-003, VIDEO-MOTION-004, DATAMOSH-001, DATAMOSH-002, DATAMOSH-003, DATAMOSH-004, DATAMOSH-005, DATAMOSH-006, TEXTURE-001, TEXTURE-002, TEXTURE-003, DISTORT-CHROMA-001, DISTORT-CHROMA-002, DISTORT-CHROMA-003, ICE-001, ICE-002, ICE-003, SHAPES-001, SHAPES-002, SHAPES-003, SHAPES-004, SHAPES-005, AE-PLUGIN-001, AE-PLUGIN-002, AE-PLUGIN-003, AE-PLUGIN-004, AE-PLUGIN-005]
 related_adrs: [ADR-0004, ADR-0005, ADR-0009, ADR-0010, ADR-0017, ADR-20260927-datamosh-feedback-layer, ADR-20260929-sandbox-texture-material-stage, ADR-20260930-sandbox-shapes-final-stage, ADR-20261019-ice-material-field, ADR-20261223-retire-structure-input, ADR-20261224-ae-plugin-worker]
 related_changes: [CHANGE-001, CHANGE-011, CHANGE-012, CHANGE-013, CHANGE-014, CHANGE-015, CHANGE-018, CHANGE-019, CHANGE-020, CHANGE-021, CHANGE-022, CHANGE-023, CHANGE-024, CHANGE-025, CHANGE-026, CHANGE-027, CHANGE-030, CHANGE-031, CHANGE-032, CHANGE-033, CHANGE-034, CHANGE-035, CHANGE-036, CHANGE-037, CHANGE-044, CHANGE-046, CHANGE-047, CHANGE-048, CHANGE-053]
-related_code: [src/types/distortion.ts, src/shaders/postprocess/shared.glsl, src/types/coneView.ts, src/lib/effectPipeline.ts, src/lib/normalMap.ts, src/lib/effectStackTransition.ts, src/lib/postprocessStack.ts, src/lib/postprocessAnimation.ts, src/lib/sceneEvaluation.ts, src/lib/animationRegistry.ts, src/lib/glass.ts, src/lib/glassTile.ts, src/lib/webgl.ts, src/lib/voronoi.ts, src/shaders/postprocess/stack.glsl, src/shaders/postprocess/uniforms.glsl, src/store/documentModel.ts, packages/kgg-control/src/parameterLimits.ts, packages/kgg-control/src/types.ts, packages/kgg-control/src/scenarios.ts, src/lib/slitAnimation.ts, src/lib/webglShaderSources.ts, src/lib/flowGradientRenderer.ts, src/lib/flowSimulation.ts, src/lib/presetModel.ts, src/lib/presetThumbnail.ts, src/lib/coneView.ts, src/lib/coneSeam.ts, src/store/gradientStore.ts, src/lib/kggControlRuntime.ts, src/components/PostprocessStackPanel.tsx, src/components/EffectStackWorkspace.tsx, src/components/PostprocessPanel.tsx, src/components/PostprocessOverlay.tsx, src/components/DistortOverlay.tsx, src/components/SandboxPanel.tsx, src/components/FlowGradientPanel.tsx, src/components/BlockNoisePanel.tsx, src/components/DiffuseCurveEditor.tsx, src/components/SlitScanPanel.tsx, src/components/StretchPanel.tsx, src/components/PresetPanel.tsx, src/components/ClothGradientPanel.tsx, src/components/ClothCanvas.tsx, src/components/ConeApexEditor.tsx, src/components/ConeViewPanel.tsx, src/lib/clothGradientRenderer.ts, src/types/clothGradient.ts, src/types/flowGradient.ts, src/shaders/normalmap.frag.glsl, src/shaders/postprocess/glass-optics.glsl, src/shaders/postprocess/glass-field.glsl, src/shaders/postprocess/glass-compact.glsl, src/shaders/postprocess/uniforms.glsl, src/shaders/postprocess/glass-tile.glsl, src/shaders/postprocess/diffuse.glsl, src/shaders/postprocess/noise-diffuse-main.glsl, src/shaders/flow-splat.vert.glsl, src/shaders/flow-splat.frag.glsl, src/shaders/flow-trail.frag.glsl, src/components/DatamoshPanel.tsx, src/types/datamosh.ts, src/lib/videoMotionSource.ts, src/lib/videoMotionRuntime.ts, src/shaders/datamosh/uniforms.glsl, src/shaders/datamosh/motion-field.glsl, src/shaders/datamosh/pixel-stretch.glsl, src/shaders/datamosh/main.glsl, src/types/texture.ts, src/shaders/texture.frag.glsl, src/components/TexturePanel.tsx, src/types/shapes.ts, src/lib/shapesLibrary.ts, src/shaders/shapes.frag.glsl, src/features/shapes/shapesMaskStore.ts, src/components/ShapesPanel.tsx, src/lib/renderFrame.ts, src/types/distortChroma.ts, src/shaders/distortChroma.frag.glsl, src/components/DistortChromaPanel.tsx, src/types/aeEffects.ts, src/lib/aeEffectsRuntime.ts, src/lib/aeEffectsPass.ts, src/adapters/aeEffects.ts, src/adapters/tauri/aeEffectsService.ts, src/components/AeEffectsPanel.tsx, src-tauri/src/ae_effects/mod.rs]
-related_tests: [tests/e2e/shaders.spec.ts, src/types/kaleidoscope.test.ts, src/lib/effectPipeline.test.ts, src/lib/webglNormalMapParity.test.ts, src/lib/effectStackTransition.test.ts, src/lib/postprocessStack.test.ts, src/lib/postprocessAnimation.test.ts, src/lib/effectStackDrag.test.ts, src/lib/effectShaderParity.test.ts, src/lib/webglExportPrograms.test.ts, src/lib/webglShaderSources.test.ts, src/lib/glassTile.test.ts, src/lib/glassTileShader.test.ts, src/lib/flowSimulation.test.ts, src/lib/flowGradientPreset.test.ts, src/lib/glass.test.ts, src/store/gradientStore.effectPipeline.test.ts, src/store/gradientStore.postprocessStack.test.ts, src/store/gradientStore.glass.test.ts, src/store/gradientStore.animation.test.ts, src/lib/sceneEvaluation.glass.test.ts, src/lib/slitAnimation.test.ts, src/lib/presetModel.slit.test.ts, src/lib/presetThumbnail.test.ts, src/lib/coneView.test.ts, src/lib/coneSeam.test.ts, src/lib/presetModel.diffuse.test.ts, src/lib/processedCanvasClock.test.ts, src/types/coneView.test.ts, tests/clothGradient.test.ts, src/types/datamosh.test.ts, src/lib/videoMotionSource.test.ts, src/lib/videoMotionRuntime.test.ts, src/lib/kggControlRuntime.test.ts, packages/kgg-control/src/scenarios.test.ts, src/components/PostprocessPanel.test.tsx, src/components/PostprocessStackPanel.test.tsx, src/components/SandboxPanel.test.tsx, src/types/texture.test.ts, src/store/gradientStore.texture.test.ts, src/types/shapes.test.ts, src/lib/shapesLibrary.test.ts, src/lib/presetModel.shapes.test.ts, src/lib/renderFrame.test.ts, src/types/distortChroma.test.ts, src/store/gradientStore.distortChroma.test.ts, src/lib/presetModel.distortChroma.test.ts, src/lib/aeEffectsRuntime.test.ts, src/adapters/tauri/aeEffectsService.test.ts, src-tauri/tests/ae_effects_worker.rs]
+related_code: [src/types/distortion.ts, src/shaders/postprocess/shared.glsl, src/types/coneView.ts, src/lib/effectPipeline.ts, src/lib/normalMap.ts, src/lib/effectStackTransition.ts, src/lib/postprocessStack.ts, src/lib/postprocessAnimation.ts, src/lib/sceneEvaluation.ts, src/lib/animationRegistry.ts, src/lib/glass.ts, src/lib/glassTile.ts, src/lib/webgl.ts, src/lib/voronoi.ts, src/shaders/postprocess/stack.glsl, src/shaders/postprocess/glass-motion.glsl, src/shaders/postprocess/uniforms.glsl, src/store/documentModel.ts, packages/kgg-control/src/parameterLimits.ts, packages/kgg-control/src/types.ts, packages/kgg-control/src/scenarios.ts, src/lib/slitAnimation.ts, src/lib/webglShaderSources.ts, src/lib/flowGradientRenderer.ts, src/lib/flowSimulation.ts, src/lib/presetModel.ts, src/lib/presetThumbnail.ts, src/lib/coneView.ts, src/lib/coneSeam.ts, src/store/gradientStore.ts, src/lib/kggControlRuntime.ts, src/components/PostprocessStackPanel.tsx, src/components/EffectStackWorkspace.tsx, src/components/PostprocessPanel.tsx, src/components/PostprocessOverlay.tsx, src/components/DistortOverlay.tsx, src/components/SandboxPanel.tsx, src/components/FlowGradientPanel.tsx, src/components/BlockNoisePanel.tsx, src/components/DiffuseCurveEditor.tsx, src/components/SlitScanPanel.tsx, src/components/StretchPanel.tsx, src/components/PresetPanel.tsx, src/components/ClothGradientPanel.tsx, src/components/ClothCanvas.tsx, src/components/ConeApexEditor.tsx, src/components/ConeViewPanel.tsx, src/lib/clothGradientRenderer.ts, src/types/clothGradient.ts, src/types/flowGradient.ts, src/shaders/normalmap.frag.glsl, src/shaders/postprocess/glass-optics.glsl, src/shaders/postprocess/glass-field.glsl, src/shaders/postprocess/glass-compact.glsl, src/shaders/postprocess/uniforms.glsl, src/shaders/postprocess/glass-tile.glsl, src/shaders/postprocess/diffuse.glsl, src/shaders/postprocess/noise-diffuse-main.glsl, src/shaders/flow-splat.vert.glsl, src/shaders/flow-splat.frag.glsl, src/shaders/flow-trail.frag.glsl, src/components/DatamoshPanel.tsx, src/types/datamosh.ts, src/lib/videoMotionSource.ts, src/lib/videoMotionRuntime.ts, src/shaders/datamosh/uniforms.glsl, src/shaders/datamosh/motion-field.glsl, src/shaders/datamosh/pixel-stretch.glsl, src/shaders/datamosh/main.glsl, src/types/texture.ts, src/shaders/texture.frag.glsl, src/components/TexturePanel.tsx, src/types/shapes.ts, src/lib/shapesLibrary.ts, src/shaders/shapes.frag.glsl, src/features/shapes/shapesMaskStore.ts, src/components/ShapesPanel.tsx, src/lib/renderFrame.ts, src/types/distortChroma.ts, src/shaders/distortChroma.frag.glsl, src/components/DistortChromaPanel.tsx, src/types/aeEffects.ts, src/lib/aeEffectsRuntime.ts, src/lib/aeEffectsPass.ts, src/adapters/aeEffects.ts, src/adapters/tauri/aeEffectsService.ts, src/components/AeEffectsPanel.tsx, src-tauri/src/ae_effects/mod.rs]
+related_tests: [tests/e2e/shaders.spec.ts, tests/e2e/glass-motion.spec.ts, src/types/kaleidoscope.test.ts, src/lib/effectPipeline.test.ts, src/lib/webglNormalMapParity.test.ts, src/lib/effectStackTransition.test.ts, src/lib/postprocessStack.test.ts, src/lib/postprocessAnimation.test.ts, src/lib/effectStackDrag.test.ts, src/lib/effectShaderParity.test.ts, src/lib/webglExportPrograms.test.ts, src/lib/webglShaderSources.test.ts, src/lib/glassTile.test.ts, src/lib/glassTileShader.test.ts, src/lib/flowSimulation.test.ts, src/lib/flowGradientPreset.test.ts, src/lib/glass.test.ts, src/store/gradientStore.effectPipeline.test.ts, src/store/gradientStore.postprocessStack.test.ts, src/store/gradientStore.glass.test.ts, src/store/gradientStore.animation.test.ts, src/lib/sceneEvaluation.glass.test.ts, src/lib/slitAnimation.test.ts, src/lib/presetModel.slit.test.ts, src/lib/presetThumbnail.test.ts, src/lib/coneView.test.ts, src/lib/coneSeam.test.ts, src/lib/presetModel.diffuse.test.ts, src/lib/processedCanvasClock.test.ts, src/types/coneView.test.ts, tests/clothGradient.test.ts, src/types/datamosh.test.ts, src/lib/videoMotionSource.test.ts, src/lib/videoMotionRuntime.test.ts, src/lib/kggControlRuntime.test.ts, packages/kgg-control/src/scenarios.test.ts, src/components/PostprocessPanel.test.tsx, src/components/PostprocessStackPanel.test.tsx, src/components/SandboxPanel.test.tsx, src/types/texture.test.ts, src/store/gradientStore.texture.test.ts, src/types/shapes.test.ts, src/lib/shapesLibrary.test.ts, src/lib/presetModel.shapes.test.ts, src/lib/renderFrame.test.ts, src/types/distortChroma.test.ts, src/store/gradientStore.distortChroma.test.ts, src/lib/presetModel.distortChroma.test.ts, src/lib/aeEffectsRuntime.test.ts, src/adapters/tauri/aeEffectsService.test.ts, src-tauri/tests/ae_effects_worker.rs]
 ---
 
 # Effect Stack
@@ -65,13 +65,13 @@ Kaleidoscopeの`Mirroring Type`は次の11種類から選び、Presetの`postpro
 
 ### EFFECT-003 固定段と描画順
 
-V2の全体順序は `Base → Surface → Main Stack → Prism → Flow Gradient → Particles` です。SANDBOXのShapesを有効にした場合は、Seamlessを含むこの全体の描画が終わった後に最終段として適用します（SHAPES-001）。AE Effectsを有効にした場合は、さらにその後に適用します（AE-PLUGIN-001）。NormalはSurface、PrismはGlowを含む専用段、Flow GradientはGPU密度・Temporal TrailをGradient Rampへ合成する固定段、Particlesは最終2Dオーバーレイとして扱い、これらを主スタックの並べ替え対象には含めません。ConeはMain Stack内の通常レイヤーであり、配置された位置で前段textureを円錐面へ投影し、その描画結果を後段へ出力します。Datamosh、Cone、Textureはdrag、randomize、solo、選択、永続化、render planの対象です。Coneを含む通常レイヤーはSANDBOXの固定段ではありません。Flow Gradientを無効にした場合は、Flow Gradientを除いたParticlesまでの経路を使用します。
+V2の全体順序は `Base → Surface → Main Stack → Prism → Flow Gradient → Particles` です。SANDBOXのShapesを有効にした場合は、Seamlessを含むこの全体の描画が終わった後に最終段として適用します（SHAPES-001）。AE Effectsを有効にした場合は、さらにその後に適用します（AE-PLUGIN-001）。NormalはSurface、PrismはGlowを含む専用段、Flow GradientはGPU密度・Temporal TrailをGradient Rampへ合成する固定段、Particlesは3D粒子の透視投影を含む最終2Dオーバーレイとして扱い、これらを主スタックの並べ替え対象には含めません。ConeはMain Stack内の通常レイヤーであり、配置された位置で前段textureを円錐面へ投影し、その描画結果を後段へ出力します。Datamosh、Cone、Textureはdrag、randomize、solo、選択、永続化、render planの対象です。Coneを含む通常レイヤーはSANDBOXの固定段ではありません。Flow Gradientを無効にした場合は、Flow Gradientを除いたParticlesまでの経路を使用します。
 
 有効な主スタックレイヤーは前段の結果を次段の入力として処理します。レイヤーが0件の場合の直接描画、軽量な主スタック、追加の中間バッファが必要な構成は描画計画として一貫して決定されます。
 
 ### FLOW-001 SANDBOX Flow Gradient module
 
-Flow GradientはSANDBOXから選択・有効化する固定段であり、Main Stackの自由な並べ替え対象には含めません。
+旧データのFlow Gradientは固定段であり、Main Stackの自由な並べ替え対象には含めません。
 
 ### FLOW-002 deterministic velocity-oriented density
 
@@ -200,7 +200,7 @@ Preview、Preset thumbnail、静止画・連番・動画のレンダリングは
 
 ### EFFECT-008 GLASSの決定性
 
-Effect StackのGlassは、同一の入力texture、同一のパラメータ、同一のnormalizedTime、同一のEffect Stack順序に対して、直前の描画履歴やevent loopの状態に依存しないRGBA結果を返します。描画にはGLASS V2専用programを使用し、export中に描画program、fallback方針、render planを変更しません。
+Effect StackのGlassは、同一の入力texture、同一のパラメータ、同一のnormalizedTime、同一のEffect Stack順序に対して、直前の描画履歴やevent loopの状態に依存しないRGBA結果を返します。描画にはGLASS V2専用program（EFFECT-037の表面ではその表面の専用program）を使用し、export中に描画program、fallback方針、render planを変更しません。
 
 ### EFFECT-009 Glassの色調整
 
@@ -216,9 +216,29 @@ GLASS V2の専用経路は各波長の屈折率をSnellの法則によるスク�
 
 ### EFFECT-031 GlassのOrganic／Ripple表面
 
-GlassのSurface TypeはOrganic、Rippleを選択でき、Organicが既定です。Glassは有機的に変化する表面を対象とし、静的な幾何パターンはGlassTileへ置きます。Rippleはキャンバス中心を基準に同心円状の周期高さ場を作り、各帯の中央が滑らかに盛り上がるレンズ断面を形成します。Frequencyは`0.5..18`、step`0.1`、既定値`6`、Depthは`0..1`、step`0.01`、既定値`0.35`です。Animation SpeedはAnimationループ1周あたりのRipple周期数を`1..8`の整数で指定し、既定値`1`です。整数周期でループ端の表面位相が一致します。
+GlassのSurface TypeはOrganicが既定で、同心円の波を作るRippleと、EFFECT-037の動く表面を選択できます。Glassは有機的に変化する表面を対象とし、静的な幾何パターンはGlassTileへ置きます。Rippleはキャンバス中心を基準に同心円状の周期高さ場を作り、各帯の中央が滑らかに盛り上がるレンズ断面を形成します。Frequencyは`0.5..18`、step`0.1`、既定値`6`、Depthは`0..1`、step`0.01`、既定値`0.35`です。Animation SpeedはAnimationループ1周あたりのRipple周期数を`1..8`の整数で指定し、既定値`1`です。整数周期でループ端の表面位相が一致します。
 
-Organicは既存の有機的な高さ場とMotionを使います。RippleはOrganic用Motion値に依存せずAnimationループで周期運動し、Noise Distortion Influenceはどちらの表面にもブレンドできます。両Surfaceの法線は既存のIOR屈折、色分散、Roughness、Fresnel合成へ渡ります。専用Glass V2とfull shader fallbackは同じSurface選択とRipple高さ場を使います。
+Organicは既存の有機的な高さ場とMotionを使います。RippleはOrganic用Motion値に依存せずAnimationループで周期運動し、Noise Distortion InfluenceはOrganicとRippleのどちらにもブレンドできます。両Surfaceの法線は既存のIOR屈折、色分散、Roughness、Fresnel合成へ渡ります。専用Glass V2とfull shader fallbackは同じSurface選択とRipple高さ場を使います。
+
+### EFFECT-037 Glassの動く表面
+
+Glassは、OrganicとRippleに加えて、Animationループに合わせて形が変わる次の7種の表面を`glassSurfaceType`で選択できます。OrganicとRippleの描画、既定値、専用programはこれらの追加で変わりません。
+
+- `flow`: 起伏がその場で生まれて消える高さ場です。各オクターブが次に細かいオクターブを押し流します。
+- `melt`: 縦に長い起伏が下へ流れ落ちます。細かいオクターブほど速く落ちます。
+- `slab`: 表と裏が独立して波打つ厚い板です。表面で屈折した光が板の中を進み、裏面でもう一度屈折します。Thickness（`0..1`、既定値`0.5`）で板の厚みを決めます。全反射に近づく角度では、裏面で反射した像を滑らかに混ぜます。
+- `fluted`: 半円柱の縦溝が並ぶガラスです。溝はループ1周につき2本分、常に横へ進みます。Motionは溝の幅の伸縮だけを変えます。Roughnessは溝に沿う方向のにじみになります。
+- `liquid`: 6つの液滴が閉じた軌道を回り、近づくとくびれを作って融合します。縁に薄膜干渉の色が付き、Iridescence（`0..1`、既定値`0.5`）で強さを変えます。0では色が付きません。
+- `sheets`: 縁の曲がった板が少しずつ重なって並びます。板はループ1周につき1枚分、常に横へ進みます。縁で屈折が強まり、手前の板が奥の板へ影を落とします。Scaleで板の間隔、Warpで縁の曲がり、Thicknessで屈折する縁の幅を決めます。Motionは縁の揺れだけを変えます。
+- `cellophane`: 三角形の平らな面が折り目でつながる、しわの寄った薄い膜です。頂点が閉じた軌道で上下し、面の傾きと折り目の光が変わります。画素の色は周囲の面を距離で重み付けして混ぜるため、折り目や頂点で値が飛びません。Warpで折り目の深さを決めます。傾いた面と折り目に偏光の色が付き、Iridescenceで強さを変えます。0では色が付きません。Warpが0では膜が平らになり、ほぼ素通しになります。
+
+Cycles（`1..8`の整数、既定値`1`）は、Animationループ1周の間に表面の動きを繰り返す回数です。時間に依存する項はすべてループの整数倍の周期を持つため、どの設定でも最後のフレームが最初のフレームへ連続してつながります。Light Motion（`0..1`、既定値`0.6`）はハイライトの光源を閉じた軌道で動かします。Caustics（`0..1`、既定値`0.5`）は起伏による集光の明暗を加え、`fluted`、`sheets`、`cellophane`では使いません。
+
+`melt`、`fluted`、`sheets`は常に時間で変化します。`flow`、`slab`、`liquid`、`cellophane`は、Motionが0で、かつLight MotionまたはHighlightが0の場合に静止します。
+
+7種の表面では、傾きの大きさに応じてサンプル位置のずれも大きくなります。ずれの上限はRefractionの2.5倍、Chromatic Aberrationの1.5倍、Roughnessの2倍（`fluted`は6倍）の合計で、タイル出力はこの距離を余白として確保します。Transmission Tintはガラスの厚い場所や板の重なる場所ほど濃くなり、白では何も吸収しません。Noise Distortion Influenceは使いません。MixまたはGlassレイヤーが無効の場合だけ描画を省略します。Refraction、Chromatic Aberration、Roughness、Highlightがすべて0でも、陰影や集光が残ります。
+
+描画には表面ごとの専用programを使います。専用programが使えない場合の一般postprocess programも同じ高さ場と光学計算を使い、同じ画像を返します。
 
 ### EFFECT-027 GlassTileのタイル表面光学
 
@@ -244,7 +264,7 @@ PostprocessのVoronoiは、Euclidean、Manhattan、Chebyshev、Minkowskiの距�
 
 ### EFFECT-012 SANDBOX固定段
 
-TOPバーのSANDBOXから、SANDBOXのモジュール一覧でNormal、Prism、Particles、Flow Gradientの行を開いて編集できます。どの行を開いても描画順は変わらず、NormalはSurface、Prismは主スタック後、Flow GradientはPrismとParticlesの間、Particlesは最終オーバーレイとして既存のEffect Pipelineへ反映します。SANDBOXで開いている行は保存せず、各モジュールの設定だけをPreset、Preview、Thumbnail、Exportへ引き継ぎます。Flow Gradientの設定はSeed、Particle Count、Curl Scale、Curl Strength、Speed、Ribbon Width、Stretch、Density、Trail、Contrast、Flow Opacity、Particle Opacity、Particle Sizeで構成し、LoopとDurationは既存Animationを参照します。Flow Opacityは最終合成、Particle Opacityは各splatのDensity寄与、Particle Sizeは速度方向Ribbonの投影サイズへ適用します。DiffusionはPhase Aでは提供しません。
+TOPバーのSANDBOXからNormalを編集できます。旧Presetに含まれるCloth、Prism、Particles、Flow Gradientには描画互換性を維持します。
 
 ### EFFECT-013 Normal Mapの描画互換
 
@@ -305,7 +325,7 @@ Slitのshader位相は、秒ベース時計のduration周期に対して閉じ�
 
 ### CLOTH-001 SANDBOX 3D 布メッシュ Base Generator
 
-SANDBOX内に Three.js (`ClothGradientRenderer`) を用いた 3D 布状メッシュ描画モジュールを追加する。波打つ頂点変形、変形後法線計算、環境光・スポットライトによる立体陰影処理を適用し、K-GG 既存の Gradient Ramp (`stops`, `opacityStops`, `rampInterpolation` 等) からの色決定結果（Ramp Lookup）を統合してビジュアルを生成する。
+旧データ用の描画経路に Three.js (`ClothGradientRenderer`) を用いた 3D 布状メッシュ描画モジュールを追加する。波打つ頂点変形、変形後法線計算、環境光・スポットライトによる立体陰影処理を適用し、K-GG 既存の Gradient Ramp (`stops`, `opacityStops`, `rampInterpolation` 等) からの色決定結果（Ramp Lookup）を統合してビジュアルを生成する。
 
 ランプ適用の順序は「ライティング・スペキュラー・フレネルから計算した白黒シェーディングの輝度をランプのインデックスとして使う」方式で、ピクセルの色は常に Gradient Ramp から決定される。Ramp 信号は白黒輝度のみで構成され、旧加重合成（`lightWeight` 等）は行わない。スペキュラー色・フレネル色は白黒輝度への加算係数としてのみ使用し、ランプ適用後の色に色相を加算しない。`rampOffset` は白黒輝度への加算として維持し、`rampLow` / `rampHigh` / `shadingMix` は廃止された。
 
@@ -319,7 +339,9 @@ Cloth の全パラメータ (Surface Wave, Organic Motion, Lighting, Specular, F
 
 ### SANDBOX-001 SANDBOX パネルモジュールの拡張
 
-SANDBOXのモジュール一覧には`Cloth`、`Normal`、`Prism`、`Particles`、`Flow Gradient`、`Seamless`、`Shapes`、`AE Effects`の8モジュールと`Controller`を表示します。ConeはSANDBOXから除外し、EFFECT-021のMain StackレイヤーとしてEffect Stackで管理します。モジュールのON/OFFは各行のスイッチで、プログラムの準備中・読み込み中・利用不可・Fallbackは行の状態文字で示します。
+V2のPerlin Particles 3Dは既存Particles固定段を使い、黒背景に球殻から広がる粒子を描きます。モード（`particlePerlinMode`）で、総粒子数を半周期ずれた2群に分けて繰り返し広がる`waves`（既定）と、総粒子数すべてを1つの球殻として消滅・再生成せずに常時表示したまま3D Perlinノイズ空間上の閉じた円軌道で連続変形させる`persistent`を切り替えられます。いずれのモードも球帯上の黄金角フィボナッチ分布で均一に粒子を配置し、描画半径を抑えて輪郭の鮮明さを保ちつつ高密度な重なりで滑らかなグラデーションを作ります。投影前の速度と正規化した寿命（`persistent`時は中心からの広がり）の混合値でGradient Rampの色と不透明度を引き、中心を保ちつつ外縁をアンチエイリアスした円をアルファ合成します。全画面の短辺を基準に位置とサイズを決めてからタイルを切り出し、時刻と位相から直接評価して前フレームに依存しません。ループ再生時はタイムラインの実効時間を設定周期で割り、最も近い整数（最小1）回の周期が収まるよう粒子の時間を調整します。
+
+SANDBOXには`Normal`、`Fluid & Particles`、`Perlin Particles 3D`（V2）、`Seamless`、`Shapes`、`AE Effects`、`Controller`を表示します。ConeはSANDBOXから除外し、EFFECT-021のMain StackレイヤーとしてEffect Stackで管理します。モジュールのON/OFFは各行のスイッチで、プログラムの準備中・読み込み中・利用不可・Fallbackは行の状態文字で示します。
 
 ### SHAPES-001 SANDBOX Shapes最終段
 
@@ -444,7 +466,7 @@ Ice光学・表面・動きの連続値はキー（`ice.<項目>`）を受け付
 
 Cloth表示はEffect Stackの新しい段階ではなく、処理済みCanvasを受け取る後段の表示アダプターです。Effect Stackの有効状態、順序、処理結果はCanvas表示とCloth表示で共通です。3D表示の入力ではCloth Baseを二重適用せず、CanvasTextureをクロスのUVへ割り当てた後に表面変形・ライティングを一度だけ行います。
 
-Cloth表示面はSANDBOXのClothモジュールON/OFFで切り替えます。Coneは次のEFFECT-021で定義するMain StackレイヤーのON/OFFと順序に従って通常のCanvas出力へ合成されます。Preview右側に別のPreview Surface設定を追加しません。
+Cloth表示面は旧データとの互換用です。Coneは次のEFFECT-021で定義するMain StackレイヤーのON/OFFと順序に従って通常のCanvas出力へ合成されます。Preview右側に別のPreview Surface設定を追加しません。
 
 ### EFFECT-021 Cone Effect Stackレイヤー
 

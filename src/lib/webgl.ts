@@ -17,7 +17,8 @@ import {
   type ConeViewConfig,
 } from '../types/coneView';
 import type { NoiseDistortionConfig, DiffuseConfig, SlitScanConfig, StretchConfig, NormalMapConfig, ManualDistortConfig, PostprocessConfig, PostprocessStackKind, EffectPipelineConfig } from '../types/distortion';
-import { DEFAULT_DIFFUSE_ASCII_CHARSET, DEFAULT_DIFFUSE_BACKGROUND_COLOR, POSTPROCESS_KALEIDOSCOPE_SHADER_IDS } from '../types/distortion';
+import { DEFAULT_DIFFUSE_ASCII_CHARSET, DEFAULT_DIFFUSE_BACKGROUND_COLOR, DIFFUSE_COLOR_PICKS, DIFFUSE_GRAIN_PATTERNS, POSTPROCESS_KALEIDOSCOPE_SHADER_IDS, getEffectiveDiffuseColorPick, normalizeDiffuseGrainPattern, type DiffuseColorPick } from '../types/distortion';
+import { BLUE_NOISE_SIZE, createDiffuseBlueNoiseTexels } from './blueNoise';
 import { IMAGE_GRADIENT_DEFAULTS, type ImageGradientConfig } from '../types/imageGradient';
 import { GRADIENT_ANCHOR_DEFAULTS, defaultBezierControlsForAnchors } from '../store/documentModel';
 import { normalizeMeshGradientConfig, type MeshGradientConfig } from '../types/gradient';
@@ -30,12 +31,16 @@ import {
   isNoiseVariantProgramKey,
   getNoiseTypeIndex,
   isThreeDProgramKey,
+  getGlassProgramKey,
+  isGlassMotionProgramKey,
   NOISE_TYPE_MAP,
   NOISE_VARIANT_PROGRAM_KEYS,
   SHADER_VERSION,
   type LazyProgramKey,
   type NoiseVariantProgramKey,
   type ThreeDProgramKey,
+  type GlassMotionProgramKey,
+  type GlassProgramKey,
 } from './webglShaderSources';
 import {
   collectGpuDiagnostics,
@@ -50,6 +55,7 @@ import {
   isGlassOpticallyIdentity,
   normalizeGlassRenderParameters,
   normalizeGlassV2ColorParameters,
+  GLASS_SURFACE_TYPE_INDEX,
 } from './glass';
 import { isGlassTileOpticallyIdentity, normalizeGlassTileRenderParameters } from './glassTile';
 import { getActivePostprocessStackLayers } from './postprocessStack';
@@ -320,6 +326,8 @@ export type WebGLContext = {
   colorRegionsRenderer?: ColorRegionsRenderer | null;
   diffuseCurveTexture: WebGLTexture; // TEXTURE8: Diffuse輝度カーブLUT
   diffuseCurveSignature: string;
+  diffuseBlueNoiseTexture: WebGLTexture; // TEXTURE13: Diffuse Blue Noise（初回使用時に生成）
+  diffuseBlueNoiseReady: boolean;
   diffuseAsciiTexture: WebGLTexture; // TEXTURE9: Diffuse ASCIIグリフアトラス
   diffuseAsciiSignature: string;
   diffuseAsciiCount: number;
@@ -359,6 +367,8 @@ export type WebGLContext = {
   glassV2Program: WebGLProgram | null;
   glassV2Uniforms: Record<string, WebGLUniformLocation | null>;
   glassV2FallbackActive: boolean;
+  /** One program per moving Glass surface, compiled on demand (see GlassMotionProgramKey). */
+  glassMotionPrograms: Partial<Record<GlassMotionProgramKey, { program: WebGLProgram; uniforms: Record<string, WebGLUniformLocation | null> }>>;
   glassTileProgram: WebGLProgram | null;
   glassTileUniforms: Record<string, WebGLUniformLocation | null>;
   glassTileFallbackActive: boolean;
@@ -743,6 +753,14 @@ export async function initWebGL(canvas: HTMLCanvasElement): Promise<WebGLContext
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const diffuseBlueNoiseTexture = createOwnedTexture();
+  gl.bindTexture(gl.TEXTURE_2D, diffuseBlueNoiseTexture);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 1, 1, 0, gl.RGBA, gl.FLOAT, new Float32Array(4));
+  // NEAREST keeps the lattice values; linear filtering would average the blue noise away.
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
   const diffuseAsciiTexture = createOwnedTexture();
   gl.bindTexture(gl.TEXTURE_2D, diffuseAsciiTexture);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, ASCII_ATLAS_WIDTH, ASCII_ATLAS_HEIGHT, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
@@ -849,7 +867,7 @@ export async function initWebGL(canvas: HTMLCanvasElement): Promise<WebGLContext
   ownedFlowGradient = flowGradient;
   const transitionTextureFrom = ownTexture(createTexture(gl));
   const transitionTextureTo = ownTexture(createTexture(gl));
-  const ctx: WebGLContext = { gl, performanceProfiler, gpuDiagnostics, renderOptimization, program, uniforms, geometryBuffer, transitionGeometryBuffer, generatorProgram: program, generatorUniforms: uniforms, bootstrapProgram: program, bootstrapUniforms: uniforms, activeNoiseVariants: createInitialNoiseVariants(), noiseVariantPrograms: new Map([[noiseVariantId('generator', GENERATOR_WITHOUT_NOISE_VARIANT), { program, uniforms }]]), noiseVariantStates: new Map(), gradientRampTexture, meshGradientTexture, meshGradientTextureSignature: '', diffuseCurveTexture, diffuseCurveSignature: '', diffuseAsciiTexture, diffuseAsciiSignature: '', diffuseAsciiCount: 1, diffuseAsciiRows: ASCII_ATLAS_MAX_ROWS, diffuseHistogramAt: 0, manualDistortMap, distortLayerMap, sourceImageTexture, sourceImageCanvas: null, imageGradientTexture, imageGradientSource: null, imageMaskTexture, imageMaskSource: null, normalMapProgram: null, normalMapUniforms: {}, datamoshProgram: null, datamoshUniforms: {}, threeDPrograms: {}, textureProgram: null, textureUniforms: {}, iceProgram: null, iceUniforms: {}, textureImageTexture, textureImageSource: null, distortChromaProgram: null, distortChromaUniforms: {}, distortChromaImageTexture, distortChromaImageSource: null, shapesProgram: null, shapesUniforms: {}, shapesMaskTexture, shapesMaskKey: null, contourTexture, contourMask: null, shapesFrameTexture, shapesFrameSize: [1, 1], fieldModelTexture, fieldModelVersion: 0, videoMotionFieldTexture, datamoshHistoryFbos: [datamoshHistoryFboA, datamoshHistoryFboB], datamoshHistoryTextures: [datamoshHistoryTextureA, datamoshHistoryTextureB], datamoshInputFbos: [datamoshInputFboA, datamoshInputFboB], datamoshInputTextures: [datamoshInputTextureA, datamoshInputTextureB], datamoshHistory: createDatamoshHistoryState(), gradFbo, gradTexture, blurProgram: null, blurUniforms: {}, stretchProgram: null, stretchUniforms: {}, seamlessProgram: null, seamlessUniforms: {}, postprocessProgram: null, postprocessUniforms: {}, stackCoreProgram: null, stackCoreUniforms: {}, noiseStackProgram: null, noiseStackUniforms: {}, noiseDiffuseStackProgram: null, noiseDiffuseStackUniforms: {}, glassProgram: null, glassUniforms: {}, glassFallbackActive: false, glassV2Program: null, glassV2Uniforms: {}, glassV2FallbackActive: false, glassTileProgram: null, glassTileUniforms: {}, glassTileFallbackActive: false, prismProgram: null, prismUniforms: {}, prismCompositeProgram: null, prismCompositeUniforms: {}, particleProgram: null, particleUniforms: {}, particleVao: null, particleQuadBuffer: null, particleInstanceBuffer: null, particleInstanceCount: 0, particleInstanceSeed: Number.NaN, flowGradient, normalFbo, normalTexture, hBlurFbo, hBlurTexture, postprocessFboA, postprocessTextureA, postprocessFboB, postprocessTextureB, prismScratchFbo, prismScratchTexture, prismBlurFbo, prismBlurTexture, prismGlowFbo, prismGlowTexture, shaderCompileExt, lazyProgramState: createLazyProgramState(), lazyProgramCompileQueue: createSerialAsyncQueue(), resourceLedger, hasPresentedFrame: false, disposed: false };
+  const ctx: WebGLContext = { gl, performanceProfiler, gpuDiagnostics, renderOptimization, program, uniforms, geometryBuffer, transitionGeometryBuffer, generatorProgram: program, generatorUniforms: uniforms, bootstrapProgram: program, bootstrapUniforms: uniforms, activeNoiseVariants: createInitialNoiseVariants(), noiseVariantPrograms: new Map([[noiseVariantId('generator', GENERATOR_WITHOUT_NOISE_VARIANT), { program, uniforms }]]), noiseVariantStates: new Map(), gradientRampTexture, meshGradientTexture, meshGradientTextureSignature: '', diffuseCurveTexture, diffuseCurveSignature: '', diffuseBlueNoiseTexture, diffuseBlueNoiseReady: false, diffuseAsciiTexture, diffuseAsciiSignature: '', diffuseAsciiCount: 1, diffuseAsciiRows: ASCII_ATLAS_MAX_ROWS, diffuseHistogramAt: 0, manualDistortMap, distortLayerMap, sourceImageTexture, sourceImageCanvas: null, imageGradientTexture, imageGradientSource: null, imageMaskTexture, imageMaskSource: null, normalMapProgram: null, normalMapUniforms: {}, datamoshProgram: null, datamoshUniforms: {}, threeDPrograms: {}, textureProgram: null, textureUniforms: {}, iceProgram: null, iceUniforms: {}, textureImageTexture, textureImageSource: null, distortChromaProgram: null, distortChromaUniforms: {}, distortChromaImageTexture, distortChromaImageSource: null, shapesProgram: null, shapesUniforms: {}, shapesMaskTexture, shapesMaskKey: null, contourTexture, contourMask: null, shapesFrameTexture, shapesFrameSize: [1, 1], fieldModelTexture, fieldModelVersion: 0, videoMotionFieldTexture, datamoshHistoryFbos: [datamoshHistoryFboA, datamoshHistoryFboB], datamoshHistoryTextures: [datamoshHistoryTextureA, datamoshHistoryTextureB], datamoshInputFbos: [datamoshInputFboA, datamoshInputFboB], datamoshInputTextures: [datamoshInputTextureA, datamoshInputTextureB], datamoshHistory: createDatamoshHistoryState(), gradFbo, gradTexture, blurProgram: null, blurUniforms: {}, stretchProgram: null, stretchUniforms: {}, seamlessProgram: null, seamlessUniforms: {}, postprocessProgram: null, postprocessUniforms: {}, stackCoreProgram: null, stackCoreUniforms: {}, noiseStackProgram: null, noiseStackUniforms: {}, noiseDiffuseStackProgram: null, noiseDiffuseStackUniforms: {}, glassProgram: null, glassUniforms: {}, glassFallbackActive: false, glassV2Program: null, glassV2Uniforms: {}, glassV2FallbackActive: false, glassMotionPrograms: {}, glassTileProgram: null, glassTileUniforms: {}, glassTileFallbackActive: false, prismProgram: null, prismUniforms: {}, prismCompositeProgram: null, prismCompositeUniforms: {}, particleProgram: null, particleUniforms: {}, particleVao: null, particleQuadBuffer: null, particleInstanceBuffer: null, particleInstanceCount: 0, particleInstanceSeed: Number.NaN, flowGradient, normalFbo, normalTexture, hBlurFbo, hBlurTexture, postprocessFboA, postprocessTextureA, postprocessFboB, postprocessTextureB, prismScratchFbo, prismScratchTexture, prismBlurFbo, prismBlurTexture, prismGlowFbo, prismGlowTexture, shaderCompileExt, lazyProgramState: createLazyProgramState(), lazyProgramCompileQueue: createSerialAsyncQueue(), resourceLedger, hasPresentedFrame: false, disposed: false };
   initializedContext = ctx;
   for (const key of NOISE_VARIANT_PROGRAM_KEYS) {
     ctx.lazyProgramState[key] = getNoiseVariantState(ctx, key, ctx.activeNoiseVariants[key]);
@@ -932,6 +950,7 @@ export function disposeWebGL(ctx: WebGLContext): void {
     ctx.particleProgram,
     ctx.datamoshProgram,
     ...Object.values(ctx.threeDPrograms).map(entry => entry.program),
+    ...Object.values(ctx.glassMotionPrograms).map(entry => entry.program),
     ctx.textureProgram,
     ctx.iceProgram,
     ctx.distortChromaProgram,
@@ -944,6 +963,7 @@ export function disposeWebGL(ctx: WebGLContext): void {
     ctx.gradientRampTexture,
     ctx.meshGradientTexture,
     ctx.diffuseCurveTexture,
+    ctx.diffuseBlueNoiseTexture,
     ctx.diffuseAsciiTexture,
     ctx.manualDistortMap.texture,
     ctx.distortLayerMap.texture,
@@ -1123,6 +1143,13 @@ function createLazyProgramState(): Record<LazyProgramKey, LazyProgramState> {
     noiseDiffuseStack: { promise: null, failed: false, timedOut: false, fallback: false },
     glass: { promise: null, failed: false, timedOut: false, fallback: false },
     glassV2: { promise: null, failed: false, timedOut: false, fallback: false },
+    glassFlow: { promise: null, failed: false, timedOut: false, fallback: false },
+    glassMelt: { promise: null, failed: false, timedOut: false, fallback: false },
+    glassSlab: { promise: null, failed: false, timedOut: false, fallback: false },
+    glassFluted: { promise: null, failed: false, timedOut: false, fallback: false },
+    glassLiquid: { promise: null, failed: false, timedOut: false, fallback: false },
+    glassSheets: { promise: null, failed: false, timedOut: false, fallback: false },
+    glassCellophane: { promise: null, failed: false, timedOut: false, fallback: false },
     glassTile: { promise: null, failed: false, timedOut: false, fallback: false },
     prism: { promise: null, failed: false, timedOut: false, fallback: false },
     postprocess: { promise: null, failed: false, timedOut: false, fallback: false },
@@ -1244,6 +1271,7 @@ function getPrismCompositeUniforms(gl: WebGL2RenderingContext, program: WebGLPro
 
 function getParticleUniforms(gl: WebGL2RenderingContext, program: WebGLProgram): Record<string, WebGLUniformLocation | null> {
   return {
+    u_gradientRamp: gl.getUniformLocation(program, 'u_gradientRamp'),
     u_sourceTex: gl.getUniformLocation(program, 'u_sourceTex'),
     u_resolution: gl.getUniformLocation(program, 'u_resolution'),
     u_fullResolution: gl.getUniformLocation(program, 'u_fullResolution'),
@@ -1252,6 +1280,8 @@ function getParticleUniforms(gl: WebGL2RenderingContext, program: WebGLProgram):
     u_gradAnchor1: gl.getUniformLocation(program, 'u_gradAnchor1'),
     u_emitterPoint: gl.getUniformLocation(program, 'u_emitterPoint'),
     u_emitterType: gl.getUniformLocation(program, 'u_emitterType'),
+    u_perlinMode: gl.getUniformLocation(program, 'u_perlinMode'),
+    u_particleCount: gl.getUniformLocation(program, 'u_particleCount'),
     u_time: gl.getUniformLocation(program, 'u_time'),
     u_size: gl.getUniformLocation(program, 'u_size'),
     u_sizeRandomness: gl.getUniformLocation(program, 'u_sizeRandomness'),
@@ -1431,7 +1461,7 @@ async function compileLazyProgram(
       shaderCompileExt,
       source.vertex,
       label,
-      key === 'glass' || key === 'glassV2' || key === 'glassTile'
+      key === 'glass' || key === 'glassV2' || key === 'glassTile' || isGlassMotionProgramKey(key)
         ? GLASS_PARALLEL_SHADER_COMPILE_TIMEOUT_MS
         : PARALLEL_SHADER_COMPILE_TIMEOUT_MS,
       () => ctx.disposed,
@@ -1502,6 +1532,8 @@ function installLazyProgram(
     const uniforms = getPostprocessUniforms(gl, program);
     ctx.glassV2Program = program;
     ctx.glassV2Uniforms = uniforms;
+  } else if (isGlassMotionProgramKey(key)) {
+    ctx.glassMotionPrograms[key] = { program, uniforms: getPostprocessUniforms(gl, program) };
   } else if (key === 'glassTile') {
     const uniforms = getPostprocessUniforms(gl, program);
     ctx.glassTileProgram = program;
@@ -1769,6 +1801,7 @@ function markNoiseDiffuseStackFallback(ctx: WebGLContext): void {
 
 export function lazyProgramReady(ctx: WebGLContext, key: LazyProgramKey, noiseVariant?: number): boolean {
   if (isThreeDProgramKey(key)) return Boolean(ctx.threeDPrograms[key]);
+  if (isGlassMotionProgramKey(key)) return Boolean(ctx.glassMotionPrograms[key]);
   if (noiseVariant !== undefined && isNoiseVariantProgramKey(key)) {
     return ctx.noiseVariantPrograms.has(noiseVariantId(key, noiseVariant));
   }
@@ -1917,14 +1950,16 @@ export { getRequiredSceneProgramKeys as getRequiredExportProgramKeys } from './s
  */
 function requestGlassProgram(
   ctx: WebGLContext,
-  key: 'glass' | 'glassV2' | 'glassTile',
+  key: 'glass' | GlassProgramKey | 'glassTile',
   fallbackProgram: 'postprocess' = 'postprocess',
 ): boolean {
   const dedicatedProgram = key === 'glass'
     ? ctx.glassProgram
     : key === 'glassV2'
       ? ctx.glassV2Program
-      : ctx.glassTileProgram;
+      : key === 'glassTile'
+        ? ctx.glassTileProgram
+        : ctx.glassMotionPrograms[key]?.program;
   if (dedicatedProgram) return true;
 
   const glassState = ctx.lazyProgramState[key];
@@ -1940,11 +1975,14 @@ function requestGlassProgram(
     ? ctx.glassFallbackActive
     : key === 'glassV2'
       ? ctx.glassV2FallbackActive
-      : ctx.glassTileFallbackActive;
+      : key === 'glassTile'
+        ? ctx.glassTileFallbackActive
+        : glassState.fallback;
   if (!fallbackActive) {
     if (key === 'glass') ctx.glassFallbackActive = true;
     else if (key === 'glassV2') ctx.glassV2FallbackActive = true;
-    else ctx.glassTileFallbackActive = true;
+    else if (key === 'glassTile') ctx.glassTileFallbackActive = true;
+    else glassState.fallback = true;
     window.dispatchEvent(new CustomEvent('kgg:webgl-lazy-program-state', {
       detail: { key, state: 'fallback' as const, fallback: true },
     }));
@@ -2252,7 +2290,7 @@ export function hexToRgb(hex: string): [number, number, number] {
 export { NOISE_TYPE_MAP } from './webglShaderSources';
 export const GRADIENT_TYPE_MAP = { linear: 0, radial: 1, fourcolor: 2, diamond: 3, angle: 4, bezier: 5, mesh: 6, freeform: 7 } as const;
 const DIFFUSE_MODE_MAP = { block: 0, smooth: 1, dither: 2, halftone: 3, ascii: 4, legacy: 5 } as const;
-const PARTICLE_EMITTER_TYPE_MAP = { field: 0, line: 1, burst: 2, point: 3 } as const;
+const PARTICLE_EMITTER_TYPE_MAP = { field: 0, line: 1, burst: 2, point: 3, perlin3d: 4 } as const;
 const ASCII_ATLAS_COLUMNS = 16;
 const ASCII_GLYPH_WIDTH = 32;
 const ASCII_GLYPH_HEIGHT = 32;
@@ -2487,6 +2525,28 @@ function uploadDiffuseCurveTexture(ctx: WebGLContext, diffuse: Pick<DiffuseConfi
   gl.bindTexture(gl.TEXTURE_2D, ctx.diffuseCurveTexture);
   gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, lut.length, 1, gl.RGBA, gl.UNSIGNED_BYTE, rgba);
   ctx.diffuseCurveSignature = signature;
+}
+
+/** Settings that the Generator and the postprocess passes share through diffuse-scatter.glsl. */
+function applyDiffuseScatterUniforms(
+  ctx: WebGLContext,
+  uniforms: Record<string, WebGLUniformLocation | null>,
+  grainPattern: DiffuseConfig['grainPattern'],
+  linkContrast: number | undefined,
+  colorPick: DiffuseColorPick,
+): void {
+  const { gl } = ctx;
+  const pattern = normalizeDiffuseGrainPattern(grainPattern);
+  setUniform1i(gl, uniforms.u_diffuseGrainPattern, DIFFUSE_GRAIN_PATTERNS.indexOf(pattern));
+  setUniform1i(gl, uniforms.u_diffuseColorPick, DIFFUSE_COLOR_PICKS.indexOf(colorPick));
+  gl.uniform1f(uniforms.u_diffuseLinkContrast ?? null, clampParameter(linkContrast ?? 0, 0, getParameterLimit('diffuse.linkContrast')));
+  gl.activeTexture(gl.TEXTURE13);
+  gl.bindTexture(gl.TEXTURE_2D, ctx.diffuseBlueNoiseTexture);
+  setUniform1i(gl, uniforms.u_diffuseBlueNoise, 13);
+  if (pattern !== 'classic' && !ctx.diffuseBlueNoiseReady) {
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, BLUE_NOISE_SIZE, BLUE_NOISE_SIZE, 0, gl.RGBA, gl.FLOAT, createDiffuseBlueNoiseTexels());
+    ctx.diffuseBlueNoiseReady = true;
+  }
 }
 
 function normalizeAsciiCharset(value: string | undefined): string[] {
@@ -2888,18 +2948,20 @@ function drawPostprocessPass(
     || effectMode === 'voronoi'
     || effectMode === 'diffuse'
   );
+  const glassProgramKey = getGlassProgramKey(postprocess.glassSurfaceType);
+  const glassMotionKey = isGlassMotionProgramKey(glassProgramKey) ? glassProgramKey : null;
   const glassProgram = effectMode === 'glassV2'
-    ? ctx.glassV2Program
+    ? glassMotionKey ? ctx.glassMotionPrograms[glassMotionKey]?.program : ctx.glassV2Program
     : effectMode === 'glassTile'
       ? ctx.glassTileProgram
       : ctx.glassProgram;
   const glassUniforms = effectMode === 'glassV2'
-    ? ctx.glassV2Uniforms
+    ? (glassMotionKey ? ctx.glassMotionPrograms[glassMotionKey]?.uniforms : ctx.glassV2Uniforms) ?? {}
     : effectMode === 'glassTile'
       ? ctx.glassTileUniforms
       : ctx.glassUniforms;
   const glassFallbackActive = effectMode === 'glassV2'
-    ? ctx.glassV2FallbackActive
+    ? glassMotionKey ? ctx.lazyProgramState[glassMotionKey].fallback : ctx.glassV2FallbackActive
     : effectMode === 'glassTile'
       ? ctx.glassTileFallbackActive
       : ctx.glassFallbackActive;
@@ -3103,8 +3165,7 @@ function drawPostprocessPass(
     gl.uniform1f(ctx.postprocessUniforms.u_glassWarp, glass.warp);
     gl.uniform1f(ctx.postprocessUniforms.u_glassSeed, glass.seed);
     gl.uniform1f(ctx.postprocessUniforms.u_glassNoiseInfluence, glass.noiseInfluence);
-    const glassSurfaceTypeIndex = glass.surfaceType === 'ripple' ? 1 : 0;
-    setUniform1i(gl, ctx.postprocessUniforms.u_glassSurfaceType, glassSurfaceTypeIndex);
+    setUniform1i(gl, ctx.postprocessUniforms.u_glassSurfaceType, GLASS_SURFACE_TYPE_INDEX[glass.surfaceType]);
     gl.uniform1f(ctx.postprocessUniforms.u_glassRippleFrequency, glass.rippleFrequency);
     gl.uniform1f(ctx.postprocessUniforms.u_glassRippleDepth, glass.rippleDepth);
     gl.uniform1f(ctx.postprocessUniforms.u_glassRippleSpeed, glass.rippleSpeed);
@@ -3117,6 +3178,11 @@ function drawPostprocessPass(
     gl.uniform1f(ctx.postprocessUniforms.u_glassMix, glass.mix);
     gl.uniform1f(ctx.postprocessUniforms.u_glassEvolution, glass.evolution);
     gl.uniform1f(ctx.postprocessUniforms.u_glassMotion, glass.motion);
+    gl.uniform1f(ctx.postprocessUniforms.u_glassCycles, glass.cycles);
+    gl.uniform1f(ctx.postprocessUniforms.u_glassLightMotion, glass.lightMotion);
+    gl.uniform1f(ctx.postprocessUniforms.u_glassCaustics, glass.caustics);
+    gl.uniform1f(ctx.postprocessUniforms.u_glassThickness, glass.thickness);
+    gl.uniform1f(ctx.postprocessUniforms.u_glassIridescence, glass.iridescence);
     gl.uniform1f(ctx.postprocessUniforms.u_glassV2ChromaticHue, glassV2Color.chromaticHueRadians);
     gl.uniform1f(ctx.postprocessUniforms.u_glassV2ChromaticSaturation, glassV2Color.chromaticSaturation);
     const [glassV2TransmissionR, glassV2TransmissionG, glassV2TransmissionB] = hexToRgb(
@@ -3163,6 +3229,9 @@ function drawPostprocessPass(
   if (!useNoiseDiffuseStackProgram) {
     gl.uniform1f(ctx.postprocessUniforms.u_diffuseDitherThreshold, postprocess.diffuseDitherThreshold ?? 0.5);
   }
+  applyDiffuseScatterUniforms(ctx, ctx.postprocessUniforms, postprocess.diffuseGrainPattern, postprocess.diffuseLinkContrast, getEffectiveDiffuseColorPick({
+    mode: postprocess.diffuseMode, colorPick: postprocess.diffuseColorPick,
+  }));
   setUniform1i(gl, ctx.postprocessUniforms.u_diffuseAdaptiveEnabled, postprocess.diffuseAdaptiveEnabled ? 1 : 0);
   const postDiffuseChannelMap = { luminance: 0, hue: 1, saturation: 2 } as const;
   setUniform1i(gl, ctx.postprocessUniforms.u_diffuseAdaptiveChannel, postDiffuseChannelMap[postprocess.diffuseAdaptiveChannel ?? 'luminance']);
@@ -3876,7 +3945,7 @@ function drawParticleOverlay(
 
   const count = Math.max(0, Math.min(500000, Math.round(postprocess.particleCount ?? 0)));
   const opacity = Math.max(0, Math.min(1, postprocess.particleOpacity ?? 0.65));
-  if (count <= 0 || opacity <= 0) return;
+  if (count <= 0 || (opacity <= 0 && postprocess.particleEmitterType !== 'perlin3d')) return;
 
   const seed = postprocess.particleSeed ?? 0;
   ensureParticleInstances(ctx, count, seed);
@@ -3885,7 +3954,7 @@ function drawParticleOverlay(
   gl.useProgram(ctx.particleProgram);
   gl.viewport(0, 0, width, height);
   gl.bindFramebuffer(gl.FRAMEBUFFER, targetFramebuffer);
-  if (!targetFramebuffer) {
+  if (!targetFramebuffer || postprocess.particleEmitterType === 'perlin3d') {
     gl.clearColor(0, 0, 0, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
   }
@@ -3894,7 +3963,9 @@ function drawParticleOverlay(
   setUniform1i(gl, ctx.particleUniforms.u_sourceTex, 3);
   gl.activeTexture(gl.TEXTURE1);
   gl.bindTexture(gl.TEXTURE_2D, ctx.gradientRampTexture);
-  setUniform1i(gl, ctx.particleUniforms.u_gradientRamp, 1);
+  // Older emitters sampled the default unit because their sampler was never
+  // registered. Restore that binding when switching back to an old preset.
+  setUniform1i(gl, ctx.particleUniforms.u_gradientRamp, postprocess.particleEmitterType === 'perlin3d' ? 1 : 0);
   gl.uniform2f(ctx.particleUniforms.u_resolution, width, height);
   gl.uniform2f(ctx.particleUniforms.u_fullResolution, fullWidth, fullHeight);
   gl.uniform2f(ctx.particleUniforms.u_tileOffset, offsetX, offsetY);
@@ -3910,6 +3981,8 @@ function drawParticleOverlay(
     Math.max(0, Math.min(1, emitterPoint[1] ?? 0.5)),
   );
   setUniform1i(gl, ctx.particleUniforms.u_emitterType, PARTICLE_EMITTER_TYPE_MAP[emitterType as keyof typeof PARTICLE_EMITTER_TYPE_MAP] ?? 0);
+  setUniform1i(gl, ctx.particleUniforms.u_perlinMode, postprocess.particlePerlinMode === 'persistent' ? 1 : 0);
+  gl.uniform1f(ctx.particleUniforms.u_particleCount, count);
   gl.uniform1f(ctx.particleUniforms.u_time, time);
   gl.uniform1f(ctx.particleUniforms.u_size, Math.max(0.1, postprocess.particleSize ?? 3.5));
   gl.uniform1f(ctx.particleUniforms.u_sizeRandomness, Math.max(0, Math.min(1, postprocess.particleSizeRandomness ?? 0.65)));
@@ -3938,7 +4011,9 @@ function drawParticleOverlay(
 
   gl.bindVertexArray(ctx.particleVao);
   gl.enable(gl.BLEND);
-  if ((postprocess.particleBlendMode ?? 'alpha') === 'add') {
+  if (emitterType === 'perlin3d') {
+    gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  } else if ((postprocess.particleBlendMode ?? 'alpha') === 'add') {
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
   } else {
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -4528,6 +4603,13 @@ export function render(
     : datamosh.enabled;
   const datamoshRequested = datamoshLayerEnabled && !tile;
   const datamoshActive = datamoshRequested && requestLazyProgram(ctx, 'datamosh');
+  // Fit whole particle cycles to the shared animation period so a loop
+  // also closes when playback speed or the timeline duration changes.
+  const cycle = Math.max(0.001, postprocess.particleLifeCycle ?? 4);
+  const period = Math.max(0.0001, noiseLoopPeriod);
+  const particleTime = postprocess.particleEmitterType === 'perlin3d' && flowLoopEnabled
+    ? (time / period) * Math.max(1, Math.round(period / cycle)) * cycle
+    : time;
   const datamoshFrame = { time, normalizedTime: flowNormalizedTime, sessionId: flowSessionId };
   const threeDRequested = isV2Pipeline && effectPipeline
     ? isEffectStackLayerEnabled(effectPipeline, 'cone')
@@ -4644,6 +4726,7 @@ export function render(
       manualDistortEnabled: manualDistort.enabled,
     }),
     pattern,
+    plan?.generatorPicksColors,
   );
   let renderPlan = isV2Pipeline && effectPipeline
     ? getSceneRenderPlan(getSceneRenderPlanInput(planScene, planOverrides))
@@ -4801,6 +4884,7 @@ export function render(
   gl.uniform1f(uniforms.u_diffuseScatter, diffuse.mode === 'dither' ? 100 : diffuse.scatter * diffuseScale);
   gl.uniform1f(uniforms.u_diffuseGrain, diffuse.grain * diffuseScale);
   gl.uniform1f(uniforms.u_diffuseSeed, diffuse.seed);
+  applyDiffuseScatterUniforms(ctx, uniforms, diffuse.grainPattern, diffuse.linkContrast, analyticDiffuseConsumed ? getEffectiveDiffuseColorPick(diffuse) : 'single');
   gl.uniform1f(uniforms.u_diffuseDitherThreshold, diffuse.ditherThreshold ?? 0.5);
   uploadDiffuseCurveTexture(ctx, diffuse);
   gl.activeTexture(gl.TEXTURE8);
@@ -5049,7 +5133,7 @@ export function render(
       || noiseDiffuseStackUsable
       || (noiseDiffuseStackFailed && noiseStackReady);
     const glassV2Ready = imageGradientProtected || glassIdentity || !renderPlan.programs.glassV2 || (
-      stackCoreReady && noiseStackReady && requestGlassProgram(ctx, 'glassV2', renderPlan.fallbacks.glassV2)
+      stackCoreReady && noiseStackReady && requestGlassProgram(ctx, getGlassProgramKey(postprocess.glassSurfaceType), renderPlan.fallbacks.glassV2)
     );
     const glassTileReady = imageGradientProtected || glassTileIdentity || !renderPlan.programs.glassTile || (
       stackCoreReady && noiseStackReady && requestGlassProgram(ctx, 'glassTile', renderPlan.fallbacks.glassTile)
@@ -5172,6 +5256,9 @@ export function render(
       diffuseGrain: diffuse.grain,
       diffuseSeed: diffuse.seed,
       diffuseDitherThreshold: diffuse.ditherThreshold,
+      diffuseGrainPattern: diffuse.grainPattern,
+      diffuseColorPick: diffuse.colorPick,
+      diffuseLinkContrast: diffuse.linkContrast,
       diffuseAdaptiveEnabled: diffuse.adaptiveEnabled,
       diffuseLuminanceBezier: diffuse.luminanceBezier,
       diffuseAdaptiveChannel: diffuse.adaptiveChannel,
@@ -5380,14 +5467,14 @@ export function render(
     if (seamlessRequested && particlesRequested) {
       const particleTarget = choosePostprocessTarget(ctx, currentTexture);
       copyTextureToFramebuffer(ctx, currentTexture, particleTarget.fbo, vpW, vpH);
-      drawParticleOverlay(ctx, currentTexture, gradient, postprocess, vpW, vpH, width, height, tileOx, tileOy, time, particleTarget.fbo);
+      drawParticleOverlay(ctx, currentTexture, gradient, postprocess, vpW, vpH, width, height, tileOx, tileOy, particleTime, particleTarget.fbo);
       seamlessSourceTexture = particleTarget.texture;
     }
     if (seamlessRequested) {
       renderSeamlessPass(ctx, seamlessSourceTexture, vpW, vpH, seamless, null);
     }
     if (particlesRequested && !seamlessRequested) {
-      drawParticleOverlay(ctx, currentTexture, gradient, postprocess, vpW, vpH, width, height, tileOx, tileOy, time);
+      drawParticleOverlay(ctx, currentTexture, gradient, postprocess, vpW, vpH, width, height, tileOx, tileOy, particleTime);
     } else if (!seamlessRequested && !presentedToScreen) {
       drawPostprocessPass(
         ctx, currentTexture, gradient, disabledStackNoise, v2Postprocess, 'diffuse',
@@ -5617,12 +5704,12 @@ export function render(
     if (particleActive) {
       const particleTarget = choosePostprocessTarget(ctx, sourceTexture);
       copyTextureToFramebuffer(ctx, sourceTexture, particleTarget.fbo, vpW, vpH);
-      drawParticleOverlay(ctx, sourceTexture, gradient, postprocess, vpW, vpH, width, height, tileOx, tileOy, time, particleTarget.fbo);
+      drawParticleOverlay(ctx, sourceTexture, gradient, postprocess, vpW, vpH, width, height, tileOx, tileOy, particleTime, particleTarget.fbo);
       sourceTexture = particleTarget.texture;
     }
     renderSeamlessPass(ctx, sourceTexture, vpW, vpH, seamless, null);
   } else if (particleActive) {
-    drawParticleOverlay(ctx, particleSourceTexture ?? ctx.gradTexture, gradient, postprocess, vpW, vpH, width, height, tileOx, tileOy, time);
+    drawParticleOverlay(ctx, particleSourceTexture ?? ctx.gradTexture, gradient, postprocess, vpW, vpH, width, height, tileOx, tileOy, particleTime);
   }
 }
 

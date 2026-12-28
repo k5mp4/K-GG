@@ -5,7 +5,7 @@ title: WebGL Performance Debug / Profiler
 status: current
 owners: [maintainer]
 created: 2026-08-12
-updated: 2026-12-25
+updated: 2026-12-27
 requirement_ids: [PERF-001, PERF-002, PERF-003, PERF-004, PERF-005, PERF-006, PERF-007, PERF-008, PERF-009, PERF-010, PERF-011, PERF-012, PERF-013]
 related_adrs: [ADR-0005, ADR-0015, ADR-0022, ADR-20260929-noise-shader-variants, ADR-20261019-ice-material-field, ADR-20261223-retire-structure-input]
 related_changes: [CHANGE-028, CHANGE-038, CHANGE-055]
@@ -66,6 +66,8 @@ Profilerは保存形式、Effect Stack順序、Seed、Time、Frame Index、Textu
 開発者は同一Preset、Resolution、Seed、300フレーム条件でGLASS/glassv2、Diffuse、Prism、Distortion系を比較し、Before/AfterのFPS、CPU/GPU、Draw Calls、Render Passes、Texture、Framebuffer、主要EffectのGPU時間を記録する。
 
 Effect StackのGlass/glassv2は、汎用Noiseの全アルゴリズムを同じフラグメントShaderへ取り込まず、専用のコンパクトな高さ場・光学Shaderとしてコンパイルする。Noise Distortionは独立したStack passで処理し、Glassの任意のNoise Distortionブレンドには限定された安定ノイズを使う。この境界はANGLEなどドライバ依存のShaderコンパイラ負荷を抑えるためのものであり、Glassを有効化しただけでShader link失敗、`context lost`、Canvas停止が発生する状態は期待動作ではない。
+
+Glassの動く表面（[EFFECT-037](./effect-stack)）は、表面ごとに専用のShaderを選択時にコンパイルし、`glassv2`のShaderへ含めない。OrganicとRippleだけを使う場合のコンパイル時間を増やさないためである。
 
 Noise専用lazy Shaderの反射またはリンクが失敗した場合は、一般postprocess ShaderをNoise passのフォールバックとして使用し、Noise行が描画不能な`Unavailable`状態で固定されないようにする。専用Shaderが利用できる場合は専用passを優先する。
 

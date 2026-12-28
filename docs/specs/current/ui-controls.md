@@ -6,7 +6,7 @@ status: current
 owners: [maintainer]
 created: 2026-07-28
 updated: 2026-12-27
-requirement_ids: [UI-001, UI-002, UI-003, UI-004, UI-005, UI-006, UI-007, UI-008, UI-009, UI-010, UI-011, UI-012, UI-013, UI-014, UI-015, UI-019, UI-021, UI-022, UI-023, UI-024, UI-025, UI-026, UI-027, UI-028, UI-029, UI-030, UI-031, UI-032, UI-033, UI-034, UI-035, UI-036, UI-037, UI-038, UI-039, UI-040, UI-041]
+requirement_ids: [UI-001, UI-002, UI-003, UI-004, UI-005, UI-006, UI-007, UI-008, UI-009, UI-010, UI-011, UI-012, UI-013, UI-015, UI-019, UI-022, UI-023, UI-024, UI-025, UI-026, UI-027, UI-028, UI-029, UI-030, UI-031, UI-032, UI-033, UI-034, UI-035, UI-036, UI-037, UI-038, UI-039, UI-040, UI-041]
 related_adrs: [ADR-0009, ADR-0011, ADR-0012, ADR-20260926-native-secondary-windows, ADR-20260929-sandbox-texture-material-stage, ADR-20260930-sandbox-shapes-final-stage, ADR-20261019-ice-material-field, ADR-20261223-retire-structure-input, ADR-20261125-workspace-layers-column, ADR-20261224-ae-plugin-worker, ADR-20261226-rive-ui-runtime]
 related_changes: [CHANGE-010, CHANGE-012, CHANGE-013, CHANGE-014, CHANGE-015, CHANGE-018, CHANGE-019, CHANGE-024, CHANGE-025, CHANGE-026, CHANGE-027, CHANGE-030, CHANGE-031, CHANGE-032, CHANGE-034, CHANGE-037, CHANGE-038, CHANGE-039, CHANGE-041, CHANGE-046, CHANGE-047, CHANGE-048, CHANGE-051, CHANGE-053]
 related_code: [src/App.tsx, src/App.css, src/index.css, src/design-tokens.css, src/ui-style-ink.css, src/lib/uiStyle.ts, public/ui-style.js, src/components/SidebarSection.tsx, src/features/workspace/WorkspaceTopBar.tsx, src/features/workspace/CanvasWorkspace.tsx, src/components/ExportPanel.tsx, src/components/DesignAppSendPanel.tsx, src/components/SpoutOutputPanel.tsx, src/components/GradientTypeSelector.tsx, src/components/ColorPaletteGenerator.tsx, src/types/coneView.ts, src/components/CustomSelect.tsx, src/components/TextDropdown.tsx, src/components/Toggle.tsx, src/components/RiveSwitch.tsx, src/components/RiveIcon.tsx, src/components/RiveHandle.tsx, src/components/ShuffleButton.tsx, src/lib/riveUi.ts, src/components/GradientRamp.tsx, src/features/gradientRampEditor/GradientRampEditorWindowApp.tsx, src/features/gradientRampEditor/useGradientRampEditorHost.ts, src/adapters/tauri/gradientRampEditorWindow.ts, src/main.tsx, src-tauri/src/tool_windows.rs, src-tauri/capabilities/tool-windows.json, src/components/SliderField.tsx, src/components/NoiseDistortionPanel.tsx, src/components/BlockNoisePanel.tsx, src/components/DiffuseCurveEditor.tsx, src/components/SlitScanPanel.tsx, src/components/StretchPanel.tsx, src/components/TimelineBar.tsx, src/components/NormalMapPanel.tsx, src/components/SandboxPanel.tsx, src/components/FlowGradientPanel.tsx, src/components/ClothGradientPanel.tsx, src/components/ClothCanvas.tsx, src/components/ConeApexEditor.tsx, src/components/ConeViewPanel.tsx, src/components/PostprocessPanel.tsx, src/components/PostprocessStackPanel.tsx, src/components/EffectStackPanelView.tsx, src/components/EffectStackWorkspace.tsx, src/features/effectStack/effectStackController.ts, src/features/effectStack/effectStackView.ts, src/features/effectStack/effectStackGenres.ts, src/features/effectStack/effectStackGenreFolds.ts, src/features/effectStack/effectStackIntents.ts, src/features/effectStack/useEffectStackWindowHost.ts, src/features/effectStack/EffectStackWindowApp.tsx, src/adapters/tauri/toolWindows.ts, src/components/PresetPanel.tsx, src/components/Toggle.tsx, src/lib/effectPipeline.ts, src/lib/parameterLimits.ts, src/lib/voronoi.ts, src/lib/glass.ts, src/lib/glassTile.ts, src/lib/webgl.ts, src/lib/webglShaderSources.ts, src/store/documentModel.ts, src/store/documentActions.ts, packages/kgg-control/src/parameterLimits.ts, packages/kgg-control/src/parameters.ts, src/types/flowGradient.ts, src/types/distortion.ts, src/i18n/uiLabels.ts, src/i18n/messages.ts, src/components/DatamoshPanel.tsx, src/types/datamosh.ts, src/lib/noiseSeed.ts, src/lib/chladniNoise.ts, src/shaders/noise.glsl, src/components/TexturePanel.tsx, src/components/ShapesPanel.tsx, src/components/SandboxPanel.tsx, src/components/AeEffectsPanel.tsx]
@@ -57,7 +57,9 @@ PostprocessのプロパティモジュールにはGlassを一つだけ表示し�
 
 ### UI-028 Glassの表面種類・IOR・色収差サンプル数
 
-GlassのSurface groupにはSurface Typeを表示し、Organic／Rippleを選択できます。OrganicはScale、Stretch、Rotation、Complexity、Warp、Seedを表示します。RippleはFrequency（`0.5..18`、step`0.1`、既定値`6`）、Depth（`0..1`、step`0.01`、既定値`0.35`）、Animation Speed（Animationループ1周あたり`1..8`周期、step`1`、既定値`1`）を表示します。Glass Surfaceは有機的に変化する形状を対象とし、Noise Distortion Influenceは両Surfaceで共通です。
+GlassのSurface groupにはSurface Typeを表示し、Organic、Ripple、Flow、Melt、Slab、Fluted、Liquid、Sheets、Cellophane（[EFFECT-037](./effect-stack)）を選択できます。OrganicはScale、Stretch、Rotation、Complexity、Warp、Seedを表示します。RippleはFrequency（`0.5..18`、step`0.1`、既定値`6`）、Depth（`0..1`、step`0.01`、既定値`0.35`）、Animation Speed（Animationループ1周あたり`1..8`周期、step`1`、既定値`1`）を表示します。Glass Surfaceは有機的に変化する形状を対象とし、Noise Distortion InfluenceはOrganicとRippleだけに表示します。
+
+Flow、Melt、Slab、Fluted、Liquid、Sheets、CellophaneはScale、Stretch、Rotation、Warpを表示し、描画に使う項目だけを加えます。ComplexityはFlowとMelt、SeedはFluted以外、ThicknessはSlabとSheets、IridescenceはLiquidとCellophane、CausticsはFlow、Melt、Slab、Liquidに表示します。Cycles（`1..8`の整数）とLight Motionは7種すべてに表示します。VJのパラメータ一覧も同じ条件で選びます。
 
 Optics groupにはIORを`1.0..2.5`、step`0.01`、既定値`1.5`で表示します。IORのツールチップ（画面上の説明文ではありません）は、IORが屈折、波長分散、Fresnel反射率へ作用する2Dスクリーン空間近似であることを伝えます。Chromatic StepsはChromatic Aberrationの近くに表示する`1..3`の整数スライダーで、既定値は1です。1は各shader経路の現行色分散サンプルを保ち、2..3はその経路の分散アンカー間を細分化します。新しいラベルと説明は英語／日本語に対応します。
 
@@ -104,13 +106,15 @@ Effect Stackは、上に「適用順」（`Apply order`）のリスト、下に�
 
 ### UI-010 トップバーとSANDBOXのモジュール入口
 
-SANDBOXのFlow Gradientの下に「Fluid & Particles」を配置します。ONでメインキャンバスのグラデーションと既存エフェクトを流体の移動量で歪ませます。初期表示は流体と粒子の合成です。粒子は初期値52,000個です。粒子の色と不透明度はグラデーションランプから取得します。初期設定の「横位置」はキャンバスの左端から右端をランプの0〜100%に対応させます。「ランダム」は誕生時に選んだランプ位置を固定し、「寿命」は誕生から消滅までに左端から右端へ進みます。「ランダム＋寿命」は粒子ごとに選んだ開始位置と終了位置の間を移動します。寿命は2〜1800シミュレーションフレーム（初期値300）。一時停止中は進まず、寿命の変更時は現在のフレームで年齢を再計算します。無彩色もそのまま使います。粒子の縁や効果の強さが低い場合は背景と混ざります。粒子モードは元画像を歪ませず、合成モードは流体で歪ませた画像の上に粒子を重ねます。自動噴射を切っても、噴射の強さと流体への追従の設定に応じて粒子が動きます。パネルで強度や物理パラメータを調整し、停止・再生・リセットできます。パネルを開いて再生中はドラッグで流体を動かせます。折りたたむと変形を続けながらアンカー編集に戻ります。OFFで一時設定とGPU資源を破棄します。WebGPU非対応時は案内を表示し、通常描画を維持します。既存Particlesとは独立し、Preset、タイムライン評価、Thumbnail、オフライン書き出しには含めません。
+V2のSANDBOXで「Perlin Particles 3D」を有効にすると、Particlesのエミッターが切り替わります。初回は48万粒子、サイズ2.6、位相80度、周期5秒、寿命の比率0、モードは連続ウェーブで、再度有効にすると前の値を使います。モードで「連続ウェーブ」と「常時表示」を切り替えられ、位相で静止画を選び、タイムラインで再生します。
+
+SANDBOXに「Fluid & Particles」を配置します。ONでメインキャンバスのグラデーションと既存エフェクトを流体の移動量で歪ませます。初期表示は流体と粒子の合成です。粒子は初期値52,000個です。粒子の色と不透明度はグラデーションランプから取得します。初期設定の「横位置」はキャンバスの左端から右端をランプの0〜100%に対応させます。「ランダム」は誕生時に選んだランプ位置を固定し、「寿命」は誕生から消滅までに左端から右端へ進みます。「ランダム＋寿命」は粒子ごとに選んだ開始位置と終了位置の間を移動します。寿命は2〜1800シミュレーションフレーム（初期値300）。一時停止中は進まず、寿命の変更時は現在のフレームで年齢を再計算します。無彩色もそのまま使います。粒子の縁や効果の強さが低い場合は背景と混ざります。粒子モードは元画像を歪ませず、合成モードは流体で歪ませた画像の上に粒子を重ねます。自動噴射を切っても、噴射の強さと流体への追従の設定に応じて粒子が動きます。パネルで強度や物理パラメータを調整し、停止・再生・リセットできます。パネルを開いて再生中はドラッグで流体を動かせます。折りたたむと変形を続けながらアンカー編集に戻ります。OFFで一時設定とGPU資源を破棄します。WebGPU非対応時は案内を表示し、通常描画を維持します。既存Particlesとは独立し、Preset、タイムライン評価、Thumbnail、オフライン書き出しには含めません。
 
 Effect Stackのレイヤー（Diffuse、Noise、Slit、Stretch、Distort、Mirror、Kaleidoscope、Voronoi、Glass、GlassTile、Datamosh、3D、Texture、Distort Chroma、Ice）を編集する入口はEffect Stackだけとし、TOPバーにはレイヤーごとのタブを表示しません。TOPバーは左から「編集中」項目、`SANDBOX`、`Export`、`Preset`の順に表示します。「編集中」項目は`編集中`のラベルと、Effect Stackで選択中のレイヤー名を表示します。レイヤーのプロパティを開いている間は選択状態で表示し、SANDBOX、Export、Presetを開いているときにclick（ホバー切替が有効な場合はhover）すると、選択中レイヤーのプロパティへ戻ります。`SANDBOX`はモジュールのON／OFFを副ラベルで表示し、`Export`と`Preset`はON／OFFの副ラベルを表示しません。
 
 レイヤーのプロパティモジュールは、見出しにレイヤー名と、そのレイヤーのON／OFFスイッチを表示します。スイッチはEffect Stackの行のトグルと同じ状態を操作します。Postprocess系レイヤー（Stretch、Distort、Mirror、Kaleidoscope、Voronoi、Glass、GlassTile、Datamosh、3D、Texture、Distort Chroma、Ice）を選択した場合も同じ見出しを使い、`Edit Layer`の選択要素とPostprocess全体のON／OFFは表示しません。Effect Stackで`Stretch`を選択すると、Scan Position、Band Height、Height Variance、Variation、Seed、Glowの各パラメータを表示します。プロパティモジュールの内部ID（`diffuse`、`noise`、`slit`、`postprocess`、`sandbox`、`export`、`preset`）は、MCPなどの制御インターフェースから従来どおり指定できます。
 
-SANDBOXの文字色は通常色を使います。`Normal`と`Distort`は独立項目として表示しません。SANDBOXの左パネルには`Edit Layer`の選択要素を表示せず、Cloth、Normal、Prism、Particles、Flow Gradient、Seamless、Shapes、AE Effects、Controllerを枠のない見出し行の一覧で表示します。各行はモジュール名（実験的なモジュールは`Beta`の補助表示）とON／OFFスイッチを持ち、見出しをクリックするとそのモジュールのパラメータを行の下に開きます。同時に開くのは1つだけで、既定ではClothを開きます。状態の文字は読み込み中・準備中・利用不可・Fallbackのようにスイッチで表せない状態のときだけ表示し、OffとAppliedは表示しません。有効なモジュール数の表示はありません。開いている行はPresetへ保存しません。Video MotionはDatamoshレイヤーのmotion sourceとして選択し、動画source/runtimeは別のEffect Stackレイヤー選択で維持します。DistortはEffect Stackで選択し、Effect StackとPostprocess系レイヤーの編集UIにPrism／Particlesの重複入口を表示しません。
+SANDBOXの文字色は通常色を使います。`Normal`と`Distort`は独立項目として表示しません。SANDBOXの左パネルには`Edit Layer`の選択要素を表示せず、Normal、Fluid & Particles、Perlin Particles 3D（V2）、Seamless、Shapes、AE Effects、Controllerを枠のない見出し行の一覧で表示します。各行はモジュール名（実験的なモジュールは`Beta`の補助表示）とON／OFFスイッチを持ち、見出しをクリックするとそのモジュールのパラメータを行の下に開きます。同時に開くのは1つだけで、初期状態ではすべて閉じています。SANDBOXの表示中、TOPバーのホバーでは別のパネルへ切り替えず、クリックで切り替えます。状態の文字は読み込み中・準備中・利用不可・Fallbackのようにスイッチで表せない状態のときだけ表示し、OffとAppliedは表示しません。有効なモジュール数の表示はありません。開いている行はPresetへ保存しません。Video MotionはDatamoshレイヤーのmotion sourceとして選択し、動画source/runtimeは別のEffect Stackレイヤー選択で維持します。DistortはEffect Stackで選択し、Effect StackとPostprocess系レイヤーの編集UIにPrism／Particlesの重複入口を表示しません。
 
 ### UI-011 Diffuseのモードと適応カーブ
 
@@ -128,17 +132,9 @@ SlitのMotionにはLoop／PingPongのInputRadioとOffset Speedだけを表示し
 
 StretchのGlow TintはTweeq InputColor、Postprocess DistortのBrush ModeはTweeq InputRadioで編集します。InputColorの色相Wheel回転は既定感度を0.25とし、必要な利用箇所では`hueWheelSensitivity`で上書きできます。保存値と描画上の意味は変更しません。
 
-### UI-014 SANDBOX Clothの表示設定
-
-SANDBOXで`Cloth`の行を開いた場合、Quality、Surface Wave、Organic Motion、Lighting、Specular、Fresnel、Rampの詳細パラメータを同じ行の下で編集できます。各グループは枠なしの開閉見出しで表示します。ClothモジュールのON/OFFが3D Cloth表示の切替も兼ねます。
-
 ### UI-019 Effect Stack Cone layerと設定
 
 Coneは通常の自由順序`EffectStackKind`として表示し、他レイヤーと同じ選択、ON/OFF、drag、randomize、soloの対象にします。SANDBOXのEdit LayerからConeを除外し、SANDBOXモジュール一覧・アクティブ数には含めません。Coneを選択すると設定を左Postprocessパネル内に表示します。Mapping（Flow／Direct Projection）、Depth（2..30）、Rotation、Texture Repeat、Seam Mode（Mirror Repeat／Edge Weld／Gradient Reapply）、Seam Blend（0..0.5）、Flow Cycles（-30..30）を既存のTweeq数値入力で編集します。Seam Modeのプロパティ名と候補名は言語設定に関係なく`Seam Mode`、`Mirror Repeat`、`Edge Weld`、`Gradient Reapply`と英語で表示します。Gradient Reapplyは直前のstack textureのRGB色場を端色へ補正し、中心サンプルのalphaを保持します。Apex X／Apex Yの数値入力は表示せず、Coneが選択・有効なときCanvas上の単一シアン円形ハンドルで外側まで頂点位置を操作し、補助リング・十字線・内側マーカーは表示しません。リセットボタンで中央へ戻し、頂点の正規化位置は-2..2に制限します。既定のSeam ModeはMirror Repeatです。Direct ProjectionではFlow Cyclesを停止します。Gradient Rampは右サイドバーで前段textureへ適用し、Coneはその色場を維持します。グラデーションアンカー表示の切替はConeの頂点ハンドルにも適用します。照明や背景を変更するコントロールは表示しません。
-
-### UI-021 SANDBOX Flow Gradient
-
-SANDBOXのモジュール一覧には`Flow Gradient`の行を表示し、固定段のON/OFFと設定編集を行えます。Flow GradientはSeed（0..9999整数）、Particle Count（10000..500000、1000刻み）、Curl Scale（0.1..20）、Curl Strength（0..2）、Speed（0..2）、Ribbon Width（0.5..128px）、Stretch（0..8）、Density（0..4）、Trail（0..1）、Contrast（0.1..4）、Flow Opacity（0..1、0.01刻み）、Particle Opacity（0..1、0.01刻み）、Particle Size（0.25..2、0.01刻み）を表示します。Flow Opacityは最終合成、Particle Opacityは各splatのDensity寄与、Particle Sizeは速度方向Ribbonの長さ・幅を調整します。値は共通parameterLimitsとnormalizerで扱います。LoopとLoop Durationは既存Animationの状態を参照し、Flow専用のDurationやDiffusion入力は表示しません。
 
 ### UI-026 Effect Stack Datamosh
 
@@ -279,7 +275,7 @@ Effect Stackの`Texture`レイヤーを選択すると、Postprocessのプロパ
 
 ### 右サイドバーの座標編集
 
-Gradient Rampのミラーの下に、通常6方式ではアンカー、Meshでは頂点の折りたたみ欄を表示する。キャンバスと選択状態を共有し、1点選択時に位置をTweeqのInputPosition（ドラッグパッドとX・Yの数値欄）で編集できる。表示は左上を原点とし、右と下を正とする百分率（0.1%刻み）で、パッドを動かした向きに点が動く。保存値、キーフレーム、タイムラインの値は従来どおり左下原点のままとする。X・Yそれぞれにアニメーション方式とキーの操作を表示し、キーフレーム方式の軸を編集するとキーへ書き込む。Meshの頂点一覧は上の行から表示する。Bezierは選択アンカーに対応する制御点も表示する。方式を切り替えると点の選択を解除する。Freeformは左下の選択点パネルで同じ位置入力を使用する。複数選択時は選択点の相対配置を保って一緒に移動し、いずれかの点がキャンバス端に達した位置で止める。
+Gradient Rampの繰り返しの下に、通常方式ではアンカー、Meshでは頂点の折りたたみ欄を表示する。Freeformへ切り替えると、この欄を滑らかに閉じ、ランプの直下にある点トラックを開く。動きを減らす設定では即時に切り替える。キャンバスと選択状態を共有し、1点選択時に位置をTweeqのInputPosition（ドラッグパッドとX・Yの数値欄）で編集できる。表示は左上を原点とし、右と下を正とする百分率（0.1%刻み）で、パッドを動かした向きに点が動く。保存値、キーフレーム、タイムラインの値は従来どおり左下原点のままとする。X・Yそれぞれにアニメーション方式とキーの操作を表示し、キーフレーム方式の軸を編集するとキーへ書き込む。Meshの頂点一覧は上の行から表示する。Bezierは選択アンカーに対応する制御点も表示する。方式を切り替えると点の選択を解除する。Freeformは左下の選択点パネルで同じ位置入力を使用する。複数選択時は選択点の相対配置を保って一緒に移動し、いずれかの点がキャンバス端に達した位置で止める。
 
 ### 色見本と複数点の操作
 

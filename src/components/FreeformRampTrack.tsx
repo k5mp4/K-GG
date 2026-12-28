@@ -4,6 +4,7 @@ import { useLanguage } from '../i18n/LanguageProvider';
 import { MAX_POINTS, emptiestSpot, point, rampLanes, shiftRampPositions, widestRampGap } from '../lib/freeform';
 import { pointStyle } from './gradientHandles';
 import { SliderField } from './SliderField';
+import { Collapsible } from './Collapsible';
 import { useFreeformPoints } from './useFreeformPoints';
 
 const LANES = 2;
@@ -70,8 +71,8 @@ export function FreeformRampTrack({ inset }: { inset: number }) {
   }
 
   return (
-    <div className="space-y-1.5 text-xs text-k-text">
-      <div className="flex items-center justify-between gap-2">
+    <div className="text-xs text-k-text">
+      <div className="mb-1.5 flex items-center justify-between gap-2">
         <span className="text-k-label">
           {ja ? '点' : 'Points'}{' '}
           <span className="tabular-nums text-tab-inactive">{points.length} / {MAX_POINTS}</span>
@@ -140,18 +141,23 @@ export function FreeformRampTrack({ inset }: { inset: number }) {
           );
         })}
       </div>
-      {active && (
-        <SliderField
-          compact
-          label={ja ? 'ランプ位置' : 'Ramp position'}
-          value={active.rampPosition}
-          min={0}
-          max={1}
-          step={0.001}
-          format={(v) => (v * 100).toFixed(1) + '%'}
-          onChange={(v) => save(shiftRampPositions(points, selected, selected[selected.length - 1], v))}
-        />
-      )}
+      <Collapsible isOpen={Boolean(active)} duration={0.22}>
+        <div className="pt-1.5">
+          <SliderField
+            compact
+            disabled={!active}
+            label={ja ? 'ランプ位置' : 'Ramp position'}
+            value={active?.rampPosition ?? 0}
+            min={0}
+            max={1}
+            step={0.001}
+            format={(v) => (v * 100).toFixed(1) + '%'}
+            onChange={(v) => {
+              if (active) save(shiftRampPositions(points, selected, selected[selected.length - 1], v));
+            }}
+          />
+        </div>
+      </Collapsible>
     </div>
   );
 }

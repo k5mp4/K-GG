@@ -39,6 +39,11 @@ export const GLASS_DEFAULTS = {
   mix: getParameterDefault('postprocess.glassMix'),
   evolution: getParameterDefault('postprocess.glassEvolution'),
   motion: getParameterDefault('postprocess.glassMotion'),
+  cycles: getParameterDefault('postprocess.glassCycles'),
+  lightMotion: getParameterDefault('postprocess.glassLightMotion'),
+  caustics: getParameterDefault('postprocess.glassCaustics'),
+  thickness: getParameterDefault('postprocess.glassThickness'),
+  iridescence: getParameterDefault('postprocess.glassIridescence'),
 } as const;
 
 export const GLASS_V2_COLOR_DEFAULTS = {
@@ -47,6 +52,52 @@ export const GLASS_V2_COLOR_DEFAULTS = {
   transmissionTint: '#FFFFFF',
   highlightTint: '#FFFFFF',
 } as const;
+
+/** Values of `u_glassSurfaceType`; glass-motion.glsl names the ones from 2 up. */
+export const GLASS_SURFACE_TYPE_INDEX: Record<GlassSurfaceType, number> = {
+  organic: 0,
+  ripple: 1,
+  flow: 2,
+  melt: 3,
+  slab: 4,
+  fluted: 5,
+  liquid: 6,
+  sheets: 7,
+  cellophane: 8,
+};
+
+export type GlassMotionSurfaceType = Exclude<GlassSurfaceType, 'organic' | 'ripple'>;
+
+export function isGlassMotionSurface(surface: GlassSurfaceType): surface is GlassMotionSurfaceType {
+  return GLASS_SURFACE_TYPE_INDEX[surface] >= GLASS_SURFACE_TYPE_INDEX.flow;
+}
+
+const NOISE_SURFACES: readonly GlassSurfaceType[] = ['organic', 'flow', 'melt'];
+
+/** Whether a Glass parameter changes the picture for the selected surface. */
+export function isGlassParameterUsed(field: string, surface: GlassSurfaceType): boolean {
+  if (field.startsWith('glassRipple')) return surface === 'ripple';
+  const moving = isGlassMotionSurface(surface);
+  switch (field) {
+    case 'glassScale':
+    case 'glassStretch':
+    case 'glassRotation':
+    case 'glassWarp':
+    case 'glassMotion': return surface !== 'ripple';
+    case 'glassSeed': return surface !== 'ripple' && surface !== 'fluted';
+    case 'glassComplexity': return NOISE_SURFACES.includes(surface);
+    case 'glassNoiseInfluence': return !moving;
+    case 'glassCycles':
+    case 'glassLightMotion': return moving;
+    case 'glassCaustics': return ['flow', 'melt', 'slab', 'liquid'].includes(surface);
+    case 'glassThickness': return surface === 'slab' || surface === 'sheets';
+    case 'glassIridescence': return surface === 'liquid' || surface === 'cellophane';
+    default: return true;
+  }
+}
+
+/** Largest sample offsets of glass-motion.glsl; keep in step with its GLASS_MOTION_*_GAIN constants. */
+const GLASS_MOTION_GAIN = { refraction: 2.5, chromatic: 1.5, roughness: 2, flutedScatter: 6 } as const;
 
 export type GlassRenderParameters = {
   scale: number;
@@ -69,6 +120,11 @@ export type GlassRenderParameters = {
   mix: number;
   evolution: number;
   motion: number;
+  cycles: number;
+  lightMotion: number;
+  caustics: number;
+  thickness: number;
+  iridescence: number;
 };
 
 export type GlassV2ColorParameters = {
@@ -113,6 +169,11 @@ export function normalizeGlassRenderParameters(
     | 'glassMix'
     | 'glassEvolution'
     | 'glassMotion'
+    | 'glassCycles'
+    | 'glassLightMotion'
+    | 'glassCaustics'
+    | 'glassThickness'
+    | 'glassIridescence'
   >> = {},
 ): GlassRenderParameters {
   return {
@@ -140,6 +201,11 @@ export function normalizeGlassRenderParameters(
     mix: clampParameter(config.glassMix, GLASS_DEFAULTS.mix, getParameterLimit('postprocess.glassMix')),
     evolution: clampParameter(config.glassEvolution, GLASS_DEFAULTS.evolution, getParameterLimit('postprocess.glassEvolution')),
     motion: clampParameter(config.glassMotion, GLASS_DEFAULTS.motion, getParameterLimit('postprocess.glassMotion')),
+    cycles: clampParameter(config.glassCycles, GLASS_DEFAULTS.cycles, getParameterLimit('postprocess.glassCycles')),
+    lightMotion: clampParameter(config.glassLightMotion, GLASS_DEFAULTS.lightMotion, getParameterLimit('postprocess.glassLightMotion')),
+    caustics: clampParameter(config.glassCaustics, GLASS_DEFAULTS.caustics, getParameterLimit('postprocess.glassCaustics')),
+    thickness: clampParameter(config.glassThickness, GLASS_DEFAULTS.thickness, getParameterLimit('postprocess.glassThickness')),
+    iridescence: clampParameter(config.glassIridescence, GLASS_DEFAULTS.iridescence, getParameterLimit('postprocess.glassIridescence')),
   };
 }
 
@@ -192,7 +258,11 @@ export function isGlassOpticallyIdentity(
   postprocess: PostprocessConfig | null | undefined,
 ): boolean {
   const params = normalizeGlassRenderParameters(postprocess ?? {});
-  return params.mix <= GLASS_ZERO_EPSILON || (
+  if (params.mix <= GLASS_ZERO_EPSILON) return true;
+  // The moving surfaces also shade the glass body and gather light, so zeroed
+  // offsets and highlights do not make them invisible.
+  if (isGlassMotionSurface(params.surfaceType)) return false;
+  return (
     params.refraction <= GLASS_ZERO_EPSILON &&
     params.chromaticAberration <= GLASS_ZERO_EPSILON &&
     params.roughness <= GLASS_ZERO_EPSILON &&
@@ -214,6 +284,16 @@ export function getPostprocessStackSamplePadding(
     ? 0
     : (() => {
         const params = normalizeGlassRenderParameters(postprocess);
+        if (isGlassMotionSurface(params.surfaceType)) {
+          const roughnessGain = params.surfaceType === 'fluted'
+            ? GLASS_MOTION_GAIN.flutedScatter
+            : GLASS_MOTION_GAIN.roughness;
+          return Math.ceil(
+            params.refraction * GLASS_MOTION_GAIN.refraction
+            + params.chromaticAberration * GLASS_MOTION_GAIN.chromatic
+            + params.roughness * roughnessGain,
+          ) + 2;
+        }
         // Match the fallback's IOR gain when sizing the source margin for tiled
         // reads; the factor reaches its 3x bound at the maximum IOR.
         const iorScale = Math.max(0, Math.min(3, (params.ior - 1) / 0.5));

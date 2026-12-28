@@ -6,6 +6,7 @@ import {
   GLASS_V2_COLOR_DEFAULTS,
   getPostprocessStackSamplePadding,
   isGlassOpticallyIdentity,
+  isGlassParameterUsed,
   normalizeGlassRenderParameters,
   normalizeGlassV2ColorParameters,
   smoothGlassNoiseBlend,
@@ -249,5 +250,49 @@ describe('isGlassOpticallyIdentity', () => {
   it('keeps a single active optical term on the Glass path', () => {
     expect(isGlassOpticallyIdentity(glassConfig({ glassRefraction: 1 }))).toBe(false);
     expect(isGlassOpticallyIdentity(glassConfig({ glassHighlight: 0.01 }))).toBe(false);
+  });
+});
+
+describe('moving Glass surfaces', () => {
+  const MOVING = ['flow', 'melt', 'slab', 'fluted', 'liquid', 'sheets', 'cellophane'] as const;
+
+  it('normalizes their parameters and rejects unknown surfaces', () => {
+    expect(normalizeGlassRenderParameters({})).toMatchObject({
+      surfaceType: 'organic', cycles: 1, lightMotion: 0.6, caustics: 0.5, thickness: 0.5, iridescence: 0.5,
+    });
+    expect(normalizeGlassRenderParameters({
+      glassSurfaceType: 'liquid', glassCycles: 2.6, glassLightMotion: 4, glassCaustics: -1, glassThickness: Number.NaN,
+    })).toMatchObject({ surfaceType: 'liquid', cycles: 3, lightMotion: 1, caustics: 0, thickness: 0.5 });
+    expect(normalizeGlassRenderParameters({ glassSurfaceType: 'unknown' as never }).surfaceType).toBe('organic');
+  });
+
+  it.each([
+    ['organic', ['glassNoiseInfluence', 'glassComplexity'], ['glassCycles', 'glassCaustics']],
+    ['ripple', ['glassRippleDepth', 'glassNoiseInfluence'], ['glassScale', 'glassCycles']],
+    ['flow', ['glassComplexity', 'glassCycles', 'glassCaustics'], ['glassNoiseInfluence', 'glassThickness', 'glassIridescence']],
+    ['melt', ['glassComplexity', 'glassCycles', 'glassCaustics'], ['glassNoiseInfluence', 'glassThickness', 'glassIridescence']],
+    ['slab', ['glassThickness', 'glassSeed'], ['glassComplexity', 'glassIridescence']],
+    ['fluted', ['glassScale', 'glassLightMotion'], ['glassSeed', 'glassCaustics', 'glassThickness']],
+    ['liquid', ['glassIridescence', 'glassSeed'], ['glassComplexity', 'glassThickness', 'glassRippleDepth']],
+    ['sheets', ['glassThickness', 'glassSeed', 'glassCycles'], ['glassComplexity', 'glassCaustics', 'glassIridescence']],
+    ['cellophane', ['glassIridescence', 'glassSeed', 'glassCycles'], ['glassComplexity', 'glassCaustics', 'glassThickness']],
+  ] as const)('names the parameters %s uses', (surface, used, unused) => {
+    for (const field of used) expect(isGlassParameterUsed(field, surface), field).toBe(true);
+    for (const field of unused) expect(isGlassParameterUsed(field, surface), field).toBe(false);
+    expect(isGlassParameterUsed('glassRefraction', surface)).toBe(true);
+  });
+
+  it.each(MOVING)('stays visible for %s until Mix is 0', surface => {
+    const flat = { glassRefraction: 0, glassChromaticAberration: 0, glassRoughness: 0, glassHighlight: 0 };
+    expect(isGlassOpticallyIdentity(glassConfig({ ...flat, glassSurfaceType: surface }))).toBe(false);
+    expect(isGlassOpticallyIdentity(glassConfig({ glassSurfaceType: surface, glassMix: 0 }))).toBe(true);
+  });
+
+  it.each(MOVING)('reserves the largest sample offset of %s for tiles', surface => {
+    const pipeline = createDefaultEffectPipeline();
+    pipeline.effectStack = updateEffectStackLayer(pipeline.effectStack, 'glass', { enabled: true });
+    const scatter = surface === 'fluted' ? 9 : 3;
+    expect(getPostprocessStackSamplePadding(glassConfig({ glassSurfaceType: surface }), pipeline))
+      .toBe(Math.ceil(32 * 2.5 + 4 * 1.5 + scatter) + 2);
   });
 });

@@ -10,6 +10,59 @@ const useInkStyle = (page: Page) => page.addInitScript(() => localStorage.setIte
 /** Every value the Noise type takes, including ones it only passes through. */
 const recordedTypes = (page: Page) => page.evaluate(() => (window as Window & { __types?: string[] }).__types);
 
+test('gradient type controls stay in place as Ramp settings expand', async ({ page, browserErrors: _browserErrors }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await waitForE2EBridge(page);
+
+  const panel = page.locator('#gradient-ramp-content');
+  const linear = panel.getByRole('radio', { name: /^Linear:/ });
+  const editor = panel.getByRole('button', { name: 'Open Gradient Ramp editor' });
+  const shape = panel.getByLabel('Radial shape');
+  const freeformTrack = panel.getByRole('group', { name: 'Freeform ramp positions' });
+  const stopActions = panel.getByRole('group', { name: 'Ramp stop controls' });
+  const mirror = stopActions.getByRole('button', { name: 'Mirror', exact: true });
+  const restore = stopActions.getByRole('button', { name: 'Restore the state before shuffling' });
+
+  await expect(linear).toHaveAttribute('aria-checked', 'true');
+  await expect(shape).toBeHidden();
+  await expect(freeformTrack).toBeHidden();
+  expect((await linear.boundingBox())!.y - (await editor.boundingBox())!.y).toBeLessThan(36);
+  const typeRowY = (await linear.boundingBox())!.y;
+
+  await panel.getByRole('radio', { name: /^Radial:/ }).click();
+  await shape.selectOption('diamond');
+  await expect(panel.getByRole('radio', { name: /^Radial:/ })).toHaveAttribute('aria-checked', 'true');
+
+  const animated = await panel.getByRole('radio', { name: /^Freeform:/ }).evaluate(async (button: HTMLButtonElement) => {
+    button.click();
+    await Promise.resolve();
+    return button.closest('#gradient-ramp-content')!.getAnimations({ subtree: true }).some(animation => {
+      const keyframes = (animation.effect as KeyframeEffect).getKeyframes();
+      return keyframes[0]?.height === '0px' && Number.parseFloat(String(keyframes.at(-1)?.height)) > 0;
+    });
+  });
+  expect(animated).toBe(true);
+  await expect(shape).toBeHidden();
+  await expect(freeformTrack).toBeVisible();
+  expect((await linear.boundingBox())!.y).toBeCloseTo(typeRowY, 0);
+
+  await mirror.click();
+  await expect(mirror).toHaveAttribute('aria-pressed', 'true');
+  await expect(restore).toBeDisabled();
+  const mirrorBox = await mirror.boundingBox();
+  const deleteStop = stopActions.getByRole('button', { name: 'Delete selected stop' });
+  expect(mirrorBox!.y).toBeCloseTo((await deleteStop.boundingBox())!.y, 0);
+  await stopActions.getByRole('button', { name: 'Shuffle', exact: true }).click();
+  await expect(restore).toBeEnabled();
+  expect(await mirror.boundingBox()).toEqual(mirrorBox);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await linear.click();
+  await expect(freeformTrack).toBeHidden();
+  await expect(mirror).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('a text dropdown changes the setting only for a clicked option or Enter', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await waitForE2EBridge(page);

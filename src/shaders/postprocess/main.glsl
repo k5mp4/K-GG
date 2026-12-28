@@ -10,6 +10,13 @@ void main() {
   vec2 globalCoord = gl_FragCoord.xy + safeTileOffset;
   vec2 globalUv = globalCoord / safeFullResolution;
 #if !defined(KGG_GLASS_ONLY) && !defined(KGG_PRISM_ONLY)
+#if defined(KGG_STACK_CORE_NO_NOISE)
+  // One call site for the Diffuse layer and for Diffuse directly before Slit.
+  if (u_effectEnabled && diffusePicksColor() && (u_effectMode == 6 || (u_effectMode == 8 && u_stackSlitDiffuseAfter))) {
+    gl_FragColor = diffusePickAtUv(u_effectMode == 8 ? stackSlitUv(globalUv, globalCoord) : globalUv, globalCoord);
+    return;
+  }
+#endif
   if (u_effectEnabled && u_effectMode == 6) {
     // Ordered Dither and ASCII take a cell-center source sample. ASCII needs it
     // so every pixel of a cell picks the same glyph instead of mixing glyph
@@ -99,6 +106,16 @@ void main() {
 #else
   if (u_effectEnabled && (u_effectMode == 5 || u_effectMode == 9)) {
 #endif
+#if defined(KGG_GLASS_SURFACE)
+    gl_FragColor = glassMotion(globalUv, globalCoord);
+    return;
+#else
+#if !defined(KGG_GLASS_ONLY)
+    if (glassUsesMotionSurface()) {
+      gl_FragColor = glassMotion(globalUv, globalCoord);
+      return;
+    }
+#endif
     // Glass is an identity operation when its mix or all optical terms are
     // disabled. Avoid evaluating the four-point height field in that case;
     // this is common while editing the stack and prevents needless unstable
@@ -125,6 +142,7 @@ void main() {
       : organicGlass(globalUv, globalCoord);
 #endif
     return;
+#endif
   }
 #endif
 #if !defined(KGG_GLASS_ONLY) && !defined(KGG_PRISM_ONLY)

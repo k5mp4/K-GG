@@ -19,6 +19,7 @@ import { onPresetCommitted } from '../../lib/applyPreset';
 import { renderBridge } from '../../lib/renderBridge';
 import { isSurfacePatternType } from '../../lib/surfacePatterns';
 import { prefetchEffectStackLayer } from '../../lib/shaderWarmup';
+import { getGlassProgramKey } from '../../lib/webglShaderSources';
 import { useGradientStore, type GradientStore } from '../../store/gradientStore';
 import type { EffectStackKind, PostprocessStackKind } from '../../types/distortion';
 import { isBasicEffectStackKind } from './effectStackGenres';
@@ -65,6 +66,7 @@ function viewInput(document: GradientStore, controller: ControllerState) {
   return {
     effectPipeline: document.effectPipeline,
     noiseIsPattern: isSurfacePatternType(document.noiseDistortion.type),
+    glassProgramKey: getGlassProgramKey(document.postprocess.glassSurfaceType),
     normalMapEnabled: document.normalMap.enabled,
     imageGradientEnabled: document.imageGradient.enabled,
     ...controller,

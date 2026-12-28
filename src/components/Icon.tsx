@@ -23,6 +23,7 @@ export type IconName =
   | 'lastPage'
   | 'list'
   | 'memory'
+  | 'mirror'
   | 'pause'
   | 'play'
   | 'progress'
@@ -84,6 +85,7 @@ const PATHS: Record<IconName, string[]> = {
     'M1 9h3',
     'M1 14h3',
   ],
+  mirror: ['M12 3v18', 'M9 6 3 17h6z', 'm6 0 6 11h-6z'],
   pause: ['M9 5v14', 'M15 5v14'],
   play: ['m8 5 11 7-11 7Z'],
   progress: ['M21 12a9 9 0 1 1-5.3-8.2'],

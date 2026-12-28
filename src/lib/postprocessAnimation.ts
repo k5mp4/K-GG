@@ -1,8 +1,17 @@
 import type { EffectPipelineConfig, PostprocessConfig } from '../types/distortion';
 import { getActivePostprocessStackLayers } from './postprocessStack';
 import { isEffectStackLayerEnabled } from './effectPipeline';
+import { isGlassMotionSurface } from './glass';
 
 function glassNeedsTimeAnimation(postprocess: PostprocessConfig): boolean {
+  if (isGlassMotionSurface(postprocess.glassSurfaceType)) {
+    // Melt always falls, and Fluted ribs and Sheets always advance; Motion only shapes them.
+    return postprocess.glassSurfaceType === 'melt'
+      || postprocess.glassSurfaceType === 'fluted'
+      || postprocess.glassSurfaceType === 'sheets'
+      || postprocess.glassMotion > 0
+      || (postprocess.glassLightMotion > 0 && postprocess.glassHighlight > 0);
+  }
   const noiseMoves = Number.isFinite(postprocess.glassNoiseInfluence) && postprocess.glassNoiseInfluence > 0;
   if (postprocess.glassSurfaceType === 'ripple') {
     const rippleMoves = Number.isFinite(postprocess.glassRippleDepth) && postprocess.glassRippleDepth > 0;
