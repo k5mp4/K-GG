@@ -79,7 +79,7 @@ export function PresetContextMenu({ x, y, count, name, folders, currentFolderId,
       onKeyDown={moveFocus}
       onContextMenu={event => event.preventDefault()}
       style={{ left: position.left, top: position.top }}
-      className="fixed z-50 flex max-h-[70vh] w-56 flex-col border border-k-border bg-k-bg py-1 text-k-text shadow-xl"
+      className="kgg-popover-in fixed z-50 flex max-h-[70vh] w-56 flex-col border border-k-border bg-k-bg py-1 text-k-text shadow-xl"
     >
       <p className="truncate px-3 py-1 text-[10px] text-tab-inactive">{count > 1 ? t('preset.selectedCount', { count }) : name}</p>
       <button type="button" role="menuitem" onClick={onDelete} className={`${itemClass} text-red-400`}>

@@ -33,7 +33,7 @@ export function PropertyModulesSettingsPanel({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-10">
       <div
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+        className="kgg-modal-backdrop-in absolute inset-0 bg-black/60 backdrop-blur-sm"
         onClick={onClose}
       />
 
@@ -41,7 +41,7 @@ export function PropertyModulesSettingsPanel({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden border border-k-control bg-k-surface shadow-2xl animate-in fade-in zoom-in duration-200"
+        className="kgg-modal-panel-in relative flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden border border-k-control bg-k-surface shadow-2xl"
       >
         <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between border-b border-k-control bg-k-surface p-4">
           <h2 id={titleId} className="flex items-center gap-2 text-lg font-display font-bold text-k-text">

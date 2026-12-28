@@ -18,6 +18,7 @@ import { ShapesPanel } from './ShapesPanel';
 import { SimulationPanel } from './SimulationPanel';
 import { setSimulationEnabled, useSimulationStore } from '../store/simulationStore';
 import { Toggle } from './Toggle';
+import { Collapsible } from './Collapsible';
 import type { RenderViewMode } from '../types/renderView';
 
 type SandboxProgramKey = 'normalMap' | 'prism' | 'particles' | 'flowGradient' | 'flowSplat' | 'flowTrail' | 'flowComposite' | 'cloth' | 'seamless' | 'shapes';
@@ -96,11 +97,11 @@ function SandboxModule({
           onChange={onToggleEnabled}
         />
       </div>
-      {open && (
+      <Collapsible isOpen={open} duration={0.22} unmountOnClose>
         <div id={contentId} className="pb-4 pt-1">
           {children}
         </div>
-      )}
+      </Collapsible>
     </section>
   );
 }

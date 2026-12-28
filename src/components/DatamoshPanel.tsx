@@ -18,6 +18,7 @@ import {
   type DatamoshMixMode,
   type DatamoshMotionSource,
 } from '../types/datamosh';
+import { Collapsible } from './Collapsible';
 import { CustomSelect } from './CustomSelect';
 import { SliderField } from './SliderField';
 import { Toggle } from './Toggle';
@@ -273,8 +274,12 @@ export function DatamoshPanel() {
             {field('Threshold', 'pixelStretchThreshold', percent)}
             {field('Length Variance', 'pixelStretchVariance', percent)}
             {field('Curl', 'pixelStretchCurl', percent)}
-            {datamosh.pixelStretchCurl > 0 ? field('Curl Scale', 'pixelStretchCurlScale', value => value.toFixed(2)) : null}
-            {datamosh.pixelStretchCurl > 0 ? field('Curl Loops', 'pixelStretchCurlLoops', value => `${Math.round(value)}`) : null}
+            <Collapsible isOpen={datamosh.pixelStretchCurl > 0} duration={0.2} unmountOnClose>
+              <div className="space-y-2.5">
+                {field('Curl Scale', 'pixelStretchCurlScale', value => value.toFixed(2))}
+                {field('Curl Loops', 'pixelStretchCurlLoops', value => `${Math.round(value)}`)}
+              </div>
+            </Collapsible>
           </div>
         ) : (
           <div className="space-y-2.5" data-datamosh-video-source>
@@ -308,7 +313,7 @@ export function DatamoshPanel() {
                 {showDebug ? 'Hide' : 'Show'}
               </button>
             </div>
-            {showDebug && (
+            <Collapsible isOpen={showDebug} duration={0.2} unmountOnClose>
               <div data-video-motion-debug>
                 <canvas
                   ref={debugCanvasRef}
@@ -328,7 +333,7 @@ export function DatamoshPanel() {
                   <span>Mapped <b className="text-k-strong/80">{mapVideoMotionTimelineTime(timelineTime, videoRef.current?.duration ?? 0).toFixed(2)}s</b></span>
                 </div>
               </div>
-            )}
+            </Collapsible>
           </div>
         )}
         {field('Block Size', 'blockSize', value => `${Math.round(value)}px`)}

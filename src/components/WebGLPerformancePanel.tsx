@@ -93,7 +93,7 @@ export function WebGLPerformancePanel({ profiler, canvas, onBenchmarkFrame }: Pr
         </button>
       )}
       {open && (
-        <section style={{ pointerEvents: 'auto', position: 'absolute', top: 42, right: 10, width: 'min(380px, calc(100% - 20px))', maxHeight: 'min(72vh, 600px)', overflow: 'auto', border: '1px solid rgba(123,255,209,0.24)', borderRadius: 6, background: 'rgba(5, 12, 14, 0.9)', backdropFilter: 'blur(8px)', color: '#dcfff4', boxShadow: '0 18px 48px rgba(0,0,0,0.38)', fontSize: 11 }}>
+        <section className="kgg-popover-in" style={{ pointerEvents: 'auto', position: 'absolute', top: 42, right: 10, width: 'min(380px, calc(100% - 20px))', maxHeight: 'min(72vh, 600px)', overflow: 'auto', border: '1px solid rgba(123,255,209,0.24)', borderRadius: 6, background: 'rgba(5, 12, 14, 0.9)', backdropFilter: 'blur(8px)', color: '#dcfff4', boxShadow: '0 18px 48px rgba(0,0,0,0.38)', fontSize: 11 }}>
           <div style={{ display: 'flex', gap: 3, flexWrap: 'wrap', padding: 7, borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
             {tabs.map(([value, label]) => (
               <button key={value} type="button" onClick={() => setTab(value)} style={{ border: 0, borderRadius: 3, background: tab === value ? '#a9ffe4' : 'rgba(255,255,255,0.07)', color: tab === value ? '#061410' : '#b5cfc7', padding: '5px 7px', fontSize: 10, cursor: 'pointer' }}>{label}</button>

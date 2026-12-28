@@ -1,20 +1,17 @@
 import type { KeyboardEvent, MouseEvent, PointerEvent } from 'react';
 import { applicationCommands as commands } from '../application/commands';
 import { useLanguage } from '../i18n/LanguageProvider';
-import { MAX_POINTS, emptiestSpot, point, rampLanes, shiftRampPositions, widestRampGap } from '../lib/freeform';
+import { MAX_POINTS, emptiestSpot, point, shiftRampPositions, widestRampGap } from '../lib/freeform';
 import { pointStyle } from './gradientHandles';
-import { SliderField } from './SliderField';
 import { useFreeformPoints } from './useFreeformPoints';
 
-const LANES = 2;
-const LANE_HEIGHT = 18;
+const TRACK_HEIGHT = 28;
 
 /** Shows where each Freeform point reads the ramp above it. `inset` is the ramp's own side margin in px. */
 export function FreeformRampTrack({ inset }: { inset: number }) {
   const ja = useLanguage().language === 'ja';
-  const { colors, points, selected, active, select, save, add, remove } = useFreeformPoints();
+  const { colors, points, selected, select, save, add, remove } = useFreeformPoints();
   const full = points.length >= MAX_POINTS;
-  const lanes = rampLanes(points.map((p) => p.rampPosition), LANES);
 
   const addAt = (rampPosition: number) => {
     const [x, y] = emptiestSpot(points);
@@ -104,7 +101,7 @@ export function FreeformRampTrack({ inset }: { inset: number }) {
             : 'Drag to move, click an empty area to add a point, arrow keys move by 0.1% (Shift 1%)'
         }
         className={`relative touch-none bg-k-field/60 ${full ? '' : 'cursor-crosshair'}`}
-        style={{ height: LANES * LANE_HEIGHT + 4 }}
+        style={{ height: TRACK_HEIGHT }}
         onClick={(e: MouseEvent<HTMLDivElement>) => {
           if (e.target === e.currentTarget && !full && e.detail < 2) {
             addAt(Number(positionAt(e.currentTarget, e.clientX).toFixed(3)));
@@ -126,12 +123,11 @@ export function FreeformRampTrack({ inset }: { inset: number }) {
               aria-valuetext={percent}
               data-selected={isSelected}
               title={(ja ? '点 ' : 'Point ') + (i + 1) + ' · ' + percent}
-              className="absolute -translate-x-1/2 cursor-ew-resize touch-none focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge"
+              className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize touch-none focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge"
               style={{
                 ...pointStyle(isSelected, colors[i].color),
                 boxSizing: 'content-box',
                 left: `calc(${inset}px + (100% - ${inset * 2}px) * ${p.rampPosition})`,
-                top: 3 + lanes[i] * LANE_HEIGHT,
                 zIndex: isSelected ? 1 : 0,
               }}
               onPointerDown={(e) => startDrag(e, i)}
@@ -140,18 +136,6 @@ export function FreeformRampTrack({ inset }: { inset: number }) {
           );
         })}
       </div>
-      {active && (
-        <SliderField
-          compact
-          label={ja ? 'ランプ位置' : 'Ramp position'}
-          value={active.rampPosition}
-          min={0}
-          max={1}
-          step={0.001}
-          format={(v) => (v * 100).toFixed(1) + '%'}
-          onChange={(v) => save(shiftRampPositions(points, selected, selected[selected.length - 1], v))}
-        />
-      )}
     </div>
   );
 }

@@ -6,8 +6,13 @@ export function useDisclosureAnimation(
   open: boolean,
   duration = 300,
   marginBottom = 0,
+  onClosed?: () => void,
 ) {
   const initialized = useRef(false);
+  const onClosedRef = useRef(onClosed);
+  useLayoutEffect(() => {
+    onClosedRef.current = onClosed;
+  });
   useLayoutEffect(() => {
     const node = ref.current;
     if (!node) return;
@@ -21,6 +26,7 @@ export function useDisclosureAnimation(
     const finish = () => {
       node.style.display = open ? 'block' : 'none';
       node.style.overflow = open ? '' : 'hidden';
+      if (!open) onClosedRef.current?.();
     };
     if (!initialized.current || !node.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       initialized.current = true;

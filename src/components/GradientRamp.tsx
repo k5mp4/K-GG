@@ -1626,7 +1626,9 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
         )}
         {renderRampHover('modal')}
       </div>
-      {gradient.gradientType === 'freeform' && <FreeformRampTrack inset={RAMP_EDGE_PAD} />}
+      <Collapsible isOpen={gradient.gradientType === 'freeform'} duration={0.2} unmountOnClose>
+        <FreeformRampTrack inset={RAMP_EDGE_PAD} />
+      </Collapsible>
 
       {/* Mirror モード */}
       <div className="flex items-center justify-between">
@@ -1884,7 +1886,9 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
             )}
             {renderRampHover('sidebar')}
           </div>
-          {gradient.gradientType === 'freeform' && <FreeformRampTrack inset={RAMP_EDGE_PAD} />}
+          <Collapsible isOpen={gradient.gradientType === 'freeform'} duration={0.2} unmountOnClose>
+            <FreeformRampTrack inset={RAMP_EDGE_PAD} />
+          </Collapsible>
 
           {/* ストップ操作 */}
           <div className="space-y-3">
@@ -1944,7 +1948,7 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
             </button>
           </div>
 
-          {interpolation === 'variable' && (
+          <Collapsible isOpen={interpolation === 'variable'} duration={0.2} unmountOnClose>
             <div className="group/row">
               <div className="mb-1.5 flex items-center justify-between">
                 <label className="select-none cursor-default font-body text-xs text-k-label">{localizeUiLabel('Variable', language)}</label>
@@ -1975,7 +1979,7 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
                 />
               </div>
             </div>
-          )}
+          </Collapsible>
 
           <SliderField
             label={t('gradient.repeat')}

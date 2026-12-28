@@ -7,6 +7,7 @@ import { normalizeBoundaryCurves, type BoundaryCurve } from '../lib/boundaryCurv
 import { useGradientStore } from '../store/gradientStore';
 import { arrangePoints } from '../lib/gradientLayout';
 import { PointLayoutControls } from './PointLayoutControls';
+import { Collapsible } from './Collapsible';
 import { GradientMarquee } from './GradientMarquee';
 import { useFreeformPoints } from './useFreeformPoints';
 import { SliderField } from './SliderField';
@@ -26,6 +27,7 @@ const setDragging = (active: boolean) => commands.setIsGradientAnchorDragging(ac
 export function FreeformPanel() {
   const { transformSelection } = useGradientTransform();
   const { points, selected, active, update, add, remove, save } = useFreeformPoints();
+  const [motionOpen, setMotionOpen] = useState(false);
   const ja = useLanguage().language === 'ja';
   const fields = [
     ['rampPosition', ja ? 'ランプ位置' : 'Ramp position', 0, 1, 0.001],
@@ -108,28 +110,51 @@ export function FreeformPanel() {
               onChange={(v) => update({ [key]: v })}
             />
           ))}
-          <details>
-            <summary className="cursor-pointer py-1">{ja ? 'ループアニメーション' : 'Loop motion'}</summary>
-            {(['drift', 'pulse', 'morph', 'cycles'] as const).map((key, i) => (
-              <SliderField
-                compact
-                key={key}
-                label={
-                  (ja ? ['移動', '脈動', '形状変化', '周期数'] : ['Drift', 'Pulse', 'Morph', 'Cycles'])[i]
-                }
-                value={active[key] ?? (key === 'cycles' ? 1 : 0)}
-                min={key === 'cycles' ? 1 : 0}
-                max={key === 'cycles' ? 8 : key === 'drift' ? 0.5 : 1}
-                step={key === 'cycles' ? 1 : 0.01}
-                onChange={(v) => update({ [key]: v })}
-              />
-            ))}
-            <p className="text-tab-inactive">
-              {ja
-                ? 'アニメーションをオンにして再生。点は編集前の基準位置を表示。'
-                : 'Enable animation and play. Handles show base positions.'}
-            </p>
-          </details>
+          <div>
+            <button
+              type="button"
+              aria-expanded={motionOpen}
+              onClick={() => setMotionOpen((v) => !v)}
+              className="flex w-full items-center gap-1.5 bg-transparent px-0 py-1 text-left text-xs text-k-text focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge"
+            >
+              <svg
+                className={`h-3 w-3 shrink-0 transition-transform duration-200 ${motionOpen ? 'rotate-180 text-k-accent-text' : 'text-tab-inactive'}`}
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m4 6 4 4 4-4" />
+              </svg>
+              <span>{ja ? 'ループアニメーション' : 'Loop motion'}</span>
+            </button>
+            <Collapsible isOpen={motionOpen} duration={0.2} unmountOnClose>
+              <div className="space-y-2 pt-1">
+                {(['drift', 'pulse', 'morph', 'cycles'] as const).map((key, i) => (
+                  <SliderField
+                    compact
+                    key={key}
+                    label={
+                      (ja ? ['移動', '脈動', '形状変化', '周期数'] : ['Drift', 'Pulse', 'Morph', 'Cycles'])[i]
+                    }
+                    value={active[key] ?? (key === 'cycles' ? 1 : 0)}
+                    min={key === 'cycles' ? 1 : 0}
+                    max={key === 'cycles' ? 8 : key === 'drift' ? 0.5 : 1}
+                    step={key === 'cycles' ? 1 : 0.01}
+                    onChange={(v) => update({ [key]: v })}
+                  />
+                ))}
+                <p className="text-tab-inactive">
+                  {ja
+                    ? 'アニメーションをオンにして再生。点は編集前の基準位置を表示。'
+                    : 'Enable animation and play. Handles show base positions.'}
+                </p>
+              </div>
+            </Collapsible>
+          </div>
           <div className="flex justify-between">
             <button onClick={() => update({ arms: point(0, 0, '').arms, rotation: 0, radius: 0.28 })}>
               {ja ? '形状リセット' : 'Reset shape'}

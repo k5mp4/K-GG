@@ -35,12 +35,12 @@ export function HelpPanel({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-10">
       {/* 背景のぼかしとクリックで閉じる機能 */}
       <div 
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm" 
+        className="kgg-modal-backdrop-in absolute inset-0 bg-black/60 backdrop-blur-sm" 
         onClick={onClose}
       />
       
       {/* モーダル本体 */}
-      <div className="relative bg-k-surface w-full max-w-2xl max-h-[85vh] overflow-hidden rounded-none shadow-2xl border border-k-control flex flex-col animate-in fade-in zoom-in duration-200">
+      <div className="kgg-modal-panel-in relative bg-k-surface w-full max-w-2xl max-h-[85vh] overflow-hidden rounded-none shadow-2xl border border-k-control flex flex-col">
         {/* ヘッダー */}
         <div className="sticky top-0 bg-k-surface border-b border-k-control p-4 flex justify-between items-center z-10 shrink-0">
           <h2 className="text-xl font-display font-bold text-k-text flex items-center gap-2">

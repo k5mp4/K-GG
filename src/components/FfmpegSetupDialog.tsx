@@ -45,7 +45,7 @@ export function FfmpegSetupDialog({
     <div className="fixed inset-0 z-[90] flex items-center justify-center p-4 sm:p-10">
       <button
         type="button"
-        className="absolute inset-0 cursor-default bg-black/70 backdrop-blur-sm"
+        className="kgg-modal-backdrop-in absolute inset-0 cursor-default bg-black/70 backdrop-blur-sm"
         onClick={onClose}
         disabled={checking}
         aria-label={t('common.close')}
@@ -54,7 +54,7 @@ export function FfmpegSetupDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="ffmpeg-dialog-title"
-        className="relative flex max-h-[88vh] w-full max-w-xl flex-col overflow-hidden border border-k-control bg-k-surface shadow-[0_28px_90px_rgba(0,0,0,0.65)]"
+        className="kgg-modal-panel-in relative flex max-h-[88vh] w-full max-w-xl flex-col overflow-hidden border border-k-control bg-k-surface shadow-[0_28px_90px_rgba(0,0,0,0.65)]"
       >
         <div className="absolute inset-x-0 top-0 h-px bg-k-border" />
         <header className="flex items-center justify-between border-b border-k-border bg-k-bg/80 px-5 py-4">
