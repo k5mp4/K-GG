@@ -75,3 +75,21 @@ it('adds points in the widest ramp gap and the emptiest canvas area', () => {
 it('puts neighbouring ramp markers on separate rows', () => {
   expect(rampLanes([0.5, 0.1, 0.52], 2)).toEqual([0, 0, 1]);
 });
+
+it('does not bleed onto the opposite side when all four arms point in one direction', () => {
+  const directional = point(0.5, 0.5, '#ff0000');
+  directional.arms = [0, 0, 0, 0].map((angle) => ({ angle, length: 0.45 }));
+  const background = point(0.15, 0.5, '#0000ff');
+  const pixels = freeformField([directional, background], 21, 21);
+  // Just behind the directional point (x = 8, y = 10, to the left of x = 10): no red bleed.
+  const behind = (10 * 21 + 8) * 4;
+  expect(pixels[behind]).toBeLessThan(5);
+  expect(pixels[behind + 2]).toBeGreaterThan(250);
+  // In front of the directional point (x = 13, y = 10, to the right of x = 10): red spreads normally.
+  const ahead = (10 * 21 + 13) * 4;
+  expect(pixels[ahead]).toBeGreaterThan(200);
+  // A single directional point stays finite and non-black on the opposite side.
+  const single = freeformField([directional], 5, 5);
+  const opposite = (2 * 5 + 0) * 4;
+  expect([single[opposite], single[opposite + 1], single[opposite + 2], single[opposite + 3]]).toEqual([255, 0, 0, 255]);
+});

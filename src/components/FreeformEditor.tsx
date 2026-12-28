@@ -167,10 +167,6 @@ export function FreeformEditor({ width, height, zoom = 1 }: { width: number; hei
   };
   const svg = useRef<SVGSVGElement>(null);
   const size = Math.min(width, height);
-  function local(e: { clientX: number; clientY: number }) {
-    const b = svg.current!.getBoundingClientRect();
-    return [((e.clientX - b.left) * width) / b.width, ((e.clientY - b.top) * height) / b.height];
-  }
   function drag(e: PointerEvent<SVGElement>, i: number) {
     if (e.button !== 0) return;
     e.stopPropagation();
@@ -184,20 +180,47 @@ export function FreeformEditor({ width, height, zoom = 1 }: { width: number; hei
     const base = copy ? [...points, p] : points;
     const ids = copy ? [points.length] : selected.includes(i) ? selected : [i];
     select(ids);
-    const [sx, sy] = local(e);
+    const dragBounds = svg.current!.getBoundingClientRect();
+    const toLocal = (ev: { clientX: number; clientY: number }): [number, number] => [
+      ((ev.clientX - dragBounds.left) * width) / dragBounds.width,
+      ((ev.clientY - dragBounds.top) * height) / dragBounds.height,
+    ];
+    const [sx, sy] = toLocal(e);
     const target = e.currentTarget;
     target.setPointerCapture(e.pointerId);
     setDragging(true);
-    target.onpointermove = (ev) => {
-      if (ev.pointerId !== e.pointerId) return;
-      const [x, y] = local(ev);
+    let pending: globalThis.PointerEvent | null = null;
+    let rafId = 0;
+    const apply = (ev: globalThis.PointerEvent) => {
+      const [x, y] = toLocal(ev);
       save(
         base.map((q, j) =>
           ids.includes(j) ? { ...q, x: q.x + (x - sx) / width, y: q.y - (y - sy) / height } : q,
         ),
       );
     };
+    target.onpointermove = (ev) => {
+      if (ev.pointerId !== e.pointerId) return;
+      pending = ev;
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(() => {
+          rafId = 0;
+          const next = pending;
+          pending = null;
+          if (next) apply(next);
+        });
+      }
+    };
     target.onlostpointercapture = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      if (pending) {
+        const last = pending;
+        pending = null;
+        apply(last);
+      }
       setDragging(false);
       target.onpointermove = null;
       target.onlostpointercapture = null;

@@ -868,7 +868,7 @@
       float dist = dot(d,d);
       vec4 proj = max(vec4(dot(d,h.xy),dot(d,h.zw),dot(d,v.xy),dot(d,v.zw)),0.0);
       float radius = p.z * min(u_resolution.x,u_resolution.y);
-      float q = dist / (radius*radius*(0.08+0.92*dot(proj,proj)/max(dist,1e-8)));
+      float q = dist / (radius*radius*max(dot(proj,proj)/max(dist,1e-8),1e-6));
       float spreadBase = 0.04 + u_freePoints[i*5+4].x * 0.6;
       float falloff = spreadBase + q;
       float weight = p.w / (falloff*falloff);
@@ -878,7 +878,7 @@
       sum += vec4(color.rgb,1.0) * color.a * weight;
       total += weight;
     }
-    return vec4(sum.rgb/max(sum.a,1e-20),sum.a/max(total,1e-20));
+    return vec4(sum.rgb/max(sum.a,1e-35),sum.a/max(total,1e-35));
   }
 
   vec4 sampleMeshGradient(vec2 sampleUV) {

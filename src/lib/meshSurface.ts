@@ -140,7 +140,17 @@ export function smoothSubdivisions(mesh: Pick<MeshGradientConfig, 'rows' | 'colu
   return Math.ceil(SMOOTH_SUBDIVISIONS / Math.max(mesh.rows - 1, mesh.columns - 1));
 }
 
-export function buildSmoothMeshGeometry(mesh: MeshGradientConfig, perCell = smoothSubdivisions(mesh)): SmoothMeshGeometry {
+export type SmoothMeshReuseBuffers = {
+  vertices?: Float32Array;
+  indices?: Uint16Array;
+  seen?: Uint8Array;
+};
+
+export function buildSmoothMeshGeometry(
+  mesh: MeshGradientConfig,
+  perCell = smoothSubdivisions(mesh),
+  reuse?: SmoothMeshReuseBuffers,
+): SmoothMeshGeometry {
   const { rows, columns } = mesh;
   const cellsU = columns - 1;
   const cellsV = rows - 1;
@@ -148,7 +158,11 @@ export function buildSmoothMeshGeometry(mesh: MeshGradientConfig, perCell = smoo
   const coreHeight = cellsV * perCell + 1;
   const width = coreWidth + 2 * SKIRT_STEPS;
   const height = coreHeight + 2 * SKIRT_STEPS;
-  const vertices = new Float32Array(width * height * SMOOTH_STRIDE);
+  const vertexCount = width * height;
+  const vertexFloats = vertexCount * SMOOTH_STRIDE;
+  const vertices = reuse?.vertices && reuse.vertices.length === vertexFloats
+    ? reuse.vertices
+    : new Float32Array(vertexFloats);
   const steps = Array.from({ length: perCell + 1 }, (_, i) => i / perCell);
   const bases = steps.map(basis);
   const slopes = steps.map(basisDerivative);
@@ -166,48 +180,68 @@ export function buildSmoothMeshGeometry(mesh: MeshGradientConfig, perCell = smoo
     : [];
   const column = new Array<number>(rows);
   const areaScale = cellsU * cellsV;
+  const positions = mesh.rowPositions;
 
   for (let row = 0; row < cellsV; row++) {
     for (let col = 0; col < cellsU; col++) {
       const net = cellNet(mesh, row, col);
       const lastRow = row === cellsV - 1;
       const lastCol = col === cellsU - 1;
-      for (let j = 0; j < perCell + (lastRow ? 1 : 0); j++) {
+      const jLimit = perCell + (lastRow ? 1 : 0);
+      const iLimit = perCell + (lastCol ? 1 : 0);
+      const gxBase = col * perCell + SKIRT_STEPS;
+      const gyBase = row * perCell + SKIRT_STEPS;
+      const rowPos0 = positions ? positions[row] : 0;
+      const rowPosDelta = positions ? positions[row + 1] - rowPos0 : 0;
+      for (let j = 0; j < jLimit; j++) {
         const bv = bases[j];
         const dv = slopes[j];
-        const gv = row + steps[j];
-        for (let i = 0; i < perCell + (lastCol ? 1 : 0); i++) {
+        const bv0 = bv[0], bv1 = bv[1], bv2 = bv[2], bv3 = bv[3];
+        const dv0 = dv[0], dv1 = dv[1], dv2 = dv[2], dv3 = dv[3];
+        // Collapse the 4x4 tensor-product net along v once per row (4x fewer ops).
+        const rx0 = bv0 * net[0] + bv1 * net[8] + bv2 * net[16] + bv3 * net[24];
+        const ry0 = bv0 * net[1] + bv1 * net[9] + bv2 * net[17] + bv3 * net[25];
+        const rx1 = bv0 * net[2] + bv1 * net[10] + bv2 * net[18] + bv3 * net[26];
+        const ry1 = bv0 * net[3] + bv1 * net[11] + bv2 * net[19] + bv3 * net[27];
+        const rx2 = bv0 * net[4] + bv1 * net[12] + bv2 * net[20] + bv3 * net[28];
+        const ry2 = bv0 * net[5] + bv1 * net[13] + bv2 * net[21] + bv3 * net[29];
+        const rx3 = bv0 * net[6] + bv1 * net[14] + bv2 * net[22] + bv3 * net[30];
+        const ry3 = bv0 * net[7] + bv1 * net[15] + bv2 * net[23] + bv3 * net[31];
+        const rvx0 = dv0 * net[0] + dv1 * net[8] + dv2 * net[16] + dv3 * net[24];
+        const rvy0 = dv0 * net[1] + dv1 * net[9] + dv2 * net[17] + dv3 * net[25];
+        const rvx1 = dv0 * net[2] + dv1 * net[10] + dv2 * net[18] + dv3 * net[26];
+        const rvy1 = dv0 * net[3] + dv1 * net[11] + dv2 * net[19] + dv3 * net[27];
+        const rvx2 = dv0 * net[4] + dv1 * net[12] + dv2 * net[20] + dv3 * net[28];
+        const rvy2 = dv0 * net[5] + dv1 * net[13] + dv2 * net[21] + dv3 * net[29];
+        const rvx3 = dv0 * net[6] + dv1 * net[14] + dv2 * net[22] + dv3 * net[30];
+        const rvy3 = dv0 * net[7] + dv1 * net[15] + dv2 * net[23] + dv3 * net[31];
+        const stepJ = steps[j];
+        const rampV = positions ? rowPos0 + stepJ * rowPosDelta : (row + stepJ) / cellsV;
+        const rowOffset = (gyBase + j) * width + gxBase;
+        for (let i = 0; i < iLimit; i++) {
           const bu = bases[i];
           const du = slopes[i];
-          let x = 0, y = 0, xu = 0, yu = 0, xv = 0, yv = 0;
-          for (let n = 0; n < 4; n++) {
-            for (let m = 0; m < 4; m++) {
-              const k = (n * 4 + m) * 2;
-              const w = bu[m] * bv[n];
-              const wu = du[m] * bv[n];
-              const wv = bu[m] * dv[n];
-              x += w * net[k]; y += w * net[k + 1];
-              xu += wu * net[k]; yu += wu * net[k + 1];
-              xv += wv * net[k]; yv += wv * net[k + 1];
-            }
-          }
-          const gx = col * perCell + i;
-          const gy = row * perCell + j;
-          const o = ((gy + SKIRT_STEPS) * width + gx + SKIRT_STEPS) * SMOOTH_STRIDE;
+          const bu0 = bu[0], bu1 = bu[1], bu2 = bu[2], bu3 = bu[3];
+          const du0 = du[0], du1 = du[1], du2 = du[2], du3 = du[3];
+          const x = bu0 * rx0 + bu1 * rx1 + bu2 * rx2 + bu3 * rx3;
+          const y = bu0 * ry0 + bu1 * ry1 + bu2 * ry2 + bu3 * ry3;
+          const xu = du0 * rx0 + du1 * rx1 + du2 * rx2 + du3 * rx3;
+          const yu = du0 * ry0 + du1 * ry1 + du2 * ry2 + du3 * ry3;
+          const xv = bu0 * rvx0 + bu1 * rvx1 + bu2 * rvx2 + bu3 * rvx3;
+          const yv = bu0 * rvy0 + bu1 * rvy1 + bu2 * rvy2 + bu3 * rvy3;
+          const o = (rowOffset + i) * SMOOTH_STRIDE;
           vertices[o] = x;
           vertices[o + 1] = y;
           vertices[o + 2] = Math.min(AREA_LIMIT, Math.abs(xu * yv - yu * xv) * areaScale);
           vertices[o + 6] = 1;
           if (direct) {
+            const gx = col * perCell + i;
             for (let channel = 0; channel < 3; channel++) {
               for (let r = 0; r < rows; r++) column[r] = rowColors[r][channel][gx];
-              vertices[o + 3 + channel] = Math.max(0, Math.min(1, monotone(column, row, steps[j])));
+              vertices[o + 3 + channel] = Math.max(0, Math.min(1, monotone(column, row, stepJ)));
             }
           }
-          const positions = mesh.rowPositions;
-          vertices[o + 7] = positions
-            ? positions[row] + steps[j] * (positions[row + 1] - positions[row])
-            : gv / cellsV;
+          vertices[o + 7] = rampV;
         }
       }
     }
@@ -215,16 +249,28 @@ export function buildSmoothMeshGeometry(mesh: MeshGradientConfig, perCell = smoo
 
   addSkirt(vertices, width, height);
 
-  const indices = new Uint16Array((width - 1) * (height - 1) * 6);
-  let n = 0;
-  for (let y = 0; y < height - 1; y++) {
-    for (let x = 0; x < width - 1; x++) {
-      const a = y * width + x;
-      indices[n++] = a; indices[n++] = a + 1; indices[n++] = a + width + 1;
-      indices[n++] = a; indices[n++] = a + width + 1; indices[n++] = a + width;
+  const indexCount = (width - 1) * (height - 1) * 6;
+  let indices: Uint16Array;
+  if (reuse?.indices && reuse.indices.length === indexCount) {
+    indices = reuse.indices;
+  } else {
+    indices = new Uint16Array(indexCount);
+    let n = 0;
+    for (let y = 0; y < height - 1; y++) {
+      for (let x = 0; x < width - 1; x++) {
+        const a = y * width + x;
+        indices[n++] = a; indices[n++] = a + 1; indices[n++] = a + width + 1;
+        indices[n++] = a; indices[n++] = a + width + 1; indices[n++] = a + width;
+      }
     }
   }
-  clearFoldVertices(vertices, indices);
+  const seen = reuse?.seen && reuse.seen.length === vertexCount ? reuse.seen : new Uint8Array(vertexCount);
+  if (reuse) {
+    reuse.vertices = vertices;
+    reuse.indices = indices;
+    reuse.seen = seen;
+  }
+  clearFoldVertices(vertices, indices, seen);
   return { vertices, indices };
 }
 
@@ -270,14 +316,16 @@ function addSkirt(vertices: Float32Array, width: number, height: number): void {
  * curve. Vertices between triangles of opposite orientation get weight zero, so
  * the weight vanishes on the outline that is really drawn.
  */
-function clearFoldVertices(vertices: Float32Array, indices: Uint16Array): void {
-  const seen = new Uint8Array(vertices.length / SMOOTH_STRIDE);
+function clearFoldVertices(vertices: Float32Array, indices: Uint16Array, seen: Uint8Array): void {
+  seen.fill(0);
   for (let t = 0; t < indices.length; t += 3) {
     const a = indices[t] * SMOOTH_STRIDE, b = indices[t + 1] * SMOOTH_STRIDE, c = indices[t + 2] * SMOOTH_STRIDE;
     const area = (vertices[b] - vertices[a]) * (vertices[c + 1] - vertices[a + 1])
       - (vertices[b + 1] - vertices[a + 1]) * (vertices[c] - vertices[a]);
     const orientation = area > 0 ? 1 : 2;
-    for (let k = 0; k < 3; k++) seen[indices[t + k]] |= orientation;
+    seen[indices[t]] |= orientation;
+    seen[indices[t + 1]] |= orientation;
+    seen[indices[t + 2]] |= orientation;
   }
   for (let i = 0; i < seen.length; i++) if (seen[i] === 3) vertices[i * SMOOTH_STRIDE + 2] = 0;
 }
