@@ -15,7 +15,7 @@ FFmpeg is primarily licensed under GNU LGPL 2.1 or later. GPL applies when a bui
 K-GG uses third-party libraries including React, Tauri, fflate, ogl, Tweeq, Zustand, and react-markdown. See `NOTICE` in the repository for a summary of third-party licenses.
 
 
-The web build loads Noto Sans JP and Open Sans from Google Fonts in `index.html`. Self-host the fonts and bundle their license files for offline or privacy-sensitive distribution.
+The web build loads Golos Text and Noto Sans JP from Google Fonts in `index.html`. Self-host the fonts and bundle their license files for offline or privacy-sensitive distribution.
 
 - FFmpeg: https://ffmpeg.org
 - FFmpeg Windows builds: https://www.gyan.dev/ffmpeg/builds/
