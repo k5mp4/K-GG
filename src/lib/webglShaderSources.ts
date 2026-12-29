@@ -309,12 +309,12 @@ function createSpecializedPostprocessSource(
         postprocessDiffuseGLSL,
         postprocessMainGLSL,
       ].join('');
-  return specializedSource.replace(
+  return normalizeShaderLineEndings(specializedSource.replace(
     'precision highp float;',
     `precision highp float;\n${SPECIALIZED_NOISE_UNIFORMS}\n${glassOnly ? '#define KGG_GLASS_ONLY\n' : ''}#define ${define}${
       motionSurface ? `\n#define KGG_GLASS_SURFACE ${GLASS_SURFACE_TYPE_INDEX[motionSurface]}` : ''
     }`,
-  );
+  ));
 }
 
 // The 3D program is compiled as GLSL ES 3.00 so the Geometry Field can read
