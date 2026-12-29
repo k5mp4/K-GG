@@ -277,3 +277,35 @@
     animation: none;
   }
 }
+
+/* Smooth height adjustment and row entrance when layers move between apply order and genres. */
+.effect-stack-list {
+  transition: height 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.effect-stack-row[data-entering='true'],
+.effect-stack-rail-row[data-entering='true'] {
+  animation: effect-stack-row-enter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes effect-stack-row-enter {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .effect-stack-list {
+    transition: none;
+  }
+
+  .effect-stack-row[data-entering='true'],
+  .effect-stack-rail-row[data-entering='true'] {
+    animation: none;
+  }
+}

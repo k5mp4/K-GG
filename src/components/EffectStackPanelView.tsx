@@ -8,6 +8,7 @@ import {
   type EffectStackDragState,
 } from '../lib/effectStackDrag';
 import { Toggle } from './Toggle';
+import { Collapsible } from './Collapsible';
 import { Icon } from './Icon';
 import { EffectStackIcon } from './EffectStackIcon';
 import { EffectStackRailFlyout, type RailFlyoutAnchor } from './EffectStackRailFlyout';
@@ -110,6 +111,11 @@ export function EffectStackPanelView({
   const keyboardMoveFromRef = useRef<Map<EffectStackKind, number> | null>(null);
   const [keyboardMoveFrom, setKeyboardMoveFrom] = useState<Map<EffectStackKind, number> | null>(null);
   const keyboardMoveTimerRef = useRef<number | null>(null);
+  /** Layers that just moved between the apply order and a genre play a short enter animation. */
+  const prevPlacedRef = useRef<Map<EffectStackKind, boolean> | null>(null);
+  const [enteringKinds, setEnteringKinds] = useState<ReadonlySet<EffectStackKind>>(() => new Set());
+  const enteringTimerRef = useRef<number | null>(null);
+  const placedKey = useMemo(() => view.layers.map(layer => `${layer.kind}:${layer.placed ? 1 : 0}`).join(','), [view.layers]);
 
   const clearSettleTimer = () => {
     if (settleTimerRef.current !== null) {
@@ -173,7 +179,26 @@ export function EffectStackPanelView({
 
   useEffect(() => () => {
     if (keyboardMoveTimerRef.current !== null) window.clearTimeout(keyboardMoveTimerRef.current);
+    if (enteringTimerRef.current !== null) window.clearTimeout(enteringTimerRef.current);
   }, []);
+
+  useLayoutEffect(() => {
+    const nextPlaced = new Map(view.layers.map(layer => [layer.kind, layer.placed]));
+    const prevPlaced = prevPlacedRef.current;
+    prevPlacedRef.current = nextPlaced;
+    if (!prevPlaced) return;
+    const changed = new Set<EffectStackKind>();
+    for (const [kind, placed] of nextPlaced) {
+      if (prevPlaced.get(kind) !== placed) changed.add(kind);
+    }
+    if (changed.size === 0) return;
+    setEnteringKinds(changed);
+    if (enteringTimerRef.current !== null) window.clearTimeout(enteringTimerRef.current);
+    enteringTimerRef.current = window.setTimeout(() => {
+      enteringTimerRef.current = null;
+      setEnteringKinds(new Set());
+    }, 240);
+  }, [placedKey, view.layers]);
 
   useLayoutEffect(() => {
     const kind = pendingFocusRef.current;
@@ -487,6 +512,7 @@ export function EffectStackPanelView({
           data-enabled={layer.enabled ? 'true' : 'false'}
           data-dragging={isDragging ? 'true' : 'false'}
           data-placed={placed ? 'true' : 'false'}
+          data-entering={enteringKinds.has(layer.kind) ? 'true' : undefined}
           style={{
             top,
             transform,
@@ -531,6 +557,7 @@ export function EffectStackPanelView({
         data-enabled={layer.enabled ? 'true' : 'false'}
         data-dragging={isDragging ? 'true' : 'false'}
         data-placed={placed ? 'true' : 'false'}
+        data-entering={enteringKinds.has(layer.kind) ? 'true' : undefined}
         style={{
           top,
           transform,
@@ -731,7 +758,7 @@ export function EffectStackPanelView({
         {variant !== 'rail' && <h3 className="effect-stack-heading" aria-hidden="true">{t('stack.order')}</h3>}
         <div
           ref={rowsRef}
-          className="relative"
+          className="effect-stack-list relative"
           style={{ height: (stack.length + (placing && placing.targetIndex !== null ? 1 : 0)) * ROW_HEIGHT }}
           // The rail rows are plain buttons, so only the column exposes a list.
           role={variant === 'rail' ? undefined : 'list'}
@@ -763,22 +790,22 @@ export function EffectStackPanelView({
                     aria-expanded={open}
                     onClick={() => setEffectStackGenreClosed(genre.id, open)}
                   >
-                    <Icon name={open ? 'chevronDown' : 'chevronRight'} className="text-[12px]" animated={false} />
+                    <Icon name="chevronRight" className={`text-[12px] transition-transform duration-200 motion-reduce:transition-none ${open ? 'rotate-90' : ''}`} animated={false} />
                     <span className="min-w-0 flex-1 truncate">{t(genre.labelKey)}</span>
                     <span aria-hidden="true" className="tabular-nums">{genre.layers.length}</span>
                   </button>
                 </h3>
               )}
-              {open && genre.layers.length > 0 && (
+              <Collapsible isOpen={open && genre.layers.length > 0} duration={0.22} unmountOnClose>
                 <div
-                  className="relative"
+                  className="effect-stack-list relative"
                   style={{ height: genre.layers.length * ROW_HEIGHT }}
                   role={variant === 'rail' ? 'group' : 'list'}
                   aria-label={t(genre.labelKey)}
                 >
                   {genre.layers.map(renderRow)}
                 </div>
-              )}
+              </Collapsible>
             </section>
           );
         })}

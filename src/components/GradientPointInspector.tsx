@@ -21,7 +21,6 @@ import {
 } from '../types/gradient';
 import { applyPositionPatch, type PositionPatch } from '../lib/pointPositionInput';
 import { PointPositionInput } from './PointPositionInput';
-import { Collapsible } from './Collapsible';
 
 function changeCoordinate(point: [number, number], axis: Axis, value: number): [number, number] {
   return axis === 0 ? [value, point[1]] : [point[0], value];
