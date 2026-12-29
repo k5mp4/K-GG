@@ -367,7 +367,7 @@ test('canvas size and anchor positions use the Tweeq vector inputs', async ({ pa
       keys: (keyframeTracks['gradientAnchor.0.x']?.keyframes ?? []).map((key: { value: number }) => key.value) as number[],
     };
   });
-  await settings.locator('summary', { hasText: 'Anchors' }).click();
+  await settings.getByRole('button', { name: 'Anchors', exact: true }).click();
   await settings.getByRole('button', { name: 'Anchors A' }).click();
   const position = settings.getByRole('group', { name: 'Position', exact: true });
   await position.getByRole('textbox', { name: 'Position X' }).fill('40');
