@@ -71,6 +71,7 @@ test('PNG ZIP contains sequential valid frames and Preview recovers', async ({ p
   const dimensions = expected.resolution;
   expect(Number(await canvas.getAttribute('width'))).toBe(dimensions.width);
   expect(Number(await canvas.getAttribute('height'))).toBe(dimensions.height);
+  await page.getByRole('button', { name: 'Video', exact: true }).click();
   const zipBytes = await downloadBytes(page, /^Export ZIP PNG$/i);
   const validation = validateFrameZip(zipBytes, { ...dimensions, frameCount: expected.frameCount });
 

@@ -156,6 +156,36 @@ describe('PostprocessPanel layer surface', () => {
     expect(rippleMarkup).toContain('lenticular ridge');
   });
 
+  it.each([
+    ['flow', ['Complexity', 'Caustics'], ['Thickness', 'Iridescence', 'Noise Distortion']],
+    ['slab', ['Thickness', 'Caustics'], ['Complexity', 'Iridescence', 'Noise Distortion']],
+    ['fluted', ['Scale'], ['Caustics', 'Thickness', 'Iridescence']],
+    ['liquid', ['Iridescence', 'Caustics'], ['Complexity', 'Thickness']],
+    ['sheets', ['Thickness', 'Seed'], ['Complexity', 'Caustics', 'Iridescence', 'Noise Distortion']],
+    ['cellophane', ['Iridescence', 'Seed'], ['Complexity', 'Caustics', 'Thickness', 'Noise Distortion']],
+  ] as const)('shows only the controls the %s Glass surface uses', (surface, shown, hidden) => {
+    const initialState = useGradientStore.getInitialState();
+    const { postprocess, effectPipeline } = initialState;
+    initialState.postprocess = { ...postprocess, effectMode: 'glassV2', glassSurfaceType: surface };
+    initialState.effectPipeline = {
+      ...effectPipeline,
+      selectedKind: 'glass',
+      effectStack: updateEffectStackLayer(effectPipeline.effectStack, 'glass', { enabled: true }),
+    };
+    let markup: string;
+    try {
+      markup = renderToStaticMarkup(<LanguageProvider><PostprocessPanel /></LanguageProvider>);
+    } finally {
+      Object.assign(initialState, { postprocess, effectPipeline });
+    }
+    // Look only at the Surface and Optics groups; the Motion group starts closed.
+    const start = markup.indexOf('Surface Type');
+    const glass = markup.slice(start, markup.indexOf('Transmission Tint', start));
+    expect(start).toBeGreaterThan(-1);
+    for (const label of shown) expect(glass, label).toContain(`>${label}<`);
+    for (const label of hidden) expect(glass, label).not.toContain(`>${label}<`);
+  });
+
   it('exposes Faceted as a static GlassTile pattern with planar surface controls', () => {
     const initialState = useGradientStore.getInitialState();
     const previousPostprocess = initialState.postprocess;

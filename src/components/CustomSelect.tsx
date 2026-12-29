@@ -4,6 +4,7 @@ import { useInteractionSettings } from './InteractionSettingsContext';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { localizeUiLabel } from '../i18n/uiLabels';
 import { TextDropdown } from './TextDropdown';
+import { Collapsible } from './Collapsible';
 
 export interface Option {
   value: string;
@@ -66,6 +67,7 @@ function PreviewSelect({
 
   const selectedOption = options.find(o => o.value === value) || options[0];
   const isPreviewOnly = previewOnly && alwaysShowPreviews && Boolean(optionPreview);
+  const previews = new Map(options.map(option => [option.value, optionPreview?.(option)]));
 
   useDisclosureAnimation(dropdownRef, isOpen && !isPreviewOnly);
 
@@ -108,7 +110,7 @@ function PreviewSelect({
       }}
     >
       {label && <label className="block text-xs mb-1 text-k-label font-display uppercase tracking-wider">{localizeLabel ? localizeUiLabel(label, language) : label}</label>}
-      {!isPreviewOnly && (
+      <Collapsible isOpen={!isPreviewOnly} duration={0.22}>
         <button
             ref={triggerRef}
             type="button"
@@ -119,7 +121,7 @@ function PreviewSelect({
           >
             {optionPreview && (
               <span aria-hidden="true" className="pointer-events-none absolute inset-0">
-                {optionPreview(selectedOption)}
+                {previews.get(selectedOption.value)}
               </span>
             )}
             {optionPreview && <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-black/45" />}
@@ -133,7 +135,7 @@ function PreviewSelect({
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M19 9l-7 7-7-7" />
             </svg>
         </button>
-      )}
+      </Collapsible>
 
       <div
         ref={dropdownRef}
@@ -157,7 +159,7 @@ function PreviewSelect({
                 >
                   {optionPreview && (
                     <span aria-hidden="true" className="pointer-events-none absolute inset-0">
-                      {optionPreview(option)}
+                    {previews.get(option.value)}
                     </span>
                   )}
                   {optionPreview && <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-black/45" />}
@@ -169,8 +171,8 @@ function PreviewSelect({
             </div>
         </div>
 
-      {alwaysShowPreviews && optionPreview && (
-        <div className="mt-1 grid grid-cols-2 gap-px border border-panel-border/70 bg-panel-border/70 p-px" aria-label="Option previews">
+      <Collapsible isOpen={alwaysShowPreviews && Boolean(optionPreview)} duration={0.22}>
+        <div className="grid grid-cols-2 gap-px border border-panel-border/70 bg-panel-border/70 p-px" aria-label="Option previews">
           {options.map((option) => (
             <button
               key={`preview-${option.value}`}
@@ -180,7 +182,7 @@ function PreviewSelect({
               title={localizeOptions ? localizeUiLabel(option.label, language) : option.label}
             >
               <span aria-hidden="true" className="pointer-events-none absolute inset-0">
-                {optionPreview(option)}
+                {previews.get(option.value)}
               </span>
               <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-black/45" />
               <span className="relative z-10 flex h-full items-center truncate px-1.5 text-[9px] text-k-strong [text-shadow:0_1px_2px_rgba(0,0,0,0.9)]">
@@ -189,7 +191,7 @@ function PreviewSelect({
             </button>
           ))}
         </div>
-      )}
+      </Collapsible>
     </div>
   );
 }

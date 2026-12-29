@@ -18,7 +18,21 @@ void main() {
   vec2 safeTileResolution = max(u_tileResolution, vec2(1.0));
   vec2 globalCoord = gl_FragCoord.xy + u_tileOffset;
   vec2 globalUv = globalCoord / safeResolution;
-  vec2 noiseUv = stackNoiseUv(globalUv);
+  float diffuseScatter = clamp(u_diffuseScatter, 0.0, 300.0);
+  bool diffuseActive = u_diffuseEnabled && u_diffuseMode <= 1 && diffuseScatter > 0.0;
+  bool measureStretch = u_noiseEnabled && diffuseActive && u_diffuseLinkContrast != 0.0;
+  vec2 stretchStep = diffuseLinkStep(safeResolution) / safeResolution;
+  vec2 noiseUv = globalUv;
+  vec2 stretchX = vec2(0.0);
+  float diffuseGain = 1.0;
+  // One call site: every copy of the Noise dispatcher adds to the compile time.
+  for (int i = 0; i < 3; i++) {
+    if (i > 0 && !measureStretch) break;
+    vec2 steppedUv = stackNoiseUv(globalUv + stretchStep * vec2(i == 1 ? 1.0 : 0.0, i == 2 ? 1.0 : 0.0));
+    if (i == 0) noiseUv = steppedUv;
+    else if (i == 1) stretchX = steppedUv - noiseUv;
+    else diffuseGain = diffuseLinkGain(stretchX, steppedUv - noiseUv, safeResolution, u_noiseAmount * u_noiseScale);
+  }
   vec2 sampleGlobalCoord = noiseUv * safeResolution;
 
   // This is the stack equivalent of the legacy Generator's
@@ -26,16 +40,20 @@ void main() {
   // Diffuse adds its global-coordinate displacement to that coordinate.
   // Sampling the source texture for the adaptive factor at noiseUv preserves
   // the same pre-Diffuse color domain without creating an intermediate FBO.
-  float diffuseScatter = clamp(u_diffuseScatter, 0.0, 300.0);
-  if (u_diffuseEnabled && u_diffuseMode <= 1 && diffuseScatter > 0.0) {
+  if (diffuseActive) {
     vec2 noiseSampleUv = noiseDiffuseSourceUv(noiseUv, safeResolution, safeTileResolution);
-    vec3 noiseColor = texture2D(u_sourceTex, noiseSampleUv).rgb;
+    vec4 noiseColor = texture2D(u_sourceTex, noiseSampleUv);
     float adaptiveFactor = u_diffuseAdaptiveEnabled
-      ? diffuseCurveValue(diffuseAdaptiveInput(noiseColor), false)
+      ? diffuseCurveValue(diffuseAdaptiveInput(noiseColor.rgb), false)
       : 1.0;
+    if (u_diffuseColorPick > 0) {
+      gl_FragColor = diffusePickColor(sampleGlobalCoord, noiseColor, globalCoord, diffuseScatter * adaptiveFactor * diffuseGain);
+      return;
+    }
     sampleGlobalCoord += diffusePanelDisplacement(globalCoord)
       * diffuseScatter
-      * adaptiveFactor;
+      * adaptiveFactor
+      * diffuseGain;
   }
 
   vec2 sampleUv = noiseDiffuseSourceUv(

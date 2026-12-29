@@ -133,6 +133,7 @@ export function ExportPanel({
   const [movCodec, setMovCodec] = useState<MovCodec>('h264');
   const [gifMaxFileMb, setGifMaxFileMb] = useState<number>(GIF_MAX_FILE_MB.default);
   const [useGpuEncode, setUseGpuEncode] = useState(true);
+  const [exportKind, setExportKind] = useState<'image' | 'video'>('image');
   const [imageFormat, setImageFormat] = useState<ImageExportFormat>('png');
   const [videoFormat, setVideoFormat] = useState<VideoExportFormat>(
     () => nativeFfmpegSupported() ? 'mov' : FRAME_ZIP_FORMAT,
@@ -673,9 +674,22 @@ export function ExportPanel({
         </div>
       )}
 
-      {/* 静止画 */}
+      <div role="group" aria-label={t('effect.export')} className="grid grid-cols-2 gap-1">
+        {(['image', 'video'] as const).map(kind => (
+          <button
+            key={kind}
+            type="button"
+            aria-pressed={exportKind === kind}
+            className={`px-2 py-2 text-xs ${exportKind === kind ? 'k-accent-select text-k-on-select' : 'bg-k-field text-k-label'}`}
+            onClick={() => setExportKind(kind)}
+          >
+            {t(kind === 'image' ? 'export.stillImage' : 'export.video')}
+          </button>
+        ))}
+      </div>
+
+      <div hidden={exportKind !== 'image'} className="space-y-4">
       <div className="space-y-2">
-        <p className="text-xs text-k-label">{t('export.stillImage')}</p>
         <div>
           <InputDrum
             value={imageFormat}
@@ -742,8 +756,10 @@ export function ExportPanel({
         </div>
       )}
 
+      </div>
+
       {/* 動画 */}
-      <div className="border-t border-panel-border pt-4 space-y-3">
+      <div hidden={exportKind !== 'video'} className="border-t border-panel-border pt-4 space-y-3">
         <p
           className="hint-label w-fit text-xs text-k-label"
           title={selectedNativeVideoFormat

@@ -23,7 +23,7 @@ function render(gradientType: GradientType, selection: number[]) {
 }
 
 it('keeps Freeform controls on the canvas', () => {
-  expect(render('freeform', [0])).toBe('');
+  expect(render('freeform', [0])).toMatch(/^<div inert="">/);
 });
 
 it('offers four anchors and protects multiple selections from coordinate edits', () => {

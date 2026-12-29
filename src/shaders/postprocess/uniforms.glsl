@@ -58,6 +58,13 @@ uniform float u_glassHighlight;
 uniform float u_glassMix;
 uniform float u_glassEvolution;
 uniform float u_glassMotion;
+#if !defined(KGG_LEGACY_GLASS_ONLY)
+uniform float u_glassCycles;
+uniform float u_glassLightMotion;
+uniform float u_glassCaustics;
+uniform float u_glassThickness;
+uniform float u_glassIridescence;
+#endif
 uniform float u_glassIor;
 // Declared for every Glass variant: the compact source shared by the legacy
 // and V2 specializations reads it inside opticalGlassV2().

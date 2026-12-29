@@ -40,6 +40,11 @@ export function useDisclosureAnimation(
     animation.onfinish = finish;
     return () => {
       animation.onfinish = null;
+      if (animation.playState !== 'finished' && node.isConnected) {
+        // Start a reversed transition at the size currently on screen.
+        node.style.height = `${node.getBoundingClientRect().height}px`;
+        node.style.opacity = getComputedStyle(node).opacity;
+      }
       animation.cancel();
     };
   }, [ref, open, duration, marginBottom]);

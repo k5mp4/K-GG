@@ -5,7 +5,7 @@ title: Preset System
 status: current
 owners: [maintainer]
 created: 2026-07-27
-updated: 2026-12-25
+updated: 2026-12-27
 requirement_ids: [PRESET-001, PRESET-002, PRESET-003, PRESET-004, PRESET-005, PRESET-006, PRESET-007, PRESET-008, PRESET-009, PRESET-011, PRESET-012, PRESET-013, PRESET-014, PRESET-016, PRESET-017, PRESET-018, PRESET-019, PRESET-020, PRESET-021, PRESET-022, PRESET-023, PRESET-024, PRESET-025, PRESET-026, PRESET-027, PRESET-028, PRESET-029, PRESET-030, PRESET-031, PRESET-032]
 related_adrs: [ADR-0007, ADR-0008, ADR-20260927-datamosh-feedback-layer, ADR-20260929-sandbox-texture-material-stage, ADR-20260930-sandbox-shapes-final-stage, ADR-20261019-ice-material-field, ADR-20261223-retire-structure-input, ADR-20261224-ae-plugin-worker]
 related_changes: [CHANGE-001, CHANGE-012, CHANGE-013, CHANGE-018, CHANGE-024, CHANGE-025, CHANGE-026, CHANGE-027, CHANGE-030, CHANGE-031, CHANGE-032, CHANGE-034, CHANGE-037, CHANGE-039, CHANGE-046, CHANGE-048, CHANGE-051]
@@ -51,6 +51,8 @@ Presetは作成後に別フォルダへ移動できます。フォルダ削除�
 
 ### PRESET-006 Thumbnail
 
+新規保存時のサムネイルは時刻0の評価結果に対応するGlassのプログラムとDiffuseに必要なシェーダーバリアントの準備を待って描画します。
+
 保存時に、可能なら低解像度（320×200）のEffect Stack描画結果を画像データURLとして1枚保存します。描画前に、そのPresetのEffect Stackが必要とするshaderの遅延コンパイル完了を待ち、有効な全レイヤー（Datamosh、Cloth、Coneを含む）を適用した結果を撮ります。コンパイルに失敗したレイヤーはプレビューと同じく省いて描画します。Datamoshのように前フレームの履歴を使うレイヤーが有効な場合は、ループ末尾から時刻0へ向かう約1秒分のフレームを先に描画して履歴を作り、キャプチャごとに新しい描画セッションで前回の履歴を持ち越しません。UIのEffect Stack切替トランジションは合成しません。描画結果はWebP（品質0.8）とPNGの両方でエンコードし、小さい方を保存します。WebPをエンコードできない環境ではPNGになります。旧PresetのPNG Thumbnailはそのまま読み込み・書出しします。保存済みThumbnailは一覧表示で再利用し、一覧表示のたびに各PresetをWebGLで描画しません。描画できない場合、旧Preset、内蔵Preset、外部画像を必要とするPresetは軽量な2Dプレビューへフォールバックします。
 
 Thumbnailは任意フィールドで、交換用JSON/ZIPへ含められます。過大なデータや不正な形式は読込み時に拒否します。
@@ -75,6 +77,8 @@ Presetやライブラリは読込時に構造、ID、親子関係、循環、名
 
 PresetはGLASS V2のChromatic Hue、Chromatic Saturation、Transmission Tint、Highlight TintをPostprocess設定として保存・復元します。これらを持たない旧Presetは、変更前外観と同一になる`0°`、`100%`、`#FFFFFF`、`#FFFFFF`を補完します。無効なHEX、非有限値、範囲外の数値は、描画前に安全な既定値または上限へ正規化します。
 
+Glassの動く表面（[EFFECT-037](./effect-stack)）のCycles、Light Motion、Caustics、Thickness、IridescenceもPostprocess設定として保存・復元します。これらを持たない旧Presetには既定値を補完します。旧PresetのSurface TypeはOrganicまたはRippleで、どちらもこれらの値を使わないため、外観は変わりません。
+
 ### PRESET-011 Postprocess Glassの互換正規化
 
 旧PresetのPostprocess設定にある`effectMode: glass`およびstackの`kind: glass`は、読込時に`glassV2`へ写像します。`glass`と`glassV2`が重複する場合は最初の位置を維持し、有効状態を論理和で統合します。正規化後のPostprocess設定と新規保存値には旧`glass`を残しません。
@@ -98,6 +102,8 @@ Presetは`effectPipeline.flowGradientEnabled`と`flowGradient`のFlow設定を�
 ### PRESET-017 SANDBOX設定の完全保存
 
 Preset保存時のスナップショットには、Cloth、Cone、Normal、Prism、Particles、Flow Gradient、Datamosh、Seamlessの永続化対象設定を含めます。Clothは`clothGradient`、Coneは`coneView`と`effectPipeline.effectStack`、Normal／Prism／Particlesは`normalMap`と`effectPipeline`、Flow Gradientは`flowGradient`と`effectPipeline.flowGradientEnabled`、Datamoshは`datamosh`と`effectPipeline.effectStack`、Seamlessは`seamless`として保存・復元します。Textureは`texture`と`effectPipeline.effectStack`として保存・復元します（PRESET-019）。Shapesは`shapes`として保存・復元します（PRESET-021）。AE Effectsは`aeEffects`として保存・復元します（PRESET-026）。旧Presetで欠落している任意設定は各normalizerの既定値へ補完します。Canvas／Clothの一時表示面、SANDBOXの選択中Edit Layer、GPU資源は保存しません。
+
+V2のPerlin Particles 3Dは既存のeffectPipeline.particlesEnabledとpostprocess.particleEmitterTypeの値 `perlin3d`、およびpostprocess.particlePerlinMode（`waves`／`persistent`、旧Presetで欠落時は`waves`）で保存します。この場合のみparticleDirectionは位相（度）、particleColorOverLifeは速度から寿命（`persistent`時は広がり）への混合比です。従来のエミッターの解釈は維持します。
 
 ### PRESET-018 Datamosh設定とVideo Motionの保存互換
 

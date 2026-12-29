@@ -200,6 +200,7 @@ export const PARAMETER_LIMITS = {
   'diffuse.ditherThreshold': { min: 0, max: 1, step: 0.01, defaultValue: 0.5 },
   'diffuse.halftoneSize': { min: 0.05, max: 1, step: 0.01, defaultValue: 0.82 },
   'diffuse.grainAdaptiveAmount': { min: 0, max: 1, step: 0.01, defaultValue: 1 },
+  'diffuse.linkContrast': { min: -1, max: 1, step: 0.01, defaultValue: 0 },
   'diffuse.asciiFontSize': { min: 8, max: 128, step: 1, defaultValue: 29, integer: true },
   'diffuse.asciiRotation': { min: 0, max: 360, step: 1, defaultValue: 0, angleUnit: 'degrees', wrapAngle: true },
 
@@ -501,6 +502,11 @@ export const PARAMETER_LIMITS = {
   'postprocess.glassV2ChromaticSaturation': { min: 0, max: 2, step: 0.01, defaultValue: 1 },
   'postprocess.glassEvolution': { min: 0, max: 1, step: 0.001, defaultValue: 0 },
   'postprocess.glassMotion': { min: 0, max: 1, step: 0.01, defaultValue: 0.35 },
+  'postprocess.glassCycles': { min: 1, max: 8, step: 1, defaultValue: 1, integer: true },
+  'postprocess.glassLightMotion': { min: 0, max: 1, step: 0.01, defaultValue: 0.6 },
+  'postprocess.glassCaustics': { min: 0, max: 1, step: 0.01, defaultValue: 0.5 },
+  'postprocess.glassThickness': { min: 0, max: 1, step: 0.01, defaultValue: 0.5 },
+  'postprocess.glassIridescence': { min: 0, max: 1, step: 0.01, defaultValue: 0.5 },
   'postprocess.glassTileSize': { min: 1, max: 100, step: 0.1, defaultValue: 12, integer: true },
   'postprocess.glassTileFacetDensity': { min: 1, max: 16, step: 0.1, defaultValue: 5 },
   'postprocess.glassTileFacetDepth': { min: 0, max: 1, step: 0.01, defaultValue: 0.48 },
@@ -626,7 +632,7 @@ export const ENUM_PARAMETER_LIMITS = {
   'postprocess.voronoiDistMetric': VORONOI_DISTANCE_METRIC_LIMIT,
   'postprocess.voronoiFeature': VORONOI_FEATURE_LIMIT,
   'postprocess.glassSurfaceType': {
-    values: ['organic', 'ripple'],
+    values: ['organic', 'ripple', 'flow', 'melt', 'slab', 'fluted', 'liquid', 'sheets', 'cellophane'],
     defaultValue: 'organic',
   },
   'postprocess.glassTileEdgeMode': {

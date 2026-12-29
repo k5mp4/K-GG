@@ -15,13 +15,18 @@ import {
   finishEffectStackTransition,
   isEffectStackTransitionActive,
 } from '../../lib/effectStackTransition';
+import { onPresetCommitted } from '../../lib/applyPreset';
 import { renderBridge } from '../../lib/renderBridge';
 import { isSurfacePatternType } from '../../lib/surfacePatterns';
 import { prefetchEffectStackLayer } from '../../lib/shaderWarmup';
+import { getGlassProgramKey } from '../../lib/webglShaderSources';
 import { useGradientStore, type GradientStore } from '../../store/gradientStore';
 import type { EffectStackKind, PostprocessStackKind } from '../../types/distortion';
+import { isBasicEffectStackKind } from './effectStackGenres';
 import {
   buildEffectStackView,
+  getEffectStackIndexForPlaced,
+  isEffectStackLayerPlaced,
   type EffectStackActions,
   type EffectStackView,
   type LazyProgramKey,
@@ -40,6 +45,8 @@ const RANDOMIZE_FINISH_MARGIN_MS = 100;
 
 type ControllerState = {
   soloSnapshot: SoloSnapshot | null;
+  /** Layers turned off from the panel: they keep their place in the apply order until removed. */
+  keptKinds: readonly EffectStackKind[];
   randomizing: boolean;
   previousOrder: EffectStackKind[];
   programStatus: Partial<Record<LazyProgramKey, LazyProgramStatus>>;
@@ -49,6 +56,7 @@ export type EffectStackViewState = { view: EffectStackView };
 
 const controllerStore = createStore<ControllerState>(() => ({
   soloSnapshot: null,
+  keptKinds: [],
   randomizing: false,
   previousOrder: [],
   programStatus: {},
@@ -58,6 +66,7 @@ function viewInput(document: GradientStore, controller: ControllerState) {
   return {
     effectPipeline: document.effectPipeline,
     noiseIsPattern: isSurfacePatternType(document.noiseDistortion.type),
+    glassProgramKey: getGlassProgramKey(document.postprocess.glassSurfaceType),
     normalMapEnabled: document.normalMap.enabled,
     imageGradientEnabled: document.imageGradient.enabled,
     ...controller,
@@ -102,6 +111,8 @@ export function getEffectStackViewStore(): StoreApi<EffectStackViewState> {
     schedule();
   });
   controllerStore.subscribe(schedule);
+  // Another document starts with the layers it uses.
+  onPresetCommitted(() => controllerStore.setState({ keptKinds: [] }));
   installProgramStatusListener();
   return store;
 }
@@ -123,6 +134,10 @@ function currentStack() {
   return normalizeEffectStack(useGradientStore.getState().effectPipeline.effectStack);
 }
 
+function keepPlaced(kinds: readonly EffectStackKind[]) {
+  controllerStore.setState(({ keptKinds }) => ({ keptKinds: [...new Set([...keptKinds, ...kinds])] }));
+}
+
 export function selectEffectStackLayer(
   kind: EffectStackKind,
   solo: boolean,
@@ -137,6 +152,8 @@ export function selectEffectStackLayer(
       effectStack = restoreEffectStackEnabledState(stack, snapshot.enabledState);
       controllerStore.setState({ soloSnapshot: null });
     } else {
+      // The layers that solo turns off stay listed, with the STAY status.
+      if (!snapshot) keepPlaced(stack.filter(layer => layer.enabled).map(layer => layer.kind));
       controllerStore.setState({
         soloSnapshot: snapshot
           ? { ...snapshot, targetKind: kind }
@@ -162,16 +179,37 @@ export function toggleEffectStackLayer(
   onSelectEffectStack?: (kind: EffectStackKind) => void,
 ) {
   selectEffectStackLayer(kind, false, onSelectEffectStack);
+  if (!enabled) keepPlaced([kind]);
   applicationCommands.setEffectPipeline({
     effectStack: updateEffectStackLayer(currentStack(), kind, { enabled }),
   });
 }
 
+/** Moves a layer to a position among the placed ones; a layer from a genre is added there and turned on. */
 export function moveEffectStackLayerTo(kind: EffectStackKind, targetIndex: number) {
+  const { keptKinds } = controllerStore.getState();
+  const stack = currentStack();
+  const layer = stack.find(item => item.kind === kind);
+  if (!layer) return;
+  const moved = moveEffectStackLayer(stack, kind, getEffectStackIndexForPlaced(stack, kind, targetIndex, keptKinds));
   applicationCommands.setEffectPipeline({
     selectedKind: kind,
-    effectStack: moveEffectStackLayer(useGradientStore.getState().effectPipeline.effectStack, kind, targetIndex),
+    effectStack: isEffectStackLayerPlaced(layer, keptKinds) ? moved : updateEffectStackLayer(moved, kind, { enabled: true }),
   });
+}
+
+/** Turns a layer off and returns it to its genre. The basic layers always stay. */
+export function removeEffectStackLayer(kind: EffectStackKind) {
+  if (isBasicEffectStackKind(kind)) return;
+  controllerStore.setState(({ keptKinds, soloSnapshot }) => ({
+    keptKinds: keptKinds.filter(kept => kept !== kind),
+    // Leaving solo must not bring a removed layer back.
+    soloSnapshot: soloSnapshot && { ...soloSnapshot, enabledState: { ...soloSnapshot.enabledState, [kind]: false } },
+  }));
+  const stack = currentStack();
+  if (stack.some(layer => layer.kind === kind && layer.enabled)) {
+    applicationCommands.setEffectPipeline({ effectStack: updateEffectStackLayer(stack, kind, { enabled: false }) });
+  }
 }
 
 /** Randomizes the order and renders the canvas transition until it settles. */
@@ -217,6 +255,7 @@ export function createLocalEffectStackActions(
     select: (kind, solo) => selectEffectStackLayer(kind, solo, onSelectEffectStack()),
     toggle: (kind, enabled) => toggleEffectStackLayer(kind, enabled, onSelectEffectStack()),
     move: moveEffectStackLayerTo,
+    remove: removeEffectStackLayer,
     randomize: randomizeEffectStack,
     prefetch: prefetchEffectStackLayer,
   };

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { getInitialProgramSource, getProgramSource } from './webglShaderSources';
+import { GLASS_SURFACE_TYPE_INDEX } from './glass';
+import { getGlassProgramKey, getInitialProgramSource, getProgramSource } from './webglShaderSources';
 import { GRADIENT_TYPE_MAP, NOISE_TYPE_MAP } from './webgl';
 
 // Whether each program compiles and links is checked in a real WebGL2 context
@@ -100,6 +101,19 @@ describe('webglShaderSources compile boundaries', () => {
     }
     expect(getProgramSource('glassV2').fragment.length)
       .toBeLessThan(getProgramSource('postprocess').fragment.length);
+  });
+
+  it('compiles each moving Glass surface apart from the Organic and Ripple program', () => {
+    expect(getGlassProgramKey('organic')).toBe('glassV2');
+    expect(getGlassProgramKey('ripple')).toBe('glassV2');
+    for (const surface of ['flow', 'melt', 'slab', 'fluted', 'liquid', 'sheets', 'cellophane'] as const) {
+      expect(getProgramSource(getGlassProgramKey(surface)).fragment)
+        .toContain(`#define KGG_GLASS_SURFACE ${GLASS_SURFACE_TYPE_INDEX[surface]}\n`);
+    }
+    for (const key of ['glass', 'glassV2', 'glassTile', 'prism', 'stackCore'] as const) {
+      expect(getProgramSource(key).fragment, key).not.toContain('vec4 glassMotion(');
+    }
+    expect(getProgramSource('postprocess').fragment).toContain('vec4 glassMotion(');
   });
 
   it('fuses Noise and Diffuse displacement without the ramp or duplicated inputs', () => {

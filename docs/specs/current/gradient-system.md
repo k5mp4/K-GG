@@ -23,7 +23,7 @@ Gradient Systemは、色と透明度のRamp、空間的な配置、画像由来�
 
 ### GRAD-001 対応するグラデーションとRamp
 
-現在は `linear`、`radial`、`diamond`、`angle`、`bezier`、`mesh`、`freeform`の7種類を選択できます。面に模様を描く流れの線や瑪瑙の縞などはグラデーション形式ではなく、Noiseの種類です（GRAD-032〜037）。各グラデーションは色ストップを持ち、必要に応じて透明度ストップを持ちます。色の補間方式、色空間、変数、繰り返し、ミラーはRampの設定として保存されます。
+形式の選択肢はリニア、放射、メッシュ、フリーフォームです。放射の形状は放射、ひし形、角度から選べます。保存済みBezierの読み込みと描画には引き続き対応します。面に模様を描く流れの線や瑪瑙の縞などはグラデーション形式ではなく、Noiseの種類です（GRAD-032〜037）。各グラデーションは色ストップを持ち、必要に応じて透明度ストップを持ちます。色の補間方式、色空間、変数、繰り返し、ミラーはRampの設定として保存されます。
 
 色ストップの位置は0〜1の範囲、色はHex値として扱います。編集後や外部データ読込後も、描画へ渡す前に安全な値へ正規化します。
 
@@ -128,7 +128,7 @@ Base / Start Colorの次にGradient Previewと生成色ストップを表示し�
 
 ### GRAD-013 GradientRampの操作順序
 
-GradientRampは、グラデーション形式／タイプの直後に色・不透明度ストップの編集ランプとストップ操作を表示し、その後にColor Mode／Interpと候補プレビュー、その他の設定、Color Palette Generatorを表示します。候補プレビューの展開・縮小で、頻繁に操作するストップ編集の位置を入れ替えたり、編集を無効化したりしません。表示プレビューの状態は保存形式へ含めません。
+GradientRampは、グラデーション形式／タイプの直後に色・不透明度ストップの編集ランプとストップ操作を表示し、その後にColor Mode／Interpと候補プレビュー、その他の設定を表示します。パレット欄では内蔵プリセット、ユーザーパレット、Color Palette Generatorの順に配置します。形式の見出し行にリセットと別ウィンドウで開く操作を置きます。ミラーとシャッフルの復元はストップ操作の行に置き、復元できる状態になるまでは復元ボタンを無効にします。放射の形状、Freeformの点トラックと点のランプ位置、補間のVariable欄、候補プレビューは高さと不透明度を滑らかに変えて表示・非表示を切り替えます。OSの動きを減らす設定では即時に切り替えます。候補プレビューを切り替えてもストップ操作の位置は変わりません。表示プレビューの状態は保存形式へ含めません。
 
 ### GRAD-014 生成ストップの編集
 
@@ -147,7 +147,7 @@ FamilyとAccent位置／幅はアルゴリズム固有値へ安全範囲でremap
 
 ### GRAD-015 Preview表示アダプター
 
-Previewは2D Canvasを既定とし、Effect Stack内で有効なConeレイヤーは通常のstack passとしてCanvas出力へ投影されます。レイヤー順を変更するとConeの入力textureと後段への出力位置も変わります。SANDBOXのEdit LayerでClothをONにするとCloth表示アダプターへ切り替わり、そこでは現在のMain Stack出力を入力します。Coneの有効状態と順序は`effectPipeline.effectStack`としてPresetへ保存します。Cone pass自体は既存メインWebGLコンテキストを使い、独立したThree.js表示面や保存対象のカメラを作成しません。
+Previewは2D Canvasを既定とし、Effect Stack内で有効なConeレイヤーは通常のstack passとしてCanvas出力へ投影されます。レイヤー順を変更するとConeの入力textureと後段への出力位置も変わります。旧データでCloth表示を使う場合は現在のMain Stack出力を入力します。Coneの有効状態と順序は`effectPipeline.effectStack`としてPresetへ保存します。Cone pass自体は既存メインWebGLコンテキストを使い、独立したThree.js表示面や保存対象のカメラを作成しません。
 
 ### GRAD-016 処理済みCanvasのClothマッピング
 
@@ -171,7 +171,7 @@ ConeのTexture Flowは共通のnormalizedTimeと整数Flow Cycles（-30..30）�
 
 ### GRAD-021 Flow Gradient Ramp mapping
 
-SANDBOXのFlow Gradientは、3DエミッタからCurl場を固定ステップ積分し、透視投影後の速度方向付きDensityとTemporal Trailを0..1のスカラー値として既存Gradient Rampへ渡します。Flow専用の固定色は最終色にせず、Rampの色ストップ、透明度、補間設定をPreview、Thumbnail、静止画、連番、動画で共有します。深度は投影位置、splatサイズ、Density寄与へ反映され、Tileでは全画面基準の投影を切り出します。Flow OpacityはRamp適用後の最終合成強度、Particle Opacityは個々のsplatがDensityへ加える寄与、Particle Sizeは速度方向splatの長さ・幅を制御します。
+旧データのFlow Gradientは、3DエミッタからCurl場を固定ステップ積分し、透視投影後の速度方向付きDensityとTemporal Trailを0..1のスカラー値として既存Gradient Rampへ渡します。Flow専用の固定色は最終色にせず、Rampの色ストップ、透明度、補間設定をPreview、Thumbnail、静止画、連番、動画で共有します。深度は投影位置、splatサイズ、Density寄与へ反映され、Tileでは全画面基準の投影を切り出します。Flow OpacityはRamp適用後の最終合成強度、Particle Opacityは個々のsplatがDensityへ加える寄与、Particle Sizeは速度方向splatの長さ・幅を制御します。
 
 ### GRAD-022 Cone Color Reapply Seam
 

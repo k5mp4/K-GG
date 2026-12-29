@@ -132,6 +132,8 @@ vec2 diffuseHash(vec2 p) {
 }
 #endif
 
+// KGG_DIFFUSE_SCATTER
+
 vec2 diffuseDomainWarp(vec2 globalCoord, float cellSize) {
   // The warp must stay isotropic so an adaptive cell keeps its aspect ratio.
   // A shear (x/y mixed sinusoids) would squash the cell diagonally whenever
@@ -180,10 +182,10 @@ vec2 diffuseTexelCenterUv(vec2 sampleUv) {
   return sourcePixel / u_tileResolution;
 }
 
-vec2 diffusePanelDisplacement(vec2 globalCoord) {
-  if (u_diffuseMode == 5) return diffuseLegacyDisplacement(globalCoord);
-  float cellSize = diffuseCellSizeAtCoord(globalCoord, vec3(0.0));
-  vec2 seedOffset = vec2(u_diffuseSeed * 31.41, u_diffuseSeed * 59.26);
+vec2 diffuseGrainDisplacement(vec2 globalCoord, float cellSize, vec2 seedOffset) {
+  if (u_diffuseGrainPattern > 0) {
+    return diffuseTextureDisplacement(globalCoord, cellSize, seedOffset, u_diffuseMode == 1);
+  }
   vec2 grainCoord = diffuseDomainWarp(globalCoord, cellSize) / max(cellSize, 0.01);
   if (u_diffuseMode == 1) {
     vec2 cell = floor(grainCoord);
@@ -196,6 +198,52 @@ vec2 diffusePanelDisplacement(vec2 globalCoord) {
     return mix(mix(h00, h10, smoothFraction.x), mix(h01, h11, smoothFraction.x), smoothFraction.y);
   }
   return diffuseHash(floor(grainCoord) + seedOffset);
+}
+
+vec2 diffuseSeedOffset() {
+  return vec2(u_diffuseSeed * 31.41, u_diffuseSeed * 59.26);
+}
+
+vec2 diffusePanelDisplacement(vec2 globalCoord) {
+  if (u_diffuseMode == 5) return diffuseLegacyDisplacement(globalCoord);
+  return diffuseGrainDisplacement(globalCoord, diffuseCellSizeAtCoord(globalCoord, vec3(0.0)), diffuseSeedOffset());
+}
+
+vec4 diffusePickTap(vec2 sourceCoord) {
+  return texture2D(u_sourceTex, clamp((sourceCoord - u_tileOffset) / max(u_tileResolution, vec2(1.0)), 0.0, 1.0));
+}
+
+// Color Pick on a finished picture. center is the unscattered source position
+// and scatter the full spread, both in pixels.
+vec4 diffusePickColor(vec2 center, vec4 original, vec2 globalCoord, float scatter) {
+  float cellSize = diffuseCellSizeAtCoord(globalCoord, vec3(0.0));
+  vec2 seedOffset = diffuseSeedOffset();
+  if (u_diffuseColorPick == 3) {
+    // A picture has no ramp position left, so the same shake moves the sample.
+    vec2 grain = diffuseGrainDisplacement(globalCoord, cellSize, seedOffset);
+    return diffusePickTap(center + diffuseShake(grain, globalCoord, cellSize, seedOffset) * scatter);
+  }
+  highp vec4 picked = vec4(0.0);
+  highp float nearest = 1.0e9;
+  for (int i = 0; i < DIFFUSE_PICKS; i++) {
+    vec2 grain = diffuseGrainDisplacement(globalCoord, cellSize, seedOffset + diffusePickSeed(i));
+    diffusePickAdd(i, diffusePickTap(center + (grain * diffusePickReach(i) + diffusePickShift(i)) * scatter), original, picked, nearest);
+  }
+  return diffusePickResult(picked);
+}
+
+bool diffusePicksColor() {
+  return u_diffuseEnabled && u_diffuseMode <= 1 && u_diffuseColorPick > 0;
+}
+
+// The Diffuse stack layer and the Diffuse evaluated together with Slit.
+vec4 diffusePickAtUv(vec2 uv, vec2 globalCoord) {
+  vec2 center = uv * u_fullResolution;
+  vec4 original = diffusePickTap(center);
+  float adaptiveFactor = u_diffuseAdaptiveEnabled
+    ? diffuseCurveValue(diffuseAdaptiveInput(original.rgb), false)
+    : 1.0;
+  return diffusePickColor(center, original, globalCoord, clamp(u_diffuseScatter, 0.0, 300.0) * adaptiveFactor);
 }
 
 #if !defined(KGG_DIFFUSE_DISPLACEMENT_ONLY)

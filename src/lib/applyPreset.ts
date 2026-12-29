@@ -169,11 +169,20 @@ export function applyPreparedPresetToDocument(prepared: PreparedPreset): { resol
   return commitPreparedPresetToDocument(prepared, resolvePreparedPresetPatch(prepared));
 }
 
+const presetListeners = new Set<() => void>();
+
+/** Runs `listener` whenever a preset has replaced the document. */
+export function onPresetCommitted(listener: () => void): () => void {
+  presetListeners.add(listener);
+  return () => { presetListeners.delete(listener); };
+}
+
 /** Publish a resolved patch after the caller has checked its effective render plan. */
 export function commitPreparedPresetToDocument(prepared: PreparedPreset, patch: Partial<GradientStore>): { resolution?: { width: number; height: number } } {
   if (prepared.inputs.colorPalettes) mergeUserColorPalettes(prepared.inputs.colorPalettes);
   useGradientStore.setState(patch);
   markDocumentClean();
+  presetListeners.forEach(listener => listener());
   return prepared.resolution ? { resolution: prepared.resolution } : {};
 }
 

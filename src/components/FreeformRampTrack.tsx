@@ -67,8 +67,8 @@ export function FreeformRampTrack({ inset }: { inset: number }) {
   }
 
   return (
-    <div className="space-y-1.5 text-xs text-k-text">
-      <div className="flex items-center justify-between gap-2">
+    <div className="text-xs text-k-text">
+      <div className="mb-1.5 flex items-center justify-between gap-2">
         <span className="text-k-label">
           {ja ? '点' : 'Points'}{' '}
           <span className="tabular-nums text-tab-inactive">{points.length} / {MAX_POINTS}</span>

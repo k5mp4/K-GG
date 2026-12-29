@@ -1,21 +1,19 @@
-import { useRef, type KeyboardEvent } from 'react';
+import { useRef, type KeyboardEvent, type ReactNode } from 'react';
 import type { GradientType } from '../types/gradient';
 import { useLanguage } from '../i18n/LanguageProvider';
 import type { MessageKey } from '../i18n/messages';
 import { RiveIcon } from './RiveIcon';
+import { Collapsible } from './Collapsible';
 
 const TYPES: Array<{ value: GradientType; label: MessageKey; description: MessageKey }> = [
   { value: 'linear', label: 'gradient.type.linear', description: 'gradient.type.linearDescription' },
   { value: 'radial', label: 'gradient.type.radial', description: 'gradient.type.radialDescription' },
-  { value: 'diamond', label: 'gradient.type.diamond', description: 'gradient.type.diamondDescription' },
-  { value: 'angle', label: 'gradient.type.angle', description: 'gradient.type.angleDescription' },
-  { value: 'bezier', label: 'gradient.type.bezier', description: 'gradient.type.bezierDescription' },
   { value: 'mesh', label: 'gradient.type.mesh', description: 'gradient.type.meshDescription' },
   { value: 'freeform', label: 'gradient.type.freeform', description: 'gradient.type.freeformDescription' },
 ];
 
-function Anchor({ x, y, control = false }: { x: number; y: number; control?: boolean }) {
-  return <circle cx={x} cy={y} r={control ? 2.2 : 3} fill={control ? 'var(--color-k-bg)' : 'currentColor'} stroke="currentColor" strokeWidth="1.4" />;
+function Anchor({ x, y }: { x: number; y: number }) {
+  return <circle cx={x} cy={y} r={3} fill="currentColor" stroke="currentColor" strokeWidth="1.4" />;
 }
 
 function TypeDiagram({ type, active }: { type: GradientType; active: boolean }) {
@@ -27,9 +25,6 @@ function TypeDiagram({ type, active }: { type: GradientType; active: boolean }) 
       <g data-rive-fallback="">
       {type === 'linear' && <><path d="M28 7v24" {...common} /><Anchor x={28} y={7} /><Anchor x={28} y={31} /></>}
       {type === 'radial' && <><circle cx="25" cy="19" r="12" {...common} /><path d="M25 19h12" {...common} /><Anchor x={25} y={19} /><Anchor x={37} y={19} /></>}
-      {type === 'diamond' && <><path d="m28 6 17 13-17 13-17-13Z" {...common} /><path d="M28 19h14" {...common} /><Anchor x={28} y={19} /><Anchor x={42} y={19} /></>}
-      {type === 'angle' && <><path d="M28 19h15" {...common} /><path d="M39 15l4 4-4 4" {...common} /><path d="M19 28a13 13 0 0 1 0-18" {...common} strokeOpacity=".55" /><Anchor x={28} y={19} /><Anchor x={43} y={19} /></>}
-      {type === 'bezier' && <><path d="M12 30C22 30 34 8 44 8" {...common} /><path d="M12 30 22 30M44 8 34 8" {...common} strokeOpacity=".5" /><Anchor x={12} y={30} /><Anchor x={44} y={8} /><Anchor x={22} y={30} control /><Anchor x={34} y={8} control /></>}
       {type === 'freeform' && <><circle cx="25" cy="18" r="13" strokeDasharray="2 3" {...common}/><path d="M13 23L25 18L34 15M21 11L25 18L28 25" {...common}/><Anchor x={25} y={18}/><Anchor x={44} y={27}/></>}
       {type === 'mesh' && <><path d="M13 9h30v20H13z" {...common} strokeOpacity=".45" /><path d="M13 9c8 5 22 5 30 0M13 29c8-5 22-5 30 0M13 9c5 5 5 15 0 20M43 9c-5 5-5 15 0 20" {...common} /><Anchor x={13} y={9} /><Anchor x={43} y={9} /><Anchor x={13} y={29} /><Anchor x={43} y={29} /></>}
       </g>
@@ -39,14 +34,21 @@ function TypeDiagram({ type, active }: { type: GradientType; active: boolean }) 
   );
 }
 
-type GradientTypeSelectorProps = { value: GradientType; onChange: (value: GradientType) => void; disabled?: boolean };
+type GradientTypeSelectorProps = {
+  value: GradientType;
+  onChange: (value: GradientType) => void;
+  disabled?: boolean;
+  actions?: ReactNode;
+};
 
-export function GradientTypeSelector({ value, onChange, disabled = false }: GradientTypeSelectorProps) {
+export function GradientTypeSelector({ value, onChange, disabled = false, actions }: GradientTypeSelectorProps) {
   const { t } = useLanguage();
+  const radial = value === 'radial' || value === 'diamond' || value === 'angle';
+  const selectedType = radial ? 'radial' : value;
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
   const choose = (index: number) => {
     const normalized = (index + TYPES.length) % TYPES.length;
-    onChange(TYPES[normalized].value);
+    if (TYPES[normalized].value !== selectedType) onChange(TYPES[normalized].value);
     refs.current[normalized]?.focus();
   };
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
@@ -58,24 +60,42 @@ export function GradientTypeSelector({ value, onChange, disabled = false }: Grad
   };
   return (
     <div>
-      <p className="mb-1 text-xs font-display uppercase tracking-wider text-k-label">{t('gradient.type')}</p>
-      <div className="grid grid-cols-3 gap-1.5" role="radiogroup" aria-label={t('gradient.type')}>
+      <div className="mb-1 flex items-center justify-between gap-2">
+        <p className="text-xs font-display uppercase tracking-wider text-k-label">{t('gradient.type')}</p>
+        {actions}
+      </div>
+      <div className="grid grid-cols-4 gap-1.5" role="radiogroup" aria-label={t('gradient.type')}>
         {TYPES.map((type, index) => {
-          const checked = value === type.value;
+          const checked = selectedType === type.value;
           const label = t(type.label);
           const description = t(type.description);
           return (
             <button key={type.value} ref={element => { refs.current[index] = element; }} type="button" role="radio"
               aria-checked={checked} aria-label={`${label}: ${description}`} title={`${label} — ${description}`}
-              tabIndex={checked ? 0 : -1} disabled={disabled} onClick={() => onChange(type.value)}
+              tabIndex={checked || (value === 'bezier' && index === 0) ? 0 : -1} disabled={disabled} onClick={() => { if (!checked) onChange(type.value); }}
               onKeyDown={event => handleKeyDown(event, index)}
               className={`group min-w-0 border px-1.5 pb-1.5 pt-1 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge disabled:cursor-not-allowed disabled:opacity-35 ${checked ? 'k-accent-select text-k-on-select border-k-select-edge' : 'border-transparent bg-k-field/60 text-tab-inactive hover:bg-k-muted/60 hover:text-k-text'}`}>
               <TypeDiagram type={type.value} active={checked} />
-              <span className="block truncate text-center text-[8px] font-display font-semibold uppercase tracking-wider">{label}</span>
+              <span className="block text-center text-[8px] font-display font-semibold uppercase wrap-anywhere">{label}</span>
             </button>
           );
         })}
       </div>
+      <Collapsible isOpen={radial} duration={0.22}>
+        <label className="flex items-center justify-between gap-2 pt-2 text-xs text-k-label">
+          {t('gradient.radialVariant')}
+          <select
+            className="min-w-0 bg-k-field px-2 py-1 text-k-text"
+            value={radial ? value : 'radial'}
+            disabled={disabled}
+            onChange={event => onChange(event.target.value as GradientType)}
+          >
+            <option value="radial">{t('gradient.type.radial')}</option>
+            <option value="diamond">{t('gradient.type.diamond')}</option>
+            <option value="angle">{t('gradient.type.angle')}</option>
+          </select>
+        </label>
+      </Collapsible>
     </div>
   );
 }

@@ -244,6 +244,7 @@ export function useWorkspaceController({ translate, compact = false }: Workspace
   };
 
   const handleTabMouseEnter = (value: LeftTab) => {
+    if (activeLeftTabRef.current === 'sandbox') return;
     if (layout.panels === 'docked' && tabHoverSwitchEnabled && !isHoverLocked) {
       activeLeftTabRef.current = value;
       setLeftTab(value);

@@ -21,6 +21,7 @@ import {
 } from '../types/gradient';
 import { applyPositionPatch, type PositionPatch } from '../lib/pointPositionInput';
 import { PointPositionInput } from './PointPositionInput';
+import { Collapsible } from './Collapsible';
 
 function changeCoordinate(point: [number, number], axis: Axis, value: number): [number, number] {
   return axis === 0 ? [value, point[1]] : [point[0], value];
@@ -54,7 +55,6 @@ export function GradientPointInspector() {
   const type = gradient.gradientType ?? 'linear';
   const tracks = useGradientStore((s) => s.keyframeTracks);
   const { transformSelection, keyed } = useGradientTransform();
-  if (type === 'freeform') return null;
 
   const mesh = type === 'mesh' ? normalizeMeshGradientConfig(gradient.mesh) : null;
   const anchors = gradient.anchors ?? GRADIENT_ANCHOR_DEFAULTS[type];
@@ -110,8 +110,8 @@ export function GradientPointInspector() {
     );
   }
 
-  return (
-    <div className="text-xs text-k-text">
+  const inspector = (
+    <div className="pt-4 text-xs text-k-text">
       <button
         type="button"
         aria-expanded={open}
@@ -318,4 +318,6 @@ export function GradientPointInspector() {
       </Collapsible>
     </div>
   );
+
+  return <Collapsible isOpen={type !== 'freeform'} duration={0.22}>{inspector}</Collapsible>;
 }

@@ -117,6 +117,37 @@ export const DIFFUSE_APPLY_MODES = ['noiseLinked', 'uniform'] as const satisfies
 export function normalizeDiffuseApplyMode(value: unknown): DiffuseApplyMode {
   return value === 'uniform' ? value : 'noiseLinked';
 }
+
+/** Block/Smooth only. classic: uniform hash. blueNoise: normal distribution without clumps. shards: irregular pieces that move together. */
+export type DiffuseGrainPattern = 'classic' | 'blueNoise' | 'shards';
+export const DIFFUSE_GRAIN_PATTERNS = ['classic', 'blueNoise', 'shards'] as const satisfies readonly DiffuseGrainPattern[];
+
+export function normalizeDiffuseGrainPattern(value: unknown): DiffuseGrainPattern {
+  return DIFFUSE_GRAIN_PATTERNS.find(pattern => pattern === value) ?? 'classic';
+}
+
+/**
+ * Block/Smooth only: how each pixel turns scattered positions into one color.
+ * single: the color at one scattered position.
+ * similar: the closest color to the original among five scattered positions.
+ * average: the mean of four scattered positions at growing distances.
+ * beforeColor: the gradient's ramp position is shaken instead of the picture.
+ * misregister: red, green, and blue each take their own scattered and shifted position.
+ */
+export type DiffuseColorPick = 'single' | 'similar' | 'average' | 'beforeColor' | 'misregister';
+export const DIFFUSE_COLOR_PICKS = ['single', 'similar', 'average', 'beforeColor', 'misregister'] as const satisfies readonly DiffuseColorPick[];
+
+export function normalizeDiffuseColorPick(value: unknown): DiffuseColorPick {
+  return DIFFUSE_COLOR_PICKS.find(pick => pick === value) ?? 'single';
+}
+
+/** The pick that is drawn: the modes other than Block/Smooth always take one color. */
+export function getEffectiveDiffuseColorPick(
+  diffuse: { mode?: DiffuseMode; colorPick?: DiffuseColorPick } | undefined,
+): DiffuseColorPick {
+  if (!diffuse || (diffuse.mode !== 'block' && diffuse.mode !== 'smooth')) return 'single';
+  return normalizeDiffuseColorPick(diffuse.colorPick);
+}
 export type DiffuseAdaptiveChannel = 'luminance' | 'hue' | 'saturation';
 export const DEFAULT_DIFFUSE_ASCII_CHARSET = ' .:-=+*#%@';
 export const DEFAULT_DIFFUSE_BACKGROUND_COLOR = '#000000';
@@ -134,6 +165,11 @@ export type DiffuseConfig = {
   ditherMode: DiffuseDitherMode;
   /** Block/Smooth only. Missing values in older presets mean `noiseLinked`. */
   applyMode?: DiffuseApplyMode;
+  /** Block/Smooth only. Missing values in older presets mean `classic`. */
+  grainPattern?: DiffuseGrainPattern;
+  /** Block/Smooth only. Missing values in older presets mean `single`. */
+  colorPick?: DiffuseColorPick;
+  linkContrast?: number; // -1–1  Noise Linkedの強弱（0=従来と同じ、-1=均一寄り、1=差を強調）
   scatter: number;  // 0–300  ピクセル単位の最大変位量
   grain: number;    // 0.01–5 グレインサイズ（px単位）
   seed: number;     // 0–99   ハッシュシード
@@ -242,7 +278,7 @@ export type ManualDistortConfig = {
 
 export type GlassTilePattern = 'square' | 'diamond' | 'hexagon' | 'triangle' | 'brick' | 'faceted';
 export type GlassTileEdgeMode = 'clamp' | 'tile' | 'mirror' | 'transparent';
-export type GlassSurfaceType = 'organic' | 'ripple';
+export type GlassSurfaceType = 'organic' | 'ripple' | 'flow' | 'melt' | 'slab' | 'fluted' | 'liquid' | 'sheets' | 'cellophane';
 export type PostprocessEffectMode = 'distort' | 'mirror' | 'kaleidoscope' | 'prism' | 'voronoi' | 'glass' | 'glassV2' | 'glassTile' | 'particles';
 export type PostprocessMirrorMode = 'horizontal' | 'vertical' | 'quad';
 /** UI order of the Kaleidoscope mirroring types. */
@@ -262,7 +298,8 @@ export function isKaleidoscopeLatticeType(type: PostprocessKaleidoscopeType): bo
 }
 export type PostprocessParticleBlendMode = 'alpha' | 'add';
 export type PostprocessParticleColorOverLifeMode = 'hue' | 'ramp';
-export type PostprocessParticleEmitterType = 'field' | 'line' | 'burst' | 'point';
+export type PostprocessParticleEmitterType = 'field' | 'line' | 'burst' | 'point' | 'perlin3d';
+export type PostprocessParticlePerlinMode = 'waves' | 'persistent';
 export type PostprocessStackKind = Exclude<PostprocessEffectMode, 'particles'>;
 export type PostprocessStackLayer = {
   kind: PostprocessStackKind;
@@ -317,6 +354,9 @@ export type PostprocessConfig = ManualDistortConfig & {
   effectMode: PostprocessEffectMode;
   effectStack: PostprocessStackLayer[];
   /** Diffuse parameters mirrored into the V2 postprocess boundary. */
+  diffuseGrainPattern?: DiffuseGrainPattern;
+  diffuseColorPick?: DiffuseColorPick;
+  diffuseLinkContrast?: number;
   diffuseAdaptiveEnabled?: boolean;
   diffuseLuminanceBezier?: DiffuseBezierValue;
   diffuseAdaptiveChannel?: DiffuseAdaptiveChannel;
@@ -376,6 +416,11 @@ export type PostprocessConfig = ManualDistortConfig & {
   glassMix: number;
   glassEvolution: number;
   glassMotion: number;
+  glassCycles: number;
+  glassLightMotion: number;
+  glassCaustics: number;
+  glassThickness: number;
+  glassIridescence: number;
   glassV2ChromaticHue: number;
   glassV2ChromaticSaturation: number;
   glassV2TransmissionTint: string;
@@ -397,6 +442,7 @@ export type PostprocessConfig = ManualDistortConfig & {
   glassTileSeed: number;
   particleCount: number;
   particleEmitterType: PostprocessParticleEmitterType;
+  particlePerlinMode: PostprocessParticlePerlinMode;
   particleEmitterPoint: [number, number];
   particleSize: number;
   particleSizeRandomness: number;

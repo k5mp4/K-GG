@@ -8,6 +8,7 @@ import { Toggle } from './Toggle';
 import { DIFFUSE_APPLY_MODES, normalizeDiffuseApplyMode, type DiffuseConfig } from '../types/distortion';
 import { Icon } from './Icon';
 import { DiffuseCurveEditor } from './DiffuseCurveEditor';
+import { DiffuseScatterControls } from './DiffuseScatterControls';
 import { IDENTITY_DIFFUSE_BEZIER } from '../lib/diffuseCurve';
 import { fromTweeqAngle, toTweeqAngle } from '../lib/tweeqAngle';
 import { useLanguage } from '../i18n/LanguageProvider';
@@ -133,6 +134,8 @@ export function DiffusePanel() {
                 </p>
               </div>
             )}
+
+            {(diffuse.mode === 'block' || diffuse.mode === 'smooth') && <DiffuseScatterControls diffuse={diffuse} />}
 
             {diffuse.mode !== 'dither' && diffuse.mode !== 'halftone' && diffuse.mode !== 'ascii' && (
               <SliderField

@@ -40,7 +40,7 @@ test('workspace adapts to small screens while preserving editors and preview', a
   const layers = properties.locator('[data-effect-stack-workspace]');
   await expect(layers).toBeVisible();
   await expect(properties.getByRole('radio', { name: 'Layers' })).toHaveAttribute('aria-checked', 'true');
-  const layerTitles = layers.locator('.effect-stack-row__title');
+  const layerTitles = layers.locator('#kgg-effect-stack-content .effect-stack-row__title');
   const originalOrder = await layerTitles.allTextContents();
   const dragHandle = await layers.locator('.effect-stack-row__drag-handle').first().boundingBox();
   expect(dragHandle).not.toBeNull();
@@ -51,7 +51,7 @@ test('workspace adapts to small screens while preserving editors and preview', a
   await page.mouse.up();
   await expect(layers).toBeVisible();
   await expect.poll(() => layerTitles.allTextContents()).toEqual([originalOrder[1], originalOrder[0], ...originalOrder.slice(2)]);
-  const rows = layers.locator('#kgg-effect-stack-content');
+  const rows = layers.locator('[data-effect-stack-genres]');
   const previewWidthBeforeScroll = (await page.locator('#kgg-preview-canvas').boundingBox())!.width;
   await rows.hover({ position: { x: 100, y: 100 } });
   await page.mouse.wheel(0, 500);
@@ -149,7 +149,7 @@ test('docked Layers column stays beside the preview regardless of timeline and w
   await expect(layers).toHaveAttribute('data-layers-presentation', 'column');
   await page.getByRole('button', { name: 'Close Animation', exact: true }).click();
 
-  const columnOrder = await layers.locator('.effect-stack-row__title').allTextContents();
+  const columnOrder = await layers.locator('#kgg-effect-stack-content .effect-stack-row__title').allTextContents();
   await layers.getByRole('button', { name: 'Collapse layers to icons' }).click();
   await expect(layers).toHaveAttribute('data-layers-presentation', 'rail');
   // The dock eases to the rail width instead of jumping.
@@ -168,7 +168,7 @@ test('docked Layers column stays beside the preview regardless of timeline and w
   await editing.click();
   await expect(properties.locator('[data-module="postprocess"]')).not.toHaveAttribute('inert');
   // Rail rows reorder by dragging, like the column rows.
-  const railRows = layers.locator('.effect-stack-rail-row');
+  const railRows = layers.locator('#kgg-effect-stack-content .effect-stack-rail-row');
   const railNames = () => railRows.evaluateAll(rows => rows
     .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)
     .map(row => row.getAttribute('aria-label')!.split(':')[0]));
@@ -182,7 +182,7 @@ test('docked Layers column stays beside the preview regardless of timeline and w
   await layers.getByRole('button', { name: 'Expand layers' }).click();
   await expect(layers).toHaveAttribute('data-layers-presentation', 'column');
   await expect.poll(async () => (await layers.boundingBox())!.width).toBeCloseTo(216, 0);
-  await expect(layers.locator('.effect-stack-row__title')).toHaveText([columnOrder[1], columnOrder[0], ...columnOrder.slice(2)]);
+  await expect(layers.locator('#kgg-effect-stack-content .effect-stack-row__title')).toHaveText([columnOrder[1], columnOrder[0], ...columnOrder.slice(2)]);
 
   // A narrower dock workspace falls back to the rail first, and returns to the column when it widens.
   await page.setViewportSize({ width: 1100, height: 800 });
@@ -201,10 +201,11 @@ test('Effect Stack rows are operable from the keyboard with named switches', asy
 
   const list = layers.getByRole('list', { name: 'Effect Stack layers, applied from top to bottom' });
   await expect(list).toBeVisible();
-  await expect(layers.locator('[data-effect-stack-order]')).toHaveCount(0);
-  // Each switch names its layer, so the 15 switches can be told apart.
-  await expect(list.getByRole('switch', { name: 'Enable Glass', exact: true })).toBeVisible();
-  await expect(list.getByRole('switch', { name: /^Enable / })).toHaveCount(15);
+  // Only the basic layers start in the apply order; each switch names its layer.
+  await expect(list.getByRole('switch', { name: /^Enable / })).toHaveCount(3);
+  await layers.getByRole('button', { name: 'Add Glass to the apply order', exact: true }).click();
+  await expect(list.getByRole('switch', { name: 'Enable Glass', exact: true })).toBeChecked();
+  await expect(list.locator('.effect-stack-row__select').last()).toBeFocused();
 
   // Text is at least 11px (the ON/OFF text inside switches is deliberately secondary)
   // and Off rows are not dimmed with opacity.
@@ -242,13 +243,91 @@ test('Effect Stack rows are operable from the keyboard with named switches', asy
   await expect(rowButton(order[1]!)).toBeFocused();
 
   await page.keyboard.press('End');
-  await expect(rowButton(order[order.length - 1]!)).toBeFocused();
+  // The arrow keys, Home and End run from the apply order through the genres.
+  await expect(layers.getByRole('button', { name: 'Texture', exact: true })).toBeFocused();
   await page.keyboard.press('Home');
   await expect(rowButton(order[1]!)).toBeFocused();
+
+  // Delete returns a layer to its genre; the basic layers stay.
+  await page.keyboard.press('Delete');
+  await expect.poll(names).toEqual([order[1], order[0], ...order.slice(2)]);
+  await rowButton('Glass').focus();
+  await page.keyboard.press('Delete');
+  await expect(list.locator('.effect-stack-row__title', { hasText: /^Glass$/ })).toHaveCount(0);
+  await expect(layers.getByRole('list', { name: 'Glass & Refraction' }).getByRole('button', { name: 'Glass', exact: true })).toBeFocused();
+  await rowButton(order[1]!).focus();
 
   // Solo is a real button, revealed when its row has focus.
   const solo = list.getByRole('button', { name: `Solo ${order[1]}`, exact: true });
   await expect(solo).toBeVisible();
+});
+
+test('layers are dragged between their genre and the apply order', async ({ page, browserErrors: _browserErrors }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await waitForE2EBridge(page);
+  await pauseAnimation(page);
+  const layers = page.locator('[data-effect-stack-workspace]');
+  const order = layers.locator('#kgg-effect-stack-content');
+  const genres = layers.locator('[data-effect-stack-genres]');
+  const ghost = page.locator('[data-effect-stack-ghost]');
+  const names = () => order.locator('.effect-stack-row').evaluateAll(rows => rows
+    .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)
+    .map(row => row.querySelector('.effect-stack-row__title')!.textContent));
+  const enabledOrder = () => page.evaluate(async path => (await import(path)).useGradientStore.getState().effectPipeline.effectStack
+    .filter((layer: { enabled: boolean }) => layer.enabled).map((layer: { kind: string }) => layer.kind), '/src/store/gradientStore.ts');
+  const center = async (locator: ReturnType<typeof order.locator>) => {
+    const box = (await locator.boundingBox())!;
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  };
+  const row = (area: typeof order, name: string) => area.locator('.effect-stack-row').filter({ has: page.locator('.effect-stack-row__title', { hasText: new RegExp(`^${name}$`) }) });
+  await expect.poll(names).toEqual(['Noise', 'Slit', 'Diffuse']);
+
+  // Dropped on the place of Diffuse, Mirror is added before it and turned on.
+  const from = await center(row(genres, 'Mirror'));
+  const to = await center(row(order, 'Diffuse'));
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(to.x, to.y, { steps: 8 });
+  await expect(ghost).toHaveText('Mirror');
+  await expect(order).toHaveAttribute('data-drop-target', 'true');
+  await page.mouse.up();
+  await expect(ghost).toHaveCount(0);
+  await expect.poll(names).toEqual(['Noise', 'Slit', 'Mirror', 'Diffuse']);
+  await expect.poll(enabledOrder).toEqual(['mirror', 'diffuse']);
+  await expect(row(genres, 'Mirror')).toHaveCount(0);
+
+  // Released outside the apply order, a layer stays in its genre and is not selected.
+  const voronoi = await center(row(genres, 'Voronoi'));
+  await page.mouse.move(voronoi.x, voronoi.y);
+  await page.mouse.down();
+  await page.mouse.move(voronoi.x, voronoi.y + 60, { steps: 4 });
+  await page.mouse.up();
+  await expect.poll(names).toEqual(['Noise', 'Slit', 'Mirror', 'Diffuse']);
+  await expect(page.locator('[data-layer-header="mirror"]')).toBeVisible();
+
+  // Turned off, it keeps its place; dragged onto the genres, it returns there.
+  await order.getByRole('switch', { name: 'Enable Mirror', exact: true }).click();
+  await expect.poll(enabledOrder).toEqual(['diffuse']);
+  await expect.poll(names).toEqual(['Noise', 'Slit', 'Mirror', 'Diffuse']);
+  await order.getByRole('switch', { name: 'Enable Mirror', exact: true }).click();
+  const handle = await center(order.getByRole('button', { name: 'Drag Mirror', exact: true }));
+  const target = await center(genres);
+  await page.mouse.move(handle.x, handle.y);
+  await page.mouse.down();
+  await page.mouse.move(target.x, target.y, { steps: 8 });
+  await expect(genres).toHaveAttribute('data-drop-target', 'true');
+  await page.mouse.up();
+  await expect.poll(names).toEqual(['Noise', 'Slit', 'Diffuse']);
+  await expect.poll(enabledOrder).toEqual(['diffuse']);
+
+  // A closed genre stays closed after a reload.
+  await genres.getByRole('button', { name: 'Mirror & Cells' }).click();
+  await expect(row(genres, 'Mirror')).toHaveCount(0);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await waitForE2EBridge(page);
+  await expect(genres.getByRole('button', { name: 'Mirror & Cells' })).toHaveAttribute('aria-expanded', 'false');
+  await expect(row(genres, 'Glass')).toBeVisible();
 });
 
 test('canvas size and anchor positions use the Tweeq vector inputs', async ({ page, browserErrors: _browserErrors }) => {

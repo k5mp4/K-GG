@@ -12,6 +12,8 @@ uniform vec2 u_gradAnchor0;
 uniform vec2 u_gradAnchor1;
 uniform vec2 u_emitterPoint;
 uniform int u_emitterType;
+uniform int u_perlinMode;
+uniform float u_particleCount;
 uniform float u_time;
 uniform float u_size;
 uniform float u_sizeRandomness;
@@ -91,7 +93,161 @@ vec3 curlField(vec3 p) {
   return normalize(vec3(x, y, z) + vec3(0.0001));
 }
 
+// Quintic gradient noise. Integer hashing keeps the lattice stable across frames.
+float cornerDot(ivec3 cell, vec3 delta) {
+  uvec3 c = uvec3(cell);
+  uint h = c.x * 1597334677u ^ c.y * 3812015801u ^ c.z * 2798796415u;
+  h = (h ^ (h >> 16u)) * 2246822519u;
+  h ^= h >> 13u;
+  vec3 g = vec3(uvec3(h, h >> 8u, h >> 16u) & 255u) - 127.5;
+  return dot(normalize(g), delta);
+}
+
+float perlin3(vec3 p) {
+  ivec3 cell = ivec3(floor(p));
+  vec3 d = fract(p);
+  vec3 w = d*d*d*(d*(d*6.0 - 15.0) + 10.0);
+  vec2 planes;
+  for (int z = 0; z < 2; ++z) {
+    ivec3 c = cell + ivec3(0, 0, z);
+    vec3 f = d - vec3(0, 0, z);
+    planes[z] = mix(
+      mix(cornerDot(c, f), cornerDot(c + ivec3(1,0,0), f - vec3(1,0,0)), w.x),
+      mix(cornerDot(c + ivec3(0,1,0), f - vec3(0,1,0)),
+          cornerDot(c + ivec3(1,1,0), f - vec3(1,1,0)), w.x), w.y);
+  }
+  return mix(planes.x, planes.y, w.z);
+}
+
+// Evaluate the same folded shell at arbitrary times, including export seeks.
+vec3 shellPosition(vec3 ray, float t, float shell) {
+  float travel = t * u_speed;
+  float front = 1.0 - exp(-travel * 1.35);
+  float radius = front * u_spread * 1.09;
+  // A thin equatorial band rolls back toward the origin at its two edges.
+  float lag = pow(abs(ray.z) / 0.38, 3.0) * (0.38 + 0.52 * front)
+    + 0.006 * a_seed0.z;
+  vec3 q = ray * u_curlScale * (0.43 + 0.21 * front)
+    + vec3(2.3 + shell * 3.7, 7.1 + shell * 1.9, u_curlEvolution + travel * u_curlSpeed * 0.42);
+  float n = perlin3(q);
+  vec3 fold = vec3(n, perlin3(q.yzx + n), perlin3(q.zxy - n));
+  float detail = perlin3(q * 2.7 + fold * 2.6);
+  vec3 pos = ray * (1.0 - lag + u_turbulence * (0.68*n + 0.12*detail))
+    + fold * u_curlStrength * (0.31 + 0.72 * front);
+  pos.z *= u_depth;
+  return pos * radius;
+}
+
+// Persistent single-shell surface that stays continuously visible while
+// evolving smoothly along a closed circular trajectory in 3D Perlin noise space.
+vec3 persistentPosition(vec3 ray, float phaseAngle) {
+  float motionScale = min(1.0, u_speed * 2.0);
+  float breath = 0.86 + 0.06 * motionScale * sin(phaseAngle);
+  float radius = breath * u_spread * 1.06;
+  float lag = pow(abs(ray.z) / 0.38, 3.0) * (0.38 + 0.52 * breath)
+    + 0.006 * a_seed0.z;
+  float loopRadius = u_lifeCycle * u_speed * max(u_curlSpeed, 0.25) * 0.22;
+  vec3 loopOffset = vec3(
+    cos(phaseAngle) * loopRadius,
+    sin(phaseAngle) * loopRadius,
+    u_curlEvolution + 0.25 * sin(phaseAngle) * loopRadius
+  );
+  vec3 q = ray * u_curlScale * (0.43 + 0.21 * breath)
+    + vec3(2.3, 7.1, 0.0) + loopOffset;
+  float n = perlin3(q);
+  vec3 fold = vec3(n, perlin3(q.yzx + n), perlin3(q.zxy - n));
+  float detail = perlin3(q * 2.7 + fold * 2.6);
+  vec3 pos = ray * (1.0 - lag + u_turbulence * (0.68 * n + 0.12 * detail))
+    + fold * u_curlStrength * (0.31 + 0.72 * breath);
+  pos.z *= u_depth;
+  return pos * radius;
+}
+
+void perlinPersistent() {
+  float cycle = max(u_lifeCycle, 0.001);
+  float phaseAngle = 2.0 * PI * fract(u_time / cycle + u_direction / (2.0 * PI));
+  uint sampleIdx = uint(gl_InstanceID);
+  float shellCount = max(1.0, u_particleCount);
+  float u = clamp((float(sampleIdx) + 0.5) / shellCount, 0.0, 1.0);
+  float jitter = 0.45 * sqrt(4.775 / shellCount);
+  float z = clamp((1.0 - 2.0 * u) * 0.38 + (a_seed1.y - 0.5) * jitter, -0.38, 0.38);
+  float angle = float((sampleIdx * 1640531527u) >> 8u) * (2.0 * PI / 16777216.0)
+    + (a_seed1.z - 0.5) * jitter;
+  vec3 ray = vec3(vec2(cos(angle), sin(angle)) * sqrt(max(0.0, 1.0 - z * z)), z);
+  vec3 pos = persistentPosition(ray, phaseAngle);
+  // Differentiate along the periodic noise trajectory before projection.
+  float dt = 0.005;
+  float nextAngle = phaseAngle + (2.0 * PI * dt / cycle);
+  float speed = length(persistentPosition(ray, nextAngle) - pos) / dt;
+  float perspective = 1.0 / max(0.45, 1.0 + pos.z * 0.52);
+  float unit = min(u_fullResolution.x, u_fullResolution.y);
+  vec2 center = u_emitterPoint * u_fullResolution + pos.xy * unit * perspective;
+  float size = max(0.85, u_size * 1.05 * unit / 620.0 * perspective * mix(0.82, 1.18, a_seed0.w));
+  vec2 pixel = center + a_corner * size - u_tileOffset;
+  gl_Position = vec4(pixel / u_resolution * 2.0 - 1.0, 0.0, 1.0);
+  v_corner = a_corner;
+  v_alpha = u_opacity * 0.15 * clamp(perspective, 0.45, 1.3);
+  float maxExtent = max(u_spread * 1.25, 0.001);
+  v_life = clamp(length(pos) / maxExtent, 0.0, 1.0);
+  v_spark = clamp(speed * 1.9, 0.0, 1.0);
+  v_sourceUv = vec2(0.0);
+  v_depth = 0.0;
+  v_colorJitter = 0.0;
+}
+
+void perlinBurst() {
+  if (u_perlinMode == 1) {
+    perlinPersistent();
+    return;
+  }
+  float cycle = max(u_lifeCycle, 0.001);
+  // Interleave two isotropic Fibonacci shells in the same instance buffer.
+  // Each wraps at zero opacity while the other is fully visible, and both
+  // return to their exact initial states after one full cycle.
+  int shellIdx = gl_InstanceID & 1;
+  uint sampleIdx = uint(gl_InstanceID >> 1);
+  float shell = float(shellIdx);
+  float shellCount = max(1.0, floor(max(u_particleCount, 2.0) * 0.5));
+  float t = cycle * fract(u_time / cycle + u_direction / (2.0 * PI) + shell * 0.5);
+  float age = t / cycle;
+  float u = clamp((float(sampleIdx) + 0.5) / shellCount, 0.0, 1.0);
+  // Golden-angle Fibonacci band gives isotropic blue-noise-like spacing on the
+  // equatorial strip, eliminating random clumping and stipple holes.
+  float jitter = 0.45 * sqrt(4.775 / shellCount);
+  float z = clamp((1.0 - 2.0 * u) * 0.38 + (a_seed1.y - 0.5) * jitter, -0.38, 0.38);
+  float angle = float((sampleIdx * 1640531527u) >> 8u) * (2.0 * PI / 16777216.0)
+    + shell * 1.6180339887 + (a_seed1.z - 0.5) * jitter;
+  vec3 ray = vec3(vec2(cos(angle), sin(angle)) * sqrt(max(0.0, 1.0 - z * z)), z);
+  vec3 pos = shellPosition(ray, t, shell);
+  // Differentiate before projection and before wrapping the cycle.
+  float speed = length(shellPosition(ray, t + 0.005, shell) - pos) / 0.005;
+  float perspective = 1.0 / max(0.45, 1.0 + pos.z * 0.52);
+  float unit = min(u_fullResolution.x, u_fullResolution.y);
+  vec2 center = u_emitterPoint * u_fullResolution + pos.xy * unit * perspective;
+  float front = 1.0 - exp(-t * u_speed * 1.35);
+  // Keep particle footprints compact so 3D folds stay crisp and in focus while
+  // the isotropic Fibonacci density merges neighboring splats smoothly.
+  float footprint = mix(0.68, 1.15, front);
+  float size = max(0.85, u_size * footprint * unit / 620.0 * perspective * mix(0.82, 1.18, a_seed0.w));
+  vec2 pixel = center + a_corner * size - u_tileOffset;
+  gl_Position = vec4(pixel / u_resolution * 2.0 - 1.0, 0.0, 1.0);
+  v_corner = a_corner;
+  float fadeIn = smoothstep(0.0, 0.22, age);
+  float fadeOut = 1.0 - smoothstep(0.62, 1.0, age);
+  float densityScale = mix(0.28, 0.88, front);
+  v_alpha = u_opacity * 0.24 * densityScale * fadeIn * fadeOut * clamp(perspective, 0.45, 1.3);
+  v_life = age;
+  v_spark = clamp(speed * 2.4, 0.0, 1.0);
+  v_sourceUv = vec2(0.0);
+  v_depth = 0.0;
+  v_colorJitter = 0.0;
+}
+
 void main() {
+  if (u_emitterType == 4) {
+    perlinBurst();
+    return;
+  }
   vec2 ab = u_gradAnchor1 - u_gradAnchor0;
   float abLen = max(length(ab), 0.001);
   vec2 axis = ab / abLen;

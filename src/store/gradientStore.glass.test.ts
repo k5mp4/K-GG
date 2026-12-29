@@ -20,6 +20,11 @@ describe('Glass postprocess preset compatibility', () => {
     expect(loaded.glassRippleFrequency).toBe(6);
     expect(loaded.glassRippleDepth).toBe(0.35);
     expect(loaded.glassRippleSpeed).toBe(1);
+    expect(loaded.glassCycles).toBe(1);
+    expect(loaded.glassLightMotion).toBe(0.6);
+    expect(loaded.glassCaustics).toBe(0.5);
+    expect(loaded.glassThickness).toBe(0.5);
+    expect(loaded.glassIridescence).toBe(0.5);
     expect(loaded.glassTileFacetDensity).toBe(5);
     expect(loaded.glassTileFacetDepth).toBe(0.48);
     expect(loaded.glassNoiseInfluence).toBe(
@@ -55,6 +60,15 @@ describe('Glass postprocess preset compatibility', () => {
       { kind: 'glassV2', enabled: true },
     ]);
     expect(getPostprocessStackSamplePadding(loaded)).toBe(40);
+  });
+
+  it('preserves a moving surface through a JSON preset round trip', () => {
+    const values = {
+      glassSurfaceType: 'liquid', glassCycles: 3, glassLightMotion: 0.2,
+      glassCaustics: 0.9, glassThickness: 0.1, glassIridescence: 1,
+    };
+    const saved = JSON.parse(JSON.stringify({ ...STORE_DEFAULTS.postprocess, ...values }));
+    expect(normalizePostprocessConfig(saved)).toMatchObject(values);
   });
 
   it('preserves Glass values through a JSON preset round trip', () => {

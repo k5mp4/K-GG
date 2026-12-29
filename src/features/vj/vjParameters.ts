@@ -8,6 +8,7 @@ import {
 } from '../../lib/parameterLimits';
 import { DATAMOSH_MIX_MODES, DATAMOSH_MOTION_SOURCES, DATAMOSH_RANGES } from '../../types/datamosh';
 import { getNoiseSeedField } from '../../lib/noiseSeed';
+import { isGlassParameterUsed } from '../../lib/glass';
 import { isSurfacePatternType } from '../../lib/surfacePatterns';
 import {
   ABSTRACT_FORMS, ABSTRACT_MATERIALS, ABSTRACT_VIEWS, CAMERA_WIGGLE_PRESETS,
@@ -54,6 +55,8 @@ const ENUMS: Record<string, readonly string[]> = {
   'noiseDistortion.phasorDirectionMode': ['directional', 'radial', 'swirl'],
   'diffuse.mode': ['block', 'smooth', 'dither', 'halftone', 'ascii', 'legacy'],
   'diffuse.applyMode': ['noiseLinked', 'uniform'],
+  'diffuse.grainPattern': ['classic', 'blueNoise', 'shards'],
+  'diffuse.colorPick': ['single', 'similar', 'average', 'beforeColor', 'misregister'],
   'diffuse.halftoneShape': ['circle', 'square'],
   'diffuse.adaptiveChannel': ['luminance', 'hue', 'saturation'],
   'slitScan.mode': ['linear', 'circular', 'polygon', 'wave'],
@@ -180,6 +183,8 @@ function fieldActive(kind: EffectStackKind, field: string, state: GradientStore)
       const config = state.diffuse;
       if (field === 'mode' || field === 'grain' || field === 'seed' || field === 'seedAnimEnabled') return true;
       if (field === 'applyMode' || field === 'scatter') return ['block', 'smooth', 'legacy'].includes(config.mode);
+      if (field === 'grainPattern' || field === 'colorPick') return ['block', 'smooth'].includes(config.mode);
+      if (field === 'linkContrast') return ['block', 'smooth'].includes(config.mode) && (config.applyMode ?? 'noiseLinked') === 'noiseLinked';
       if (field.startsWith('halftone')) return config.mode === 'halftone';
       if (field.startsWith('ascii')) return config.mode === 'ascii';
       if (field === 'backgroundColor') return ['halftone', 'ascii'].includes(config.mode);
@@ -205,7 +210,7 @@ function fieldActive(kind: EffectStackKind, field: string, state: GradientStore)
       && (field !== 'voronoiMinkowskiExp' || state.postprocess.voronoiDistMetric === 'minkowski');
     case 'glass':
       if (!field.startsWith('glass') || field.startsWith('glassTile')) return false;
-      return !field.startsWith('glassRipple') || state.postprocess.glassSurfaceType === 'ripple';
+      return isGlassParameterUsed(field, state.postprocess.glassSurfaceType);
     case 'glassTile': return field.startsWith('glassTile')
       && (!field.startsWith('glassTileFacet') || state.postprocess.glassTilePattern === 'faceted');
     case 'datamosh':
