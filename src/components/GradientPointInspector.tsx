@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { useGradientTransform } from './useGradientTransform';
 import { canSubdivide, subdivideMesh } from '../lib/subdivideMesh';
+import { Collapsible } from './Collapsible';
 import { ColorSwatch } from './ColorPicker';
 import { arrangePoints, editMeshPoints, smoothMesh, type Axis, type Layout } from '../lib/gradientLayout';
 import { PointLayoutControls } from './PointLayoutControls';
@@ -45,13 +47,13 @@ function updateAnchor(g: GradientConfig, index: number, patch: PositionPatch) {
 }
 
 export function GradientPointInspector() {
+  const [open, setOpen] = useState(false);
   const gradient = useGradientStore((s) => s.gradient);
   const selection = useGradientStore((s) => s.selectedGradientAnchors);
   const ja = useLanguage().language === 'ja';
   const type = gradient.gradientType ?? 'linear';
   const tracks = useGradientStore((s) => s.keyframeTracks);
   const { transformSelection, keyed } = useGradientTransform();
-  if (type === 'freeform') return null;
 
   const mesh = type === 'mesh' ? normalizeMeshGradientConfig(gradient.mesh) : null;
   const anchors = gradient.anchors ?? GRADIENT_ANCHOR_DEFAULTS[type];
@@ -107,11 +109,29 @@ export function GradientPointInspector() {
     );
   }
 
-  return (
-    <details className="text-xs text-k-text">
-      <summary className="cursor-pointer select-none py-1 text-tab-inactive">
-        {label} {mesh && ' · ' + mesh.columns + ' × ' + mesh.rows}
-      </summary>
+  const inspector = (
+    <div className="pt-4 text-xs text-k-text">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="flex w-full items-center gap-1.5 bg-transparent px-0 py-1 text-left text-xs text-tab-inactive hover:text-k-text focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge"
+      >
+        <svg
+          className={`h-3 w-3 shrink-0 transition-transform duration-200 ${open ? 'rotate-180 text-k-accent-text' : 'text-tab-inactive'}`}
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m4 6 4 4 4-4" />
+        </svg>
+        <span>{label} {mesh && ' · ' + mesh.columns + ' × ' + mesh.rows}</span>
+      </button>
+      <Collapsible isOpen={open} duration={0.22}>
       <div className="mt-2 space-y-2">
         <div
           className="grid gap-1"
@@ -294,6 +314,9 @@ export function GradientPointInspector() {
           </>
         )}
       </div>
-    </details>
+      </Collapsible>
+    </div>
   );
+
+  return <Collapsible isOpen={type !== 'freeform'} duration={0.22}>{inspector}</Collapsible>;
 }

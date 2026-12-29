@@ -5,23 +5,17 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { getKeyframeEditTime, interpolateKeyframesWithLoop } from '../lib/loopKeyframes';
 import { getTrackMode } from '../types/keyframe';
-import { cloneEdgeHandles, legacyProjection, MESH_GRID_MAX, MESH_GRID_MIN, normalizeMeshGradientConfig, type ColorStop, type GradientConfig, type MeshGradientConfig, type Vec2Tuple } from '../types/gradient';
+import { cloneEdgeHandles, legacyProjection, MESH_GRID_MAX, MESH_GRID_MIN, normalizeMeshGradientConfig, type GradientConfig, type MeshGradientConfig, type Vec2Tuple } from '../types/gradient';
 import { useGradientStore } from '../store/gradientStore';
 import { applicationCommands } from '../application/commands';
 import { applyMirrorT, applyRampRepeatT, getColorAtPosition } from '../lib/gradientRampUtils';
 import {
-  MESH_RAMP_GUIDE_REPEAT_LIMIT,
   edgesAroundPoints,
-  evaluateMeshAt,
-  nearestMeshUV,
   normalizedRampRepeat,
-  rampGuideOccurrences,
-  stopPositionFromGuideV,
-  type MeshRampGuideOccurrence,
 } from '../lib/meshCanvasEditing';
-import { handlesAreLinked, moveMeshHandle } from '../lib/meshSurface';
-import { smoothStraightVertices } from '../lib/gradientLayout';
-import { useLanguage } from '../i18n/LanguageProvider';
+import { handleOwner, handlesAreLinked, moveMeshHandle, type MeshHandleRef } from '../lib/meshSurface';
+import { transformMeshHandlePoint, type HandleTransformMode } from '../lib/handleTransform';
+import { editMeshPoints } from '../lib/gradientLayout';
 import { ColorPicker } from './ColorPicker';
 
 type Props = {
@@ -32,15 +26,38 @@ type Props = {
   zoom?: number;
 };
 
-const MESH_RAMP_GUIDE_SAMPLES = 28;
-/** Logical u where a ramp guide's color swatch sits (kept clear of the corner points). */
-const GUIDE_SWATCH_U = 0.94;
 /** Pointer travel (px) below which a press counts as a click instead of a drag. */
 const CLICK_SLOP_PX = 3;
-const ACCENT = 'var(--color-k-accent-line)';
 const INK = 'var(--color-k-text)';
 
-type PickerTarget = { kind: 'point'; index: number } | { kind: 'stop'; index: number };
+type PickerTarget = { kind: 'point'; index: number };
+type HandleModalHud = {
+  mode: HandleTransformMode;
+  pivot: { x: number; y: number };
+  cursor?: [number, number];
+  text: string;
+};
+
+function handleKey(ref: MeshHandleRef): string {
+  return `${ref.orientation}-${ref.row}-${ref.col}-${ref.handleIndex}`;
+}
+
+function sameHandleRef(a: MeshHandleRef | null, b: MeshHandleRef | null): boolean {
+  return Boolean(
+    a && b && a.orientation === b.orientation && a.row === b.row && a.col === b.col && a.handleIndex === b.handleIndex,
+  );
+}
+
+function isEditableElement(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  if (tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable) return true;
+  if (tag === 'INPUT') {
+    const type = (target as HTMLInputElement).type;
+    return type !== 'range' && type !== 'checkbox' && type !== 'radio' && type !== 'button';
+  }
+  return false;
+}
 
 function uvToCss(uv: Vec2Tuple, width: number, height: number): { x: number; y: number } {
   return { x: uv[0] * width, y: (1 - uv[1]) * height };
@@ -79,33 +96,39 @@ function straightHandlesBetween(a: Vec2Tuple, b: Vec2Tuple): [Vec2Tuple, Vec2Tup
   ];
 }
 
-function buildGuidePath(mesh: MeshGradientConfig, v: number, width: number, height: number): { d: string; swatch: { x: number; y: number } } {
-  const points: Array<{ x: number; y: number }> = [];
-  for (let sample = 0; sample <= MESH_RAMP_GUIDE_SAMPLES; sample += 1) {
-    points.push(uvToCss(evaluateMeshAt(mesh, sample / MESH_RAMP_GUIDE_SAMPLES, v), width, height));
-  }
-  const swatch = uvToCss(evaluateMeshAt(mesh, GUIDE_SWATCH_U, v), width, height);
-  return {
-    d: points.map((point, index) => `${index === 0 ? 'M' : 'L'} ${point.x.toFixed(2)} ${point.y.toFixed(2)}`).join(' '),
-    swatch: {
-      x: Math.max(10, Math.min(width - 10, swatch.x)),
-      y: Math.max(10, Math.min(height - 10, swatch.y)),
-    },
-  };
-}
-
-/** Listen on window until the pointer is released; returns nothing, cleans up after itself. */
+/** Listen on window until the pointer is released; coalesces moves to one update per frame. */
 function trackPointer(onMove: (event: PointerEvent) => void, onEnd: (event: PointerEvent | null) => void): void {
   applicationCommands.setIsGradientAnchorDragging(true);
+  let pending: PointerEvent | null = null;
+  let rafId = 0;
+  const flush = () => {
+    rafId = 0;
+    const next = pending;
+    pending = null;
+    if (next) onMove(next);
+  };
+  const handleMove = (event: PointerEvent) => {
+    pending = event;
+    if (!rafId) rafId = window.requestAnimationFrame(flush);
+  };
   const handleUp = (event: PointerEvent | FocusEvent) => {
+    if (rafId) {
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    if (pending) {
+      const last = pending;
+      pending = null;
+      onMove(last);
+    }
     applicationCommands.setIsGradientAnchorDragging(false);
-    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointermove', handleMove);
     window.removeEventListener('pointerup', handleUp);
     window.removeEventListener('pointercancel', handleUp);
     window.removeEventListener('blur', handleUp);
     onEnd(event instanceof PointerEvent && event.type === 'pointerup' ? event : null);
   };
-  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointermove', handleMove);
   window.addEventListener('pointerup', handleUp);
   window.addEventListener('pointercancel', handleUp);
   window.addEventListener('blur', handleUp);
@@ -147,43 +170,37 @@ export function MeshGradientEditor({ width, height, visible = true, zoom = 1 }: 
     animation,
     currentTime,
     selectedGradientAnchors,
-    selectedStops,
   } = useGradientStore(useShallow(state => ({
     gradient: state.gradient,
     keyframeTracks: state.keyframeTracks,
     animation: state.animation,
     currentTime: state.currentTime,
     selectedGradientAnchors: state.selectedGradientAnchors,
-    selectedStops: state.selectedStops,
   })));
   const {
     setGradient,
     setMeshGridPoint,
     setMeshPointColor,
-    setMeshColorMode,
     setMeshGridSize,
     straightenMeshHandles,
     resetMeshGradient,
     setKeyframe,
     addKeyframe,
     setSelectedGradientAnchors,
-    setSelectedStops,
   } = applicationCommands;
-  const ja = useLanguage().language === 'ja';
   const px = 1 / zoom;
   const containerRef = useRef<HTMLDivElement>(null);
   const selectedRef = useRef<number[]>(selectedGradientAnchors);
   const [picker, setPicker] = useState<PickerTarget | null>(null);
-  const [hoveredGuide, setHoveredGuide] = useState<string | null>(null);
-  const [draggingGuide, setDraggingGuide] = useState<string | null>(null);
   const [hoveredTangent, setHoveredTangent] = useState<string | null>(null);
+  const [selectedHandle, setSelectedHandle] = useState<MeshHandleRef | null>(null);
+  const [handleModalHud, setHandleModalHud] = useState<HandleModalHud | null>(null);
 
   const pickerRef = useRef<PickerTarget | null>(picker);
-
-  useEffect(() => {
-    selectedRef.current = useGradientStore.getState().selectedGradientAnchors;
-    pickerRef.current = picker;
-  });
+  const selectedHandleRef = useRef<MeshHandleRef | null>(selectedHandle);
+  const hoveredTangentRef = useRef<string | null>(hoveredTangent);
+  const handleModalActiveRef = useRef<AbortController | null>(null);
+  const lastPointerRef = useRef<{ x: number; y: number } | null>(null);
 
   const mesh = useMemo(() => {
     const normalized = normalizeMeshGradientConfig(gradient.mesh);
@@ -191,12 +208,30 @@ export function MeshGradientEditor({ width, height, visible = true, zoom = 1 }: 
   }, [gradient.mesh, visible]);
   const colorMode = mesh.colorMode;
 
+  const latestMeshRef = useRef({ mesh, width, height, visible });
   useEffect(() => {
-    // A point picker only makes sense in direct mode; a stop picker only in ramp mode.
+    selectedRef.current = useGradientStore.getState().selectedGradientAnchors;
+    pickerRef.current = picker;
+    selectedHandleRef.current = selectedHandle;
+    hoveredTangentRef.current = hoveredTangent;
+    latestMeshRef.current = { mesh, width, height, visible };
+  });
+
+  useEffect(() => () => handleModalActiveRef.current?.abort(), []);
+
+  useEffect(() => {
+    const onMove = (e: PointerEvent) => {
+      lastPointerRef.current = { x: e.clientX, y: e.clientY };
+    };
+    window.addEventListener('pointermove', onMove, { passive: true });
+    return () => window.removeEventListener('pointermove', onMove);
+  }, []);
+
+  useEffect(() => {
+    // A point picker only makes sense in direct mode (legacy presets).
     setPicker(current => {
       if (!current) return current;
       if (current.kind === 'point' && colorMode !== 'direct') return null;
-      if (current.kind === 'stop' && colorMode !== 'ramp') return null;
       return current;
     });
   }, [colorMode]);
@@ -204,18 +239,242 @@ export function MeshGradientEditor({ width, height, visible = true, zoom = 1 }: 
   useEffect(() => {
     if (!visible) return undefined;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      const target = event.target as HTMLElement | null;
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
-      if (pickerRef.current) {
-        setPicker(null);
+      if (handleModalActiveRef.current) return;
+      if (isEditableElement(event.target)) return;
+      if (event.key === 'Escape') {
+        if (pickerRef.current) {
+          setPicker(null);
+          return;
+        }
+        if (selectedHandleRef.current) {
+          setSelectedHandle(null);
+          return;
+        }
+        if (useGradientStore.getState().selectedGradientAnchors.length > 0) setSelectedGradientAnchors([]);
         return;
       }
-      if (useGradientStore.getState().selectedGradientAnchors.length > 0) setSelectedGradientAnchors([]);
+      if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+      const mode: HandleTransformMode | null =
+        event.code === 'KeyG' ? 'grab' : event.code === 'KeyR' ? 'rotate' : event.code === 'KeyS' ? 'scale' : null;
+      if (!mode) return;
+
+      // Resolve target handle: explicitly selected handle, or hovered handle.
+      let targetRef = selectedHandleRef.current;
+      if (!targetRef && hoveredTangentRef.current) {
+        const parts = hoveredTangentRef.current.split('-');
+        if (parts.length === 4) {
+          targetRef = {
+            orientation: parts[0] as 'h' | 'v',
+            row: Number(parts[1]),
+            col: Number(parts[2]),
+            handleIndex: Number(parts[3]) as 0 | 1,
+          };
+        }
+      }
+      if (!targetRef) return;
+
+      const { mesh: baseMesh, width: w, height: h } = latestMeshRef.current;
+      const table = targetRef.orientation === 'h' ? baseMesh.edgeHandles.horizontal : baseMesh.edgeHandles.vertical;
+      const baseHandle = table[targetRef.row]?.[targetRef.col]?.[targetRef.handleIndex];
+      if (!baseHandle) return;
+      const rect = containerRef.current?.getBoundingClientRect();
+      if (!rect || rect.width <= 0 || rect.height <= 0 || w <= 0 || h <= 0) return;
+
+      event.preventDefault();
+      event.stopImmediatePropagation();
+
+      const { owner } = handleOwner(baseMesh, targetRef);
+      const ownerUV = baseMesh.points[owner] ?? [0.5, 0.5];
+      const aspect = w / h;
+      const isSmooth = baseMesh.surface === 'smooth';
+      const linked = isSmooth && handlesAreLinked(baseMesh, targetRef, aspect);
+      const pivotCss = uvToCss(ownerUV, w, h);
+      const pivotClientX = rect.left + ownerUV[0] * rect.width;
+      const pivotClientY = rect.top + (1 - ownerUV[1]) * rect.height;
+
+      let startClient: { x: number; y: number } | null = lastPointerRef.current ? { ...lastPointerRef.current } : null;
+      let axisLock: 'x' | 'y' | null = null;
+      let pendingEv: PointerEvent | null = null;
+      let rafId = 0;
+
+      const controller = new AbortController();
+      handleModalActiveRef.current = controller;
+      const options = { signal: controller.signal };
+      applicationCommands.setIsGradientAnchorDragging(true);
+      setHandleModalHud({
+        mode,
+        pivot: pivotCss,
+        text: mode === 'grab' ? '0, 0' : mode === 'rotate' ? '0.0°' : '100%',
+      });
+
+      const applyHandlePosition = (pos: Vec2Tuple, ev: { altKey?: boolean; shiftKey?: boolean }) => {
+        if (isSmooth) {
+          const link = ev.altKey ? 'free' : ev.shiftKey && mode !== 'rotate' ? 'symmetric' : linked ? 'smooth' : 'free';
+          const next = { ...baseMesh, edgeHandles: moveMeshHandle(baseMesh, targetRef, pos, link, aspect) };
+          setGradient({ mesh: { ...next, ...legacyProjection(next) } });
+        } else {
+          const edgeHandles = cloneEdgeHandles(baseMesh.edgeHandles);
+          const nextTable = targetRef.orientation === 'h' ? edgeHandles.horizontal : edgeHandles.vertical;
+          nextTable[targetRef.row][targetRef.col][targetRef.handleIndex] = pos;
+          const next = { ...baseMesh, edgeHandles };
+          setGradient({
+            mesh: stabilizeMesh({ ...next, ...legacyProjection(next) }, baseMesh, {
+              orientation: targetRef.orientation,
+              row: targetRef.row,
+              col: targetRef.col,
+            }),
+          });
+        }
+      };
+
+      const applyEvent = (ev: PointerEvent) => {
+        if (!startClient) startClient = { x: ev.clientX, y: ev.clientY };
+        const cursorSvg: [number, number] = [
+          ((ev.clientX - rect.left) * w) / rect.width,
+          ((ev.clientY - rect.top) * h) / rect.height,
+        ];
+        if (mode === 'grab') {
+          const rawDx = (ev.clientX - startClient.x) / rect.width;
+          const rawDy = -(ev.clientY - startClient.y) / rect.height;
+          const dx = axisLock === 'y' ? 0 : rawDx;
+          const dy = axisLock === 'x' ? 0 : rawDy;
+          applyHandlePosition(transformMeshHandlePoint(ownerUV, baseHandle, aspect, 'grab', { dx, dy }), ev);
+          setHandleModalHud({
+            mode,
+            pivot: pivotCss,
+            cursor: cursorSvg,
+            text: `${axisLock ? `${axisLock.toUpperCase()} ` : ''}${Math.round(dx * w)}, ${Math.round(dy * h)}`,
+          });
+          return;
+        }
+        const sdx = startClient.x - pivotClientX;
+        const sdy = startClient.y - pivotClientY;
+        const startRadius = Math.hypot(sdx, sdy);
+        const cdx = ev.clientX - pivotClientX;
+        const cdy = ev.clientY - pivotClientY;
+        if (mode === 'rotate') {
+          const raw =
+            startRadius >= 12
+              ? (Math.atan2(sdx * cdy - sdy * cdx, sdx * cdx + sdy * cdy) * 180) / Math.PI
+              : (ev.clientX - startClient.x) * 0.5;
+          const degrees = ev.shiftKey ? Math.round(raw / 15) * 15 : raw;
+          applyHandlePosition(transformMeshHandlePoint(ownerUV, baseHandle, aspect, 'rotate', { degrees }), ev);
+          setHandleModalHud({ mode, pivot: pivotCss, cursor: cursorSvg, text: `${degrees.toFixed(1)}°` });
+          return;
+        }
+        const rawFactor =
+          startRadius >= 12 ? Math.hypot(cdx, cdy) / startRadius : Math.exp((ev.clientX - startClient.x) / 120);
+        const factor = Math.max(0.05, Math.min(4, rawFactor));
+        applyHandlePosition(transformMeshHandlePoint(ownerUV, baseHandle, aspect, 'scale', { scale: factor }), ev);
+        setHandleModalHud({ mode, pivot: pivotCss, cursor: cursorSvg, text: `${Math.round(factor * 100)}%` });
+      };
+
+      const flush = () => {
+        if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        if (pendingEv) {
+          const last = pendingEv;
+          pendingEv = null;
+          applyEvent(last);
+        }
+      };
+
+      controller.signal.onabort = () => {
+        if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        pendingEv = null;
+        handleModalActiveRef.current = null;
+        applicationCommands.setIsGradientAnchorDragging(false);
+        setHandleModalHud(null);
+      };
+
+      const finish = (commit: boolean) => {
+        if (commit) flush();
+        else {
+          if (rafId) {
+            window.cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+          pendingEv = null;
+          setGradient({ mesh: baseMesh });
+        }
+        controller.abort();
+      };
+
+      window.addEventListener(
+        'pointermove',
+        ev => {
+          pendingEv = ev;
+          if (!rafId) {
+            rafId = window.requestAnimationFrame(() => {
+              rafId = 0;
+              const next = pendingEv;
+              pendingEv = null;
+              if (next) applyEvent(next);
+            });
+          }
+        },
+        options,
+      );
+      window.addEventListener(
+        'pointerdown',
+        ev => {
+          ev.preventDefault();
+          ev.stopImmediatePropagation();
+          if (ev.button === 0) finish(true);
+          else if (ev.button === 2) finish(false);
+        },
+        { ...options, capture: true },
+      );
+      window.addEventListener(
+        'contextmenu',
+        ev => {
+          ev.preventDefault();
+          ev.stopImmediatePropagation();
+        },
+        { ...options, capture: true },
+      );
+      window.addEventListener(
+        'keydown',
+        ev => {
+          const key = ev.key.toLowerCase();
+          if (ev.key === 'Escape') {
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+            finish(false);
+            return;
+          }
+          if (ev.key === 'Enter') {
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+            finish(true);
+            return;
+          }
+          if (mode === 'grab' && (key === 'x' || key === 'y') && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+            axisLock = axisLock === key ? null : key;
+            if (lastPointerRef.current) {
+              applyEvent({
+                clientX: lastPointerRef.current.x,
+                clientY: lastPointerRef.current.y,
+                shiftKey: ev.shiftKey,
+                altKey: ev.altKey,
+              } as PointerEvent);
+            }
+          }
+        },
+        { ...options, capture: true },
+      );
+      window.addEventListener('blur', () => finish(true), options);
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [visible, setSelectedGradientAnchors]);
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [visible, setGradient, setSelectedGradientAnchors]);
 
   if (!visible) return null;
 
@@ -241,7 +500,6 @@ export function MeshGradientEditor({ width, height, visible = true, zoom = 1 }: 
 
   const effectivePoints = Array.from({ length: pointCount }, (_, index) => effectivePoint(index));
   const pointCss = effectivePoints.map(point => uvToCss(point, width, height));
-  const displayMesh: MeshGradientConfig = { ...mesh, points: effectivePoints };
 
   const edgeHandleUV = (orientation: 'h' | 'v', row: number, col: number, handleIndex: 0 | 1): Vec2Tuple => {
     const a = mesh.points[row * columns + col];
@@ -252,8 +510,12 @@ export function MeshGradientEditor({ width, height, visible = true, zoom = 1 }: 
     return edge ? edge[handleIndex] ?? fallback[handleIndex] : fallback[handleIndex];
   };
 
-  const getPointerUV = (event: { clientX: number; clientY: number }, offset: Vec2Tuple = [0, 0]): Vec2Tuple => {
-    const rect = containerRef.current?.getBoundingClientRect();
+  const getPointerUV = (
+    event: { clientX: number; clientY: number },
+    offset: Vec2Tuple = [0, 0],
+    cachedRect?: DOMRect | null,
+  ): Vec2Tuple => {
+    const rect = cachedRect ?? containerRef.current?.getBoundingClientRect();
     if (!rect || rect.width <= 0 || rect.height <= 0) return [0, 0];
     return [
       (event.clientX - rect.left - offset[0]) / rect.width,
@@ -261,8 +523,8 @@ export function MeshGradientEditor({ width, height, visible = true, zoom = 1 }: 
     ];
   };
 
-  const offsetFromUV = (event: { clientX: number; clientY: number }, uv: Vec2Tuple): Vec2Tuple => {
-    const rect = containerRef.current?.getBoundingClientRect();
+  const offsetFromUV = (event: { clientX: number; clientY: number }, uv: Vec2Tuple, cachedRect?: DOMRect | null): Vec2Tuple => {
+    const rect = cachedRect ?? containerRef.current?.getBoundingClientRect();
     return rect
       ? [event.clientX - rect.left - uv[0] * rect.width, event.clientY - rect.top - (1 - uv[1]) * rect.height]
       : [0, 0];
@@ -303,8 +565,10 @@ export function MeshGradientEditor({ width, height, visible = true, zoom = 1 }: 
     if (event.button !== 0) return;
     event.preventDefault();
     event.stopPropagation();
+    setSelectedHandle(null);
 
-    const offset = offsetFromUV(event, effectivePoints[index]);
+    const dragRect = containerRef.current?.getBoundingClientRect() ?? null;
+    const offset = offsetFromUV(event, effectivePoints[index], dragRect);
     const wasSoleSelection = selectedRef.current.length === 1 && selectedRef.current[0] === index;
 
     let nextSelected: number[];
@@ -322,6 +586,10 @@ export function MeshGradientEditor({ width, height, visible = true, zoom = 1 }: 
 
     const startPoints = new Map<number, Vec2Tuple>();
     for (const selected of nextSelected) startPoints.set(selected, effectivePoints[selected]);
+    const baseMesh = mesh;
+    const anyKeyed = nextSelected.some(
+      pointIndex => isTrackActive(`mesh.point.${pointIndex}.x`) || isTrackActive(`mesh.point.${pointIndex}.y`),
+    );
     const primaryStart = effectivePoints[index];
     const startClient = { x: event.clientX, y: event.clientY };
     let moved = false;
@@ -330,9 +598,28 @@ export function MeshGradientEditor({ width, height, visible = true, zoom = 1 }: 
       moveEvent => {
         if (!moved && Math.hypot(moveEvent.clientX - startClient.x, moveEvent.clientY - startClient.y) < CLICK_SLOP_PX) return;
         moved = true;
-        const handleCenter = getPointerUV(moveEvent, offset);
+        const handleCenter = getPointerUV(moveEvent, offset, dragRect);
         const dx = handleCenter[0] - primaryStart[0];
         const dy = handleCenter[1] - primaryStart[1];
+        if (!anyKeyed) {
+          // Batch all selected points into a single store update per frame.
+          const nextPoints = baseMesh.points.map((point, pointIndex): Vec2Tuple => {
+            const start = startPoints.get(pointIndex);
+            return start ? [start[0] + dx, start[1] + dy] : point;
+          });
+          if (baseMesh.surface === 'smooth') {
+            setGradient({ mesh: editMeshPoints(baseMesh, nextPoints) });
+          } else {
+            const { corners, handles } = legacyProjection({
+              points: nextPoints,
+              edgeHandles: baseMesh.edgeHandles,
+              rows: baseMesh.rows,
+              columns: baseMesh.columns,
+            });
+            setGradient({ mesh: normalizeMeshGradientConfig({ ...baseMesh, points: nextPoints, corners, handles }) });
+          }
+          return;
+        }
         for (const [pointIndex, base] of startPoints) commitPointPosition(pointIndex, [base[0] + dx, base[1] + dy]);
       },
       upEvent => {
@@ -351,13 +638,20 @@ export function MeshGradientEditor({ width, height, visible = true, zoom = 1 }: 
     setPicker({ kind: 'point', index });
   };
 
-  /** Drag an edge control point — from its diamond or from anywhere on its dotted tangent line. */
+  /** Drag an edge control point — from its circle or from anywhere on its tangent line. */
   const handleEdgeHandlePointerDown = (orientation: 'h' | 'v', row: number, col: number, handleIndex: 0 | 1) => (event: React.PointerEvent<Element>) => {
     if (event.button !== 0) return;
     event.preventDefault();
     event.stopPropagation();
-    const offset = offsetFromUV(event, edgeHandleUV(orientation, row, col, handleIndex));
-    const ref = { orientation, row, col, handleIndex };
+    const dragRect = containerRef.current?.getBoundingClientRect() ?? null;
+    const offset = offsetFromUV(event, edgeHandleUV(orientation, row, col, handleIndex), dragRect);
+    const ref: MeshHandleRef = { orientation, row, col, handleIndex };
+    setSelectedHandle(ref);
+    const { owner } = handleOwner(mesh, ref);
+    if (!selectedRef.current.includes(owner)) {
+      selectedRef.current = [owner];
+      setSelectedGradientAnchors([owner]);
+    }
     const aspect = width / height;
     // A corner that was broken on purpose stays broken until Shift aligns it again.
     const linked = smooth && handlesAreLinked(mesh, ref, aspect);
@@ -365,71 +659,17 @@ export function MeshGradientEditor({ width, height, visible = true, zoom = 1 }: 
       moveEvent => {
         if (smooth) {
           const link = moveEvent.altKey ? 'free' : moveEvent.shiftKey ? 'symmetric' : linked ? 'smooth' : 'free';
-          const next = { ...mesh, edgeHandles: moveMeshHandle(mesh, ref, getPointerUV(moveEvent, offset), link, aspect) };
+          const next = { ...mesh, edgeHandles: moveMeshHandle(mesh, ref, getPointerUV(moveEvent, offset, dragRect), link, aspect) };
           setGradient({ mesh: { ...next, ...legacyProjection(next) } });
           return;
         }
         const edgeHandles = cloneEdgeHandles(mesh.edgeHandles);
         const table = orientation === 'h' ? edgeHandles.horizontal : edgeHandles.vertical;
-        table[row][col][handleIndex] = getPointerUV(moveEvent, offset);
+        table[row][col][handleIndex] = getPointerUV(moveEvent, offset, dragRect);
         const next = { ...mesh, edgeHandles };
         setGradient({ mesh: stabilizeMesh({ ...next, ...legacyProjection(next) }, mesh, { orientation, row, col }) });
       },
       () => {},
-    );
-  };
-
-  const selectStop = (stopIndex: number, additive: boolean) => {
-    const current = useGradientStore.getState().selectedStops;
-    if (additive) {
-      setSelectedStops(current.includes(stopIndex) ? current.filter(index => index !== stopIndex) : [...current, stopIndex]);
-    } else if (!(current.length === 1 && current[0] === stopIndex)) {
-      setSelectedStops([stopIndex]);
-    }
-  };
-
-  /**
-   * Drag a ramp guide (the dotted line of one color stop) along the mesh v-axis.
-   * The pointer is projected back onto the mesh, and the v it lands on becomes
-   * the stop's ramp position. A press without movement on the swatch opens the
-   * stop's color popover.
-   */
-  const handleGuidePointerDown = (
-    stopIndex: number,
-    occurrence: MeshRampGuideOccurrence,
-    guideKey: string,
-    source: 'line' | 'swatch',
-  ) => (event: React.PointerEvent<Element>) => {
-    if (event.button !== 0) return;
-    event.preventDefault();
-    event.stopPropagation();
-    selectStop(stopIndex, event.shiftKey);
-    if (event.shiftKey) return;
-
-    const inversionMesh = displayMesh;
-    const rect = containerRef.current?.getBoundingClientRect();
-    const aspect = rect && rect.height > 0 ? rect.width / rect.height : 1;
-    const startClient = { x: event.clientX, y: event.clientY };
-    let moved = false;
-
-    trackPointer(
-      moveEvent => {
-        if (!moved && Math.hypot(moveEvent.clientX - startClient.x, moveEvent.clientY - startClient.y) < CLICK_SLOP_PX) return;
-        if (!moved) setDraggingGuide(guideKey);
-        moved = true;
-        const [, v] = nearestMeshUV(inversionMesh, getPointerUV(moveEvent), aspect);
-        const state = useGradientStore.getState();
-        const position = stopPositionFromGuideV(v, occurrence, state.gradient.rampRepeat ?? 1, state.gradient.rampMirror ?? false);
-        const stops = state.gradient.stops;
-        if (!stops[stopIndex] || Math.abs(stops[stopIndex].position - position) < 1e-5) return;
-        setGradient({ stops: stops.map((stop, index): ColorStop => (index === stopIndex ? { ...stop, position } : stop)) });
-      },
-      upEvent => {
-        setDraggingGuide(null);
-        if (upEvent && !moved && source === 'swatch') {
-          setPicker(current => (current?.kind === 'stop' && current.index === stopIndex ? null : { kind: 'stop', index: stopIndex }));
-        }
-      },
     );
   };
 
@@ -474,29 +714,8 @@ export function MeshGradientEditor({ width, height, visible = true, zoom = 1 }: 
     }
   }
 
-  const rampRepeat = normalizedRampRepeat(gradient.rampRepeat);
-  const guideEntries = mesh.colorMode === 'ramp'
-    ? gradient.stops.flatMap((stop: ColorStop, stopIndex: number) => rampGuideOccurrences(stop.position, rampRepeat, gradient.rampMirror ?? false)
-      .map(occurrence => ({
-        key: `${stop.stopId ?? stopIndex}-${occurrence.cycle}-${occurrence.mirrored ? 'm' : 'n'}`,
-        stop,
-        stopIndex,
-        occurrence,
-        ...buildGuidePath(displayMesh, occurrence.v, width, height),
-      })))
-    : [];
-  const guideRepeatTruncated = rampRepeat > MESH_RAMP_GUIDE_REPEAT_LIMIT;
-
-  const pickerAnchor = picker?.kind === 'point'
-    ? pointCss[picker.index]
-    : picker?.kind === 'stop'
-      ? guideEntries.find(entry => entry.stopIndex === picker.index)?.swatch
-      : undefined;
-  const pickerColor = picker?.kind === 'point'
-    ? pointColorAt(gradient, mesh, picker.index)
-    : picker?.kind === 'stop'
-      ? gradient.stops[picker.index]?.color
-      : undefined;
+  const pickerAnchor = picker?.kind === 'point' ? pointCss[picker.index] : undefined;
+  const pickerColor = picker?.kind === 'point' ? pointColorAt(gradient, mesh, picker.index) : undefined;
 
   return (
     <div ref={containerRef} style={{ position: 'absolute', inset: 0, width, height, pointerEvents: 'none', overflow: 'visible' }}>
@@ -505,49 +724,24 @@ export function MeshGradientEditor({ width, height, visible = true, zoom = 1 }: 
           ...pointCss.map((p,index)=>({...p,index})),
           ...tangentEntries.map(entry=>({...entry.handle,index:entry.owner})),
         ]}/>
-        {/* Grid edges: display only, kept quiet so the gradient stays readable. */}
-        <g aria-hidden="true">
+        {/* Grid edges: thin and subtle so the mesh structure stays legible without crowding the gradient. */}
+        <g aria-hidden="true" data-mesh-grid>
           {edgePaths.map((d, index) => (
             <g key={`edge-${index}`}>
-              <path d={d} fill="none" stroke="rgba(0,0,0,.35)" strokeWidth={2.5 * px} />
-              <path d={d} fill="none" stroke="rgba(255,255,255,.7)" strokeWidth={px} />
+              <path d={d} fill="none" stroke="rgba(0,0,0,.18)" strokeWidth={1.5 * px} />
+              <path d={d} fill="none" stroke="rgba(255,255,255,.36)" strokeWidth={0.75 * px} />
             </g>
           ))}
         </g>
 
-        {/* Ramp guides: one dotted line per color stop; drag to move the stop along the mesh. */}
-        {guideEntries.map(entry => {
-          const selected = selectedStops.includes(entry.stopIndex);
-          const active = selected || hoveredGuide === entry.key || draggingGuide === entry.key;
-          return (
-            <g key={`guide-${entry.key}`}>
-              <path d={entry.d} fill="none" stroke="rgba(0,0,0,.7)" strokeWidth={active ? 4.5 : 3} strokeLinecap="round" strokeDasharray={active ? undefined : '2 6'} opacity={active ? 0.75 : 0.4} pointerEvents="none" />
-              <path d={entry.d} fill="none" stroke={entry.stop.color} strokeWidth={active ? 2.2 : 1.2} strokeLinecap="round" strokeDasharray={active ? undefined : '2 6'} opacity={active ? 1 : 0.85} pointerEvents="none" />
-              <path
-                d={entry.d}
-                fill="none"
-                stroke="transparent"
-                strokeWidth={14}
-                pointerEvents="stroke"
-                style={{ cursor: draggingGuide === entry.key ? 'grabbing' : 'ns-resize' }}
-                onPointerDown={handleGuidePointerDown(entry.stopIndex, entry.occurrence, entry.key, 'line')}
-                onDoubleClick={event => { event.stopPropagation(); setPicker({ kind: 'stop', index: entry.stopIndex }); }}
-                onPointerEnter={() => setHoveredGuide(entry.key)}
-                onPointerLeave={() => setHoveredGuide(current => (current === entry.key ? null : current))}
-              >
-                <title>{`Color stop ${entry.stopIndex + 1} — drag to move, double-click to edit color`}</title>
-              </path>
-            </g>
-          );
-        })}
-
-        {/* Tangent lines of the selected points' edges; the whole dotted line can be dragged. */}
+        {/* Tangent lines of the selected points' edges; the whole line can be dragged. */}
         {tangentEntries.map(entry => {
           const hovered = hoveredTangent === entry.key;
+          const isSelectedHandle = sameHandleRef(selectedHandle, entry);
           return (
             <g key={`tangent-${entry.key}`}>
-              <line x1={entry.anchor.x} y1={entry.anchor.y} x2={entry.handle.x} y2={entry.handle.y} stroke="rgba(0,0,0,.5)" strokeWidth={(hovered ? 3.5 : 3) * px} pointerEvents="none" />
-              <line x1={entry.anchor.x} y1={entry.anchor.y} x2={entry.handle.x} y2={entry.handle.y} stroke="white" strokeWidth={(hovered ? 3 : handleTheme.armWidth) * px} pointerEvents="none" />
+              <line x1={entry.anchor.x} y1={entry.anchor.y} x2={entry.handle.x} y2={entry.handle.y} stroke="rgba(0,0,0,.5)" strokeWidth={(hovered || isSelectedHandle ? 3.5 : 3) * px} pointerEvents="none" />
+              <line x1={entry.anchor.x} y1={entry.anchor.y} x2={entry.handle.x} y2={entry.handle.y} stroke={isSelectedHandle ? 'var(--color-k-accent-line)' : 'white'} strokeWidth={(hovered || isSelectedHandle ? 2.5 : handleTheme.armWidth) * px} pointerEvents="none" />
               <line
                 x1={entry.anchor.x}
                 y1={entry.anchor.y}
@@ -561,25 +755,50 @@ export function MeshGradientEditor({ width, height, visible = true, zoom = 1 }: 
                 onPointerEnter={() => setHoveredTangent(entry.key)}
                 onPointerLeave={() => setHoveredTangent(current => (current === entry.key ? null : current))}
               >
-                <title>Edge curve handle — drag to bend</title>
+                <title>Edge curve handle — drag to bend, or press G / R / S</title>
               </line>
             </g>
           );
         })}
+        {handleModalHud?.cursor && handleModalHud.mode !== 'grab' && (
+          <line
+            x1={handleModalHud.pivot.x}
+            y1={handleModalHud.pivot.y}
+            x2={handleModalHud.cursor[0]}
+            y2={handleModalHud.cursor[1]}
+            stroke="rgba(255,255,255,.65)"
+            strokeWidth={px}
+            strokeDasharray={`${4 * px} ${4 * px}`}
+            pointerEvents="none"
+          />
+        )}
+        {handleModalHud && (
+          <g transform={`translate(${handleModalHud.pivot.x} ${handleModalHud.pivot.y - 24 * px}) scale(${px})`}>
+            <rect x="-38" y="-11" width="76" height="22" rx="4" fill="#151522dd" />
+            <text textAnchor="middle" y="4" fill="white" fontSize="11">
+              {handleModalHud.text}
+            </text>
+          </g>
+        )}
       </svg>
 
-      {tangentEntries.map(entry => (
-        <div key={`handle-${entry.key}`} style={{ position: 'absolute', left: entry.handle.x, top: entry.handle.y, transform: `translate(-50%, -50%) scale(${px})`, pointerEvents: 'auto', zIndex: 19 }}>
-          <div
-            title="Edge curve handle — drag to bend"
-            onPointerDown={handleEdgeHandlePointerDown(entry.orientation, entry.row, entry.col, entry.handleIndex)}
-            onPointerEnter={() => setHoveredTangent(entry.key)}
-            onPointerLeave={() => setHoveredTangent(current => (current === entry.key ? null : current))}
-            className="gradient-hit-area"
-            style={handleTheme.tip}
-          />
-        </div>
-      ))}
+      {tangentEntries.map(entry => {
+        const isSelectedHandle = sameHandleRef(selectedHandle, entry);
+        return (
+          <div key={`handle-${entry.key}`} style={{ position: 'absolute', left: entry.handle.x, top: entry.handle.y, transform: `translate(-50%, -50%) scale(${px})`, pointerEvents: 'auto', zIndex: isSelectedHandle ? 22 : 19 }}>
+            <div
+              data-handle-key={handleKey(entry)}
+              data-selected-handle={isSelectedHandle}
+              title="Edge curve handle — drag to bend, or press G / R / S"
+              onPointerDown={handleEdgeHandlePointerDown(entry.orientation, entry.row, entry.col, entry.handleIndex)}
+              onPointerEnter={() => setHoveredTangent(entry.key)}
+              onPointerLeave={() => setHoveredTangent(current => (current === entry.key ? null : current))}
+              className="gradient-hit-area"
+              style={isSelectedHandle ? { ...handleTheme.tip, boxShadow: '0 0 0 2px var(--color-k-accent-line)' } : handleTheme.tip}
+            />
+          </div>
+        );
+      })}
 
       {pointCss.map((position, index) => {
         const selected = selectedGradientAnchors.includes(index);
@@ -603,42 +822,6 @@ export function MeshGradientEditor({ width, height, visible = true, zoom = 1 }: 
                 userSelect: 'none',
               }}
             />
-          </div>
-        );
-      })}
-
-      {/* Ramp guide swatches: the stop's color chip on its guide. Click edits the color, drag moves the stop. */}
-      {guideEntries.map(entry => {
-        const selected = selectedStops.includes(entry.stopIndex);
-        const active = selected || hoveredGuide === entry.key || draggingGuide === entry.key;
-        const position = Math.round(entry.stop.position * 100);
-        return (
-          <div key={`swatch-${entry.key}`} style={{ position: 'absolute', left: entry.swatch.x, top: entry.swatch.y, transform: 'translate(-50%, -50%)', zIndex: 22, pointerEvents: 'auto' }}>
-            <button
-              type="button"
-              aria-label={`Color stop ${entry.stopIndex + 1} ${entry.stop.color}, ${position} percent`}
-              title="Click to edit color · drag to move the stop"
-              onPointerDown={handleGuidePointerDown(entry.stopIndex, entry.occurrence, entry.key, 'swatch')}
-              onPointerEnter={() => setHoveredGuide(entry.key)}
-              onPointerLeave={() => setHoveredGuide(current => (current === entry.key ? null : current))}
-              style={{
-                display: 'block',
-                width: active ? 16 : 12,
-                height: active ? 16 : 12,
-                padding: 0,
-                borderRadius: 4,
-                background: entry.stop.color,
-                border: `2px solid ${selected ? '#fff' : 'rgba(255,255,255,.8)'}`,
-                boxShadow: selected ? `0 0 0 1.5px rgba(0,0,0,.7), 0 0 0 3.5px ${ACCENT}` : '0 0 0 1px rgba(0,0,0,.65), 0 1px 4px rgba(0,0,0,.5)',
-                cursor: draggingGuide === entry.key ? 'grabbing' : 'pointer',
-                transition: 'width 80ms ease, height 80ms ease',
-              }}
-            />
-            {active && (
-              <span style={{ position: 'absolute', right: 'calc(100% + 6px)', top: '50%', transform: 'translateY(-50%)', padding: '2px 5px', borderRadius: 3, background: 'rgba(20,20,28,.9)', color: INK, fontSize: 9, fontFamily: 'var(--font-display)', whiteSpace: 'nowrap', pointerEvents: 'none' }}>
-                {`S${entry.stopIndex + 1} · ${position}%`}
-              </span>
-            )}
           </div>
         );
       })}
@@ -670,50 +853,11 @@ export function MeshGradientEditor({ width, height, visible = true, zoom = 1 }: 
           backdropFilter: 'blur(6px)',
         }}
       >
-        <span role="radiogroup" aria-label="Mesh color source" style={{ display: 'inline-flex', gap: 1, padding: 1, borderRadius: 6, background: 'rgba(0,0,0,.25)' }}>
-          {(['ramp', 'direct'] as const).map(mode => (
-            <button
-              key={mode}
-              type="button"
-              role="radio"
-              aria-checked={colorMode === mode}
-              title={mode === 'ramp' ? 'Colors follow the gradient ramp from bottom to top' : 'Each point has its own color'}
-              onClick={() => setMeshColorMode(mode)}
-              style={{
-                ...toolbarButtonStyle,
-                background: colorMode === mode ? 'color-mix(in srgb, var(--color-k-accent-line) 22%, transparent)' : 'transparent',
-                borderColor: colorMode === mode ? ACCENT : 'transparent',
-                color: colorMode === mode ? 'var(--color-k-text)' : 'color-mix(in srgb, var(--color-k-text) 75%, transparent)',
-              }}
-            >
-              {mode === 'ramp' ? 'Ramp' : 'Direct'}
-            </button>
-          ))}
-        </span>
-        <ToolbarDivider />
-        <button
-          type="button"
-          aria-pressed={smooth}
-          title={ja ? 'セルの継ぎ目を滑らかにし、折り返しても色が破綻しない補間' : 'Smooth across cells and stable when the mesh folds'}
-          onClick={() => setGradient({ mesh: smooth ? { ...mesh, surface: undefined } : smoothStraightVertices({ ...mesh, surface: 'smooth' }) })}
-          style={{
-            ...toolbarButtonStyle,
-            background: smooth ? 'color-mix(in srgb, var(--color-k-accent-line) 22%, transparent)' : 'transparent',
-            borderColor: smooth ? ACCENT : 'transparent',
-            color: smooth ? 'var(--color-k-text)' : 'color-mix(in srgb, var(--color-k-text) 75%, transparent)',
-          }}
-        >
-          Smooth
-        </button>
-        <ToolbarDivider />
         <Stepper label="Rows" value={rows} onChange={next => setMeshGridSize(next, columns)} />
         <Stepper label="Cols" value={columns} onChange={next => setMeshGridSize(rows, next)} />
         <ToolbarDivider />
         <button type="button" title="Make every edge straight" onClick={straightenMeshHandles} style={toolbarButtonStyle}>Straighten</button>
         <button type="button" title="Reset the mesh to its default shape" onClick={() => { setPicker(null); resetMeshGradient(); }} style={toolbarButtonStyle}>Reset</button>
-        {guideRepeatTruncated && (
-          <span style={{ padding: '0 6px', fontSize: 9, color: 'color-mix(in srgb, var(--color-k-text) 60%, transparent)' }}>{`Guides: 1st of ${rampRepeat} cycles`}</span>
-        )}
       </div>
 
       {picker && pickerAnchor && pickerColor && (
@@ -725,13 +869,7 @@ export function MeshGradientEditor({ width, height, visible = true, zoom = 1 }: 
             color={pickerColor}
             onClose={() => setPicker(null)}
             onChange={nextColor => {
-              if (picker.kind === 'point') {
-                setMeshPointColor(picker.index, nextColor);
-                return;
-              }
-              const stops = useGradientStore.getState().gradient.stops;
-              if (!stops[picker.index]) return;
-              setGradient({ stops: stops.map((stop, index): ColorStop => (index === picker.index ? { ...stop, color: nextColor } : stop)) });
+              setMeshPointColor(picker.index, nextColor);
             }}
           />
         </div>

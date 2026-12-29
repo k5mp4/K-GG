@@ -322,6 +322,7 @@ function serializableDiagnostics(ctx: WebGLContext | null, canvas: HTMLCanvasEle
     ctx.noiseStackUniforms,
     ctx.glassUniforms,
     ctx.glassV2Uniforms,
+    ...Object.values(ctx.glassMotionPrograms).map(entry => entry.uniforms),
     ctx.glassTileUniforms,
     ctx.prismUniforms,
     ctx.prismCompositeUniforms,

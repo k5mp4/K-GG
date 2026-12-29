@@ -5,8 +5,10 @@ import {
   normalizeEffectStack,
   type EffectStackEnabledState,
 } from '../../lib/effectPipeline';
+import type { GlassProgramKey } from '../../lib/webglShaderSources';
 import type { MessageKey } from '../../i18n/messages';
 import { withoutNoiseLayer } from '../../lib/surfacePatterns';
+import { isBasicEffectStackKind } from './effectStackGenres';
 import type { EffectPipelineConfig, EffectStackKind } from '../../types/distortion';
 
 /**
@@ -15,7 +17,7 @@ import type { EffectPipelineConfig, EffectStackKind } from '../../types/distorti
  * receives it as-is and renders the same panel from it.
  */
 
-export type LazyProgramKey = 'generator' | 'stackCore' | 'noiseStack' | 'glassV2' | 'glassTile' | 'datamosh' | 'texture' | 'distortChroma' | 'ice' | 'threeD' | 'stretch' | 'prism' | 'prismComposite' | 'normalMap' | 'blur' | 'particles';
+export type LazyProgramKey = 'generator' | 'stackCore' | 'noiseStack' | GlassProgramKey | 'glassTile' | 'datamosh' | 'texture' | 'distortChroma' | 'ice' | 'threeD' | 'stretch' | 'prism' | 'prismComposite' | 'normalMap' | 'blur' | 'particles';
 export type LazyProgramStatus = 'loading' | 'ready' | 'failed' | 'fallback';
 
 /**
@@ -28,6 +30,8 @@ export type EffectStackLayerStatus = { labelKey: MessageKey; className: string; 
 export type EffectStackLayerView = {
   kind: EffectStackKind;
   enabled: boolean;
+  /** Listed in the apply order; the others wait under their genre and are off. */
+  placed: boolean;
   status: EffectStackLayerStatus;
 };
 
@@ -43,7 +47,10 @@ export type EffectStackView = {
 export type EffectStackActions = {
   select: (kind: EffectStackKind, solo: boolean) => void;
   toggle: (kind: EffectStackKind, enabled: boolean) => void;
+  /** `targetIndex` counts the placed layers. A layer that was not placed is added there and turned on. */
   move: (kind: EffectStackKind, targetIndex: number) => void;
+  /** Turns a layer off and returns it to its genre. */
+  remove: (kind: EffectStackKind) => void;
   randomize: () => void;
   prefetch: (kind: EffectStackKind) => void;
 };
@@ -57,10 +64,14 @@ export type EffectStackViewInput = {
   effectPipeline: EffectPipelineConfig;
   /** The Noise type draws a surface pattern: the Generator draws it, and the stack runs without Noise. */
   noiseIsPattern?: boolean;
+  /** The program that draws the selected Glass surface. */
+  glassProgramKey?: GlassProgramKey;
   normalMapEnabled: boolean;
   imageGradientEnabled: boolean;
   programStatus: Partial<Record<LazyProgramKey, LazyProgramStatus>>;
   soloSnapshot: SoloSnapshot | null;
+  /** Layers that stay in the apply order while they are off. */
+  keptKinds?: readonly EffectStackKind[];
   randomizing: boolean;
   previousOrder: EffectStackKind[];
 };
@@ -112,8 +123,29 @@ function layerStatus(kind: EffectStackKind, enabled: boolean, input: EffectStack
   if (enabled && kind === 'diffuse' && canRenderV2Direct(stackPipeline, input.normalMapEnabled)) {
     return { labelKey: 'stack.status.applied', className: 'text-emerald-300', notice: false };
   }
-  const programKey = kind === 'noise' && input.noiseIsPattern ? 'generator' : programKeyForEffect(kind);
+  const programKey = kind === 'noise' && input.noiseIsPattern ? 'generator'
+    : kind === 'glass' && input.glassProgramKey ? input.glassProgramKey
+      : programKeyForEffect(kind);
   return programStatusLabel(input.programStatus[programKey], enabled);
+}
+
+export function isEffectStackLayerPlaced(
+  layer: { kind: EffectStackKind; enabled: boolean },
+  keptKinds: readonly EffectStackKind[] = [],
+): boolean {
+  return layer.enabled || isBasicEffectStackKind(layer.kind) || keptKinds.includes(layer.kind);
+}
+
+/** Converts a position among the placed layers into one in the whole stack without `kind`. */
+export function getEffectStackIndexForPlaced(
+  stack: readonly { kind: EffectStackKind; enabled: boolean }[],
+  kind: EffectStackKind,
+  placedIndex: number,
+  keptKinds: readonly EffectStackKind[] = [],
+): number {
+  const others = stack.filter(layer => layer.kind !== kind);
+  const placed = others.flatMap((layer, index) => isEffectStackLayerPlaced(layer, keptKinds) ? [index] : []);
+  return placedIndex < placed.length ? placed[Math.max(0, placedIndex)] : (placed.at(-1) ?? -1) + 1;
 }
 
 export function buildEffectStackView(input: EffectStackViewInput): EffectStackView {
@@ -121,6 +153,7 @@ export function buildEffectStackView(input: EffectStackViewInput): EffectStackVi
     layers: normalizeEffectStack(input.effectPipeline.effectStack).map(layer => ({
       kind: layer.kind,
       enabled: layer.enabled,
+      placed: isEffectStackLayerPlaced(layer, input.keptKinds),
       status: layerStatus(layer.kind, layer.enabled, input),
     })),
     selectedKind: input.effectPipeline.selectedKind,

@@ -5,7 +5,7 @@ title: 動画・連番フレーム出力
 status: current
 owners: [maintainer]
 created: 2026-07-31
-updated: 2026-12-24
+updated: 2026-12-27
 requirement_ids: [EXPORT-001, EXPORT-002, EXPORT-003, EXPORT-004, EXPORT-005, EXPORT-006, EXPORT-007, EXPORT-008, EXPORT-009, EXPORT-010, EXPORT-011, EXPORT-012, EXPORT-013, EXPORT-021, EXPORT-022, EXPORT-023]
 related_adrs: [ADR-0004, ADR-0005, ADR-0018, ADR-0021, ADR-20261019-ice-material-field, ADR-20261224-ae-plugin-worker]
 related_changes: [CHANGE-011, CHANGE-024, CHANGE-025, CHANGE-027, CHANGE-030, CHANGE-031, CHANGE-032, CHANGE-037, CHANGE-038, CHANGE-048, CHANGE-051, CHANGE-052, CHANGE-054]
@@ -16,6 +16,8 @@ related_tests: [src/components/ExportPanel.mov.test.tsx, src/lib/videoExportForm
 # 動画・連番フレーム出力
 
 ## 目的
+
+Exportパネルは静止画と動画を切り替えて使います。初期表示は静止画です。選んだ種類の形式を表示し、動画でMOVを選んだ場合は利用可能なコーデックを表示します。
 
 Previewで評価されるシーンを、指定したFPS・duration・speed・easingに従って、連番PNG ZIPまたはTauri版のMOV／MP4／WebM／GIFへ一貫したフレーム列として出力する。
 
@@ -39,7 +41,7 @@ PNG ZIP、MOV、MP4、WebM、GIFは、同じEffect Pipeline、scene evaluation�
 
 ### EXPORT-005 GLASS系とタイル出力
 
-Glass（GLASS V2）を含む出力では、sourceとdestinationのFBO／textureを衝突させず、隣接サンプルに必要なtile paddingを確保する。full-frame pathとtiled pathは、同じ時刻と設定で同じ出力規則を使用する。
+Glass（GLASS V2と、[EFFECT-037](./effect-stack)の動く表面）を含む出力では、sourceとdestinationのFBO／textureを衝突させず、隣接サンプルに必要なtile paddingを確保する。full-frame pathとtiled pathは、同じ時刻と設定で同じ出力規則を使用する。
 
 Iceを含む出力は、Iceの最大参照距離から求めた余白をexport開始時のsnapshotで固定し、Glass／GlassTileの余白へ加える。余白を確保できないタイル寸法や、Mirror／KaleidoscopeとIceを同時に使う構成では、最初のタイルの前に理由を返して失敗し、余白を黙って縮めない（[ICE-003](./effect-stack)）。
 

@@ -54,6 +54,13 @@ describe('export WebGL program plan', () => {
     expect(getRequiredExportProgramKeys(stateWithGlass(enabled))).toEqual(expected);
   });
 
+  it.each([['flow', 'glassFlow'], ['liquid', 'glassLiquid']] as const)(
+    'requires only the program of the selected moving Glass surface %s', (surface, key) => {
+      const state = stateWithGlass(true);
+      state.postprocess = { ...state.postprocess, glassSurfaceType: surface };
+      expect(getRequiredExportProgramKeys(state)).toEqual(['stackCore', key]);
+    });
+
   it.each([
     ['GlassTile disabled', false, []],
     ['GlassTile enabled', true, ['stackCore', 'glassTile']],

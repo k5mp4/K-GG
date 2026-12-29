@@ -15,6 +15,7 @@ import { aeEffectsRuntime } from '../lib/aeEffectsRuntime';
 import { publishProcessedCanvasFrame } from '../lib/processedCanvasClock';
 import { getPostprocessStackSamplePadding } from '../lib/glass';
 import { getIceTileRequirement } from '../lib/ice';
+import { GLASS_MOTION_PROGRAM_KEYS } from '../lib/webglShaderSources';
 
 /** Ice's strict tile margin for a scene, from the final output height. */
 function iceTileRequirementFor(state: LatestState) {
@@ -229,7 +230,8 @@ export function useWebGL(
           requiredPrograms,
           readyPrograms: requiredPrograms,
           glassFallback: !ctx.glassProgram && ctx.glassFallbackActive,
-          glassV2Fallback: !ctx.glassV2Program && ctx.glassV2FallbackActive,
+          glassV2Fallback: (!ctx.glassV2Program && ctx.glassV2FallbackActive)
+            || GLASS_MOTION_PROGRAM_KEYS.some(key => requiredPrograms.includes(key) && ctx.lazyProgramState[key].fallback),
           glassTileFallback: !ctx.glassTileProgram && ctx.glassTileFallbackActive,
           canvasSize: [snapshot.width, snapshot.height],
           tilePadding,

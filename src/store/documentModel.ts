@@ -8,7 +8,7 @@ import { DEFAULT_ICE } from '../types/ice';
 import { DEFAULT_SHAPES } from '../types/shapes';
 import { DEFAULT_AE_EFFECTS } from '../types/aeEffects';
 import { DEFAULT_DIFFUSE_ASCII_CHARSET, DEFAULT_DIFFUSE_BACKGROUND_COLOR } from '../types/distortion';
-import type { DiffuseAdaptiveChannel, DiffuseApplyMode, DiffuseConfig, DiffuseHalftoneShape, ManualDistortConfig, NoiseDistortionConfig, PostprocessConfig } from '../types/distortion';
+import type { DiffuseAdaptiveChannel, DiffuseApplyMode, DiffuseColorPick, DiffuseConfig, DiffuseGrainPattern, DiffuseHalftoneShape, ManualDistortConfig, NoiseDistortionConfig, PostprocessConfig } from '../types/distortion';
 import { IMAGE_GRADIENT_DEFAULTS } from '../types/imageGradient';
 import { DEFAULT_COLOR_REGIONS } from '../types/colorRegions';
 import { gradientRampPresets } from '../lib/gradientRampUtils';
@@ -197,6 +197,9 @@ export const STORE_DEFAULTS = {
     mode: 'smooth' as const,
     ditherMode: 'pattern_dither' as const,
     applyMode: 'noiseLinked' as DiffuseApplyMode,
+    grainPattern: 'classic' as DiffuseGrainPattern,
+    colorPick: 'single' as DiffuseColorPick,
+    linkContrast: getParameterDefault('diffuse.linkContrast'),
     scatter: getParameterDefault('diffuse.scatter'),
     grain: getParameterDefault('diffuse.grain'),
     seed: getParameterDefault('diffuse.seed'),
@@ -366,6 +369,11 @@ export const STORE_DEFAULTS = {
     glassMix: getParameterDefault('postprocess.glassMix'),
     glassEvolution: getParameterDefault('postprocess.glassEvolution'),
     glassMotion: getParameterDefault('postprocess.glassMotion'),
+    glassCycles: getParameterDefault('postprocess.glassCycles'),
+    glassLightMotion: getParameterDefault('postprocess.glassLightMotion'),
+    glassCaustics: getParameterDefault('postprocess.glassCaustics'),
+    glassThickness: getParameterDefault('postprocess.glassThickness'),
+    glassIridescence: getParameterDefault('postprocess.glassIridescence'),
     glassV2ChromaticHue: GLASS_V2_COLOR_DEFAULTS.chromaticHue,
     glassV2ChromaticSaturation: GLASS_V2_COLOR_DEFAULTS.chromaticSaturation,
     glassV2TransmissionTint: GLASS_V2_COLOR_DEFAULTS.transmissionTint,
@@ -387,6 +395,7 @@ export const STORE_DEFAULTS = {
     glassTileSeed: GLASS_TILE_DEFAULTS.seed,
     particleCount: getParameterDefault('postprocess.particleCount'),
     particleEmitterType: 'field' as const,
+    particlePerlinMode: 'waves' as const,
     particleEmitterPoint: [getParameterDefault('postprocess.particleEmitterPointX'), getParameterDefault('postprocess.particleEmitterPointY')] as [number, number],
     particleSize: getParameterDefault('postprocess.particleSize'),
     particleSizeRandomness: getParameterDefault('postprocess.particleSizeRandomness'),
@@ -600,6 +609,11 @@ const POSTPROCESS_PARAMETER_LIMIT_KEYS = {
   glassMix: 'postprocess.glassMix',
   glassEvolution: 'postprocess.glassEvolution',
   glassMotion: 'postprocess.glassMotion',
+  glassCycles: 'postprocess.glassCycles',
+  glassLightMotion: 'postprocess.glassLightMotion',
+  glassCaustics: 'postprocess.glassCaustics',
+  glassThickness: 'postprocess.glassThickness',
+  glassIridescence: 'postprocess.glassIridescence',
   particleCount: 'postprocess.particleCount',
   particleSize: 'postprocess.particleSize',
   particleSizeRandomness: 'postprocess.particleSizeRandomness',
@@ -713,6 +727,7 @@ export function normalizePostprocessConfig(
   normalized.glassTileMix = glassTile.mix;
   normalized.glassTileEdgeMode = glassTile.edgeMode;
   normalized.glassTileSeed = glassTile.seed;
+  normalized.particlePerlinMode = normalized.particlePerlinMode === 'persistent' ? 'persistent' : 'waves';
   normalized.particleEmitterPoint = [
     clampParameter(normalized.particleEmitterPoint[0], STORE_DEFAULTS.postprocess.particleEmitterPoint[0], getParameterLimit('postprocess.particleEmitterPointX')),
     clampParameter(normalized.particleEmitterPoint[1], STORE_DEFAULTS.postprocess.particleEmitterPoint[1], getParameterLimit('postprocess.particleEmitterPointY')),

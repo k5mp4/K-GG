@@ -6,23 +6,22 @@ import { applicationCommands } from '../application/commands';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { AeEffectsPanel } from './AeEffectsPanel';
 import { aeEffectsRuntime } from '../lib/aeEffectsRuntime';
-import { ClothGradientPanel } from './ClothGradientPanel';
 import { ControllerPanel } from './ControllerPanel';
 import { useOscReceiverStatus } from '../features/native/controllerReceiver';
 import { getControllerSettings, subscribeControllerSettings, updateControllerSettings } from '../lib/controllerSettings';
-import { FlowGradientPanel } from './FlowGradientPanel';
 import { NormalMapPanel } from './NormalMapPanel';
-import { PostprocessPanel } from './PostprocessPanel';
 import { SeamlessPanel } from './SeamlessPanel';
 import { ShapesPanel } from './ShapesPanel';
+import { PerlinParticlesPanel } from './PerlinParticlesPanel';
 import { SimulationPanel } from './SimulationPanel';
 import { setSimulationEnabled, useSimulationStore } from '../store/simulationStore';
 import { Toggle } from './Toggle';
+import { Collapsible } from './Collapsible';
 import type { RenderViewMode } from '../types/renderView';
 
-type SandboxProgramKey = 'normalMap' | 'prism' | 'particles' | 'flowGradient' | 'flowSplat' | 'flowTrail' | 'flowComposite' | 'cloth' | 'seamless' | 'shapes';
+type SandboxProgramKey = 'particles' | 'normalMap' | 'seamless' | 'shapes';
 type SandboxProgramStatus = 'loading' | 'ready' | 'failed' | 'fallback';
-type SandboxModuleKey = 'cloth' | 'normal' | 'prism' | 'particles' | 'flowGradient' | 'fluidParticles' | 'seamless' | 'shapes' | 'aeEffects' | 'controller';
+type SandboxModuleKey = 'perlin3d' | 'normal' | 'fluidParticles' | 'seamless' | 'shapes' | 'aeEffects' | 'controller';
 
 type SandboxModuleProps = {
   id: SandboxModuleKey;
@@ -96,11 +95,11 @@ function SandboxModule({
           onChange={onToggleEnabled}
         />
       </div>
-      {open && (
+      <Collapsible isOpen={open} duration={0.22} unmountOnClose>
         <div id={contentId} className="pb-4 pt-1">
           {children}
         </div>
-      )}
+      </Collapsible>
     </section>
   );
 }
@@ -116,7 +115,7 @@ function moduleStatus(
   if (status === 'loading') return { label: t('stack.status.loading'), className: 'text-amber-300' };
   if (status === 'failed') return { label: t('stack.status.unavailable'), className: 'text-red-300' };
   if (status === 'fallback') return { label: t('stack.status.fallback'), className: 'text-cyan-300' };
-  if (status === 'ready' || (key === 'cloth' && status === undefined)) return { label: t('stack.status.applied'), className: 'text-emerald-300', quiet: true };
+  if (status === 'ready') return { label: t('stack.status.applied'), className: 'text-emerald-300', quiet: true };
   return { label: t('stack.status.preparing'), className: 'text-amber-300' };
 }
 
@@ -127,24 +126,24 @@ type SandboxPanelProps = {
 export function SandboxPanel({ onRenderViewModeChange }: SandboxPanelProps) {
   const { t } = useLanguage();
   const {
+    stackV2,
+    perlinEnabled,
     normalMap,
-    clothGradient,
-    effectPipeline,
     seamless,
     shapes,
     aeEffects,
   } = useGradientStore(useShallow(state => ({
+    stackV2: state.effectPipeline.version === 'stack-v2',
+    perlinEnabled: state.effectPipeline.particlesEnabled && state.postprocess.particleEmitterType === 'perlin3d',
     normalMap: state.normalMap,
-    clothGradient: state.clothGradient,
-    effectPipeline: state.effectPipeline,
     seamless: state.seamless,
     shapes: state.shapes,
     aeEffects: state.aeEffects,
   })));
-  const { setNormalMap, setClothGradient, setGradient, setEffectPipeline, setSeamless, setShapes, setAeEffects } = applicationCommands;
+  const { setNormalMap, setGradient, setSeamless, setShapes, setAeEffects } = applicationCommands;
   const controllerSettings = useSyncExternalStore(subscribeControllerSettings, getControllerSettings, getControllerSettings);
   const oscReceiver = useOscReceiverStatus();
-  const [openModule, setOpenModule] = useState<SandboxModuleKey | null>('cloth');
+  const [openModule, setOpenModule] = useState<SandboxModuleKey | null>(null);
   const simulation = useSimulationStore();
   const moduleOpenProps = (key: SandboxModuleKey) => ({
     open: openModule === key,
@@ -156,18 +155,14 @@ export function SandboxPanel({ onRenderViewModeChange }: SandboxPanelProps) {
     const handleProgramState = (event: Event) => {
       const detail = (event as CustomEvent<{ key?: SandboxProgramKey; state?: SandboxProgramStatus }>).detail;
       if (!detail?.key || !detail.state) return;
-      const key = detail.key.startsWith('flow') ? 'flowGradient' : detail.key;
+      const key = detail.key;
       setProgramStatus(current => ({ ...current, [key]: detail.state }));
     };
     window.addEventListener('kgg:webgl-lazy-program-state', handleProgramState);
     return () => window.removeEventListener('kgg:webgl-lazy-program-state', handleProgramState);
   }, []);
 
-  const clothStatus = moduleStatus('cloth', clothGradient.enabled, programStatus, t);
   const normalStatus = moduleStatus('normalMap', normalMap.enabled, programStatus, t);
-  const prismStatus = moduleStatus('prism', effectPipeline.prismEnabled, programStatus, t);
-  const particlesStatus = moduleStatus('particles', effectPipeline.particlesEnabled, programStatus, t);
-  const flowStatus = moduleStatus('flowGradient', Boolean(effectPipeline.flowGradientEnabled), programStatus, t);
   const seamlessStatus = moduleStatus('seamless', seamless.enabled, programStatus, t);
   const shapesStatus = moduleStatus('shapes', shapes.enabled, programStatus, t);
 
@@ -202,21 +197,6 @@ export function SandboxPanel({ onRenderViewModeChange }: SandboxPanelProps) {
 
       <div>
         <SandboxModule
-          id="cloth"
-          label="Cloth"
-          {...moduleOpenProps('cloth')}
-          description="3D wave cloth mesh mapped to Gradient Ramp lighting."
-          enabled={clothGradient.enabled}
-          status={clothStatus}
-          onToggleEnabled={(enabled) => {
-            setClothGradient({ enabled });
-            onRenderViewModeChange(enabled ? 'cloth' : 'canvas');
-          }}
-          badge={betaBadge}
-        >
-          <ClothGradientPanel />
-        </SandboxModule>
-        <SandboxModule
           id="normal"
           label={t('effect.normal')}
           {...moduleOpenProps('normal')}
@@ -227,39 +207,6 @@ export function SandboxPanel({ onRenderViewModeChange }: SandboxPanelProps) {
           badge={betaBadge}
         >
           <NormalMapPanel embedded />
-        </SandboxModule>
-        <SandboxModule
-          id="prism"
-          label="Prism"
-          {...moduleOpenProps('prism')}
-          description={t('sandbox.prismDescription')}
-          enabled={effectPipeline.prismEnabled}
-          status={prismStatus}
-          onToggleEnabled={(prismEnabled) => setEffectPipeline({ prismEnabled })}
-        >
-          <PostprocessPanel sandboxMode="prism" embedded />
-        </SandboxModule>
-        <SandboxModule
-          id="particles"
-          label="Particles"
-          {...moduleOpenProps('particles')}
-          description={t('sandbox.particlesDescription')}
-          enabled={effectPipeline.particlesEnabled}
-          status={particlesStatus}
-          onToggleEnabled={(particlesEnabled) => setEffectPipeline({ particlesEnabled })}
-        >
-          <PostprocessPanel sandboxMode="particles" embedded />
-        </SandboxModule>
-        <SandboxModule
-          id="flowGradient"
-          label="Flow Gradient"
-          {...moduleOpenProps('flowGradient')}
-          description={t('sandbox.flowDescription')}
-          enabled={Boolean(effectPipeline.flowGradientEnabled)}
-          status={flowStatus}
-          onToggleEnabled={(flowGradientEnabled) => setEffectPipeline({ flowGradientEnabled })}
-        >
-          <FlowGradientPanel />
         </SandboxModule>
         <SandboxModule
           id="fluidParticles"
@@ -281,6 +228,35 @@ export function SandboxPanel({ onRenderViewModeChange }: SandboxPanelProps) {
         >
           <SimulationPanel />
         </SandboxModule>
+        {stackV2 && (
+          <SandboxModule
+            id="perlin3d"
+            label="Perlin Particles 3D"
+            {...moduleOpenProps('perlin3d')}
+            description={t('perlin.hint')}
+            enabled={perlinEnabled}
+            status={moduleStatus('particles', perlinEnabled, programStatus, t)}
+            onToggleEnabled={enabled => {
+              if (enabled) {
+                setOpenModule('perlin3d');
+                onRenderViewModeChange('canvas');
+              }
+              applicationCommands.setEffectPipeline({ particlesEnabled: enabled });
+              if (enabled) {
+                const { postprocess } = useGradientStore.getState();
+                applicationCommands.setPostprocess(postprocess.particleEmitterType === 'perlin3d'
+                  ? { particleEmitterType: 'perlin3d' }
+                  : {
+                      particleEmitterType: 'perlin3d', particleDirection: 80, particleLifeCycle: 5,
+                      particleColorOverLife: 0, particleCount: 480000, particleSize: 2.6,
+                    });
+              }
+            }}
+            badge={betaBadge}
+          >
+            <PerlinParticlesPanel />
+          </SandboxModule>
+        )}
         <SandboxModule
           id="seamless"
           label="Seamless"

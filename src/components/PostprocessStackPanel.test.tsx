@@ -7,16 +7,77 @@ import { EffectStackPanelView } from './EffectStackPanelView';
 import { buildEffectStackView } from '../features/effectStack/effectStackView';
 import { STORE_DEFAULTS } from '../store/documentModel';
 import { EFFECT_STACK_LABELS, effectDescriptionKey } from '../features/effectStack/effectStackLabels';
+import { setEffectStackGenreClosed } from '../features/effectStack/effectStackGenreFolds';
+import { BASIC_EFFECT_STACK_KINDS, EFFECT_STACK_GENRES } from '../features/effectStack/effectStackGenres';
+import { EFFECT_STACK_KINDS } from '../lib/effectPipeline';
+import { toggleEffectStackLayer } from '../features/effectStack/effectStackController';
 import { enMessages, jaMessages } from '../i18n/messages';
 
-const noopActions = { select: () => {}, toggle: () => {}, move: () => {}, randomize: () => {}, prefetch: () => {} };
+const noopActions = { select: () => {}, toggle: () => {}, move: () => {}, remove: () => {}, randomize: () => {}, prefetch: () => {} };
+
+describe('Effect Stack genres', () => {
+  const markup = (keptKinds: (keyof typeof EFFECT_STACK_LABELS)[] = [], variant: 'column' | 'rail' = 'column') => renderToStaticMarkup(
+    <LanguageProvider>
+      <EffectStackPanelView
+        variant={variant}
+        view={buildEffectStackView({
+          effectPipeline: STORE_DEFAULTS.effectPipeline,
+          normalMapEnabled: false,
+          imageGradientEnabled: false,
+          programStatus: {},
+          soloSnapshot: null,
+          keptKinds,
+          randomizing: false,
+          previousOrder: [],
+        })}
+        actions={noopActions}
+      />
+    </LanguageProvider>,
+  );
+  const titles = (html: string) => [...html.matchAll(/effect-stack-row__title">([^<]+)</g)].map(match => match[1]);
+  const split = (html: string) => html.split('data-effect-stack-genres');
+
+  it('puts every layer in the basic ones or in exactly one genre', () => {
+    expect([...BASIC_EFFECT_STACK_KINDS, ...EFFECT_STACK_GENRES.flatMap(genre => genre.kinds)].sort()).toEqual([...EFFECT_STACK_KINDS].sort());
+  });
+
+  it('starts with only the basic layers in the apply order and the others under their genre', () => {
+    const [order, genres] = split(markup());
+    expect(titles(order)).toEqual(['Noise', 'Slit', 'Diffuse']);
+    expect(titles(genres)).toEqual(EFFECT_STACK_GENRES.flatMap(genre => genre.kinds.map(kind => EFFECT_STACK_LABELS[kind])));
+    expect(genres).toContain('role="list" aria-label="Mirror &amp; Cells"');
+    expect(genres).toContain('aria-label="Add Mirror to the apply order"');
+    expect(genres).not.toContain('role="switch"');
+  });
+
+  it('lists a used layer in the apply order only', () => {
+    const [order, genres] = split(markup(['mirror']));
+    expect(titles(order)).toEqual(['Noise', 'Slit', 'Mirror', 'Diffuse']);
+    expect(titles(genres)).not.toContain('Mirror');
+    expect(order).toContain('aria-label="Turn off Mirror and return it to its genre"');
+    expect(order).not.toContain('aria-label="Turn off Noise');
+  });
+
+  it('hides the layers of a closed genre, except in the rail', () => {
+    setEffectStackGenreClosed('repeat', true);
+    try {
+      expect(titles(markup())).not.toContain('Voronoi');
+      expect(titles(markup())).toContain('Glass');
+      expect(markup([], 'rail')).toContain('aria-label="Voronoi: Off"');
+    } finally {
+      setEffectStackGenreClosed('repeat', false);
+    }
+  });
+});
 
 describe('PostprocessStackPanel Cone layer', () => {
   beforeEach(() => {
     useGradientStore.setState(useGradientStore.getInitialState(), true);
   });
 
-  it('shows the Cone layer as a normal draggable Effect Stack layer labeled 3D', () => {
+  it('shows the Cone layer as a normal draggable Effect Stack layer labeled 3D', async () => {
+    toggleEffectStackLayer('cone', true);
+    await Promise.resolve(); // The view follows the document in a microtask.
     const markup = renderToStaticMarkup(
       <LanguageProvider>
         <PostprocessStackPanel />
@@ -58,8 +119,8 @@ describe('Effect Stack window layout', () => {
       </LanguageProvider>,
     );
     expect(markup).toContain('h-screen');
-    expect(markup).toMatch(/id="kgg-effect-stack-content"[^>]*overflow-y-auto/);
-    expect(markup).not.toContain('aria-expanded');
+    expect(markup).toMatch(/id="kgg-effect-stack-content"[^>]*effect-stack-order scrollbar-thin/);
+    expect(markup).toMatch(/data-effect-stack-genres[^>]*effect-stack-genres scrollbar-thin/);
   });
 });
 
@@ -130,7 +191,11 @@ describe('Effect Stack accessibility', () => {
     <LanguageProvider>
       <EffectStackPanelView
         view={buildEffectStackView({
-          effectPipeline: { ...STORE_DEFAULTS.effectPipeline, selectedKind: 'glass' },
+          effectPipeline: {
+            ...STORE_DEFAULTS.effectPipeline,
+            selectedKind: 'glass',
+            effectStack: STORE_DEFAULTS.effectPipeline.effectStack.map(layer => layer.kind === 'glass' ? { ...layer, enabled: true } : layer),
+          },
           normalMapEnabled: false,
           imageGradientEnabled: false,
           programStatus: {},

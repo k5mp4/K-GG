@@ -12,6 +12,7 @@ import {
 import { mapOklchToSrgb } from '../lib/colorSpace';
 import { PERCEPTUAL_GRADIENT_FAMILIES, type PerceptualGradientFamily } from '../lib/perceptualGradient';
 import { ColorPicker, ColorSwatch } from './ColorPicker';
+import { Collapsible } from './Collapsible';
 import { CustomSelect } from './CustomSelect';
 import { SliderField } from './SliderField';
 
@@ -237,25 +238,27 @@ export function ColorPaletteGenerator() {
         </button>
       </div>
 
-      {selectedStop && editingStopIndex !== null && (
-        <div id="generator-stop-editor" className="space-y-2">
-          <ColorPicker
-            color={selectedStop.color}
-            onChange={handleStopColorChange}
-            onClose={() => setEditingStopIndex(null)}
-          />
-          <button
-            type="button"
-            onClick={handleResetEditedStop}
-            disabled={!selectedStopIsEdited}
-            className="bg-k-field/60 px-2 py-1 text-[10px] text-k-strong transition-colors hover:bg-k-text/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-k-edge disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            {t('gradient.generatorResetStop')}
-          </button>
-        </div>
-      )}
+      <Collapsible isOpen={Boolean(selectedStop && editingStopIndex !== null)} duration={0.22} unmountOnClose>
+        {selectedStop && editingStopIndex !== null && (
+          <div id="generator-stop-editor" className="space-y-2">
+            <ColorPicker
+              color={selectedStop.color}
+              onChange={handleStopColorChange}
+              onClose={() => setEditingStopIndex(null)}
+            />
+            <button
+              type="button"
+              onClick={handleResetEditedStop}
+              disabled={!selectedStopIsEdited}
+              className="bg-k-field/60 px-2 py-1 text-[10px] text-k-strong transition-colors hover:bg-k-text/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-k-edge disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {t('gradient.generatorResetStop')}
+            </button>
+          </div>
+        )}
+      </Collapsible>
 
-      {generatorAlgorithm === 'perceptual' && (
+      <Collapsible isOpen={generatorAlgorithm === 'perceptual'} duration={0.2} unmountOnClose>
         <CustomSelect
           label={t('gradient.generatorFamily')}
           value={generatorFamily}
@@ -264,7 +267,7 @@ export function ColorPaletteGenerator() {
           localizeOptions={false}
           onChange={(value) => setGeneratorFamily(value as PerceptualGradientFamily)}
         />
-      )}
+      </Collapsible>
 
       <div className="grid grid-cols-1 gap-3">
         <SliderField
@@ -297,7 +300,7 @@ export function ColorPaletteGenerator() {
         />
       </div>
 
-      {generatorAlgorithm === 'perceptual' && generatorFamily === 'accent' && (
+      <Collapsible isOpen={generatorAlgorithm === 'perceptual' && generatorFamily === 'accent'} duration={0.2} unmountOnClose>
         <div className="grid grid-cols-1 gap-3">
           <SliderField
             label={t('gradient.generatorAccentPosition')}
@@ -314,7 +317,7 @@ export function ColorPaletteGenerator() {
             limitKey="paletteGenerator.accentWidth"
           />
         </div>
-      )}
+      </Collapsible>
     </section>
   );
 }

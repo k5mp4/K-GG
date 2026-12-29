@@ -160,16 +160,23 @@ test('a boundary curve is added, moved, softened and removed, and changes only t
   await expect.poll(async () => (await capture(page)).dataUrl).toBe(before.dataUrl);
 });
 
-test('Smooth Mesh keeps handles with their point, survives a fold and can be switched back', async ({ page, browserErrors: _browserErrors }) => {
+test('Mesh defaults to Ramp + Smooth, hides grid/guides and mode buttons, and survives a fold', async ({ page, browserErrors: _browserErrors }) => {
   await open(page);
-  await setGradient(page, {
-    gradientType: 'mesh',
-    mesh: { rows: 3, columns: 3, colorMode: 'direct', pointColors: ['#ff3355', '#ff9a3c', '#ffe14d', '#20b37a', '#ffffff', '#2f8cff', '#14205c', '#7a35d6', '#ff5cc0'] } as unknown as Gradient['mesh'],
-  });
-  const classic = await capture(page);
+  await page.evaluate(async path => {
+    const { applicationCommands } = await import(path);
+    applicationCommands.setGradient({ gradientType: 'mesh' });
+  }, '/src/application/commands.ts');
+  const initial = (await getGradient(page)).mesh!;
+  expect(initial.surface).toBe('smooth');
+  expect((initial as Record<string, unknown>).colorMode).toBe('ramp');
+
   const toolbar = page.getByRole('toolbar', { name: 'Mesh tools' });
-  await toolbar.getByRole('button', { name: 'Smooth' }).click();
-  expect((await getGradient(page)).mesh!.surface).toBe('smooth');
+  await expect(toolbar).toBeVisible();
+  await expect(toolbar.getByRole('button', { name: 'Smooth' })).toHaveCount(0);
+  await expect(toolbar.getByRole('radio', { name: 'Ramp' })).toHaveCount(0);
+  await expect(toolbar.getByRole('radio', { name: 'Direct' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Color stop / })).toHaveCount(0);
+
   const canvas = (await page.locator('#kgg-preview-canvas').boundingBox())!;
   const uv = (x: number, y: number): [number, number] => [canvas.x + x * canvas.width, canvas.y + (1 - y) * canvas.height];
   await drag(page, uv(0.5, 0.5), uv(0.93, 0.9));
@@ -180,9 +187,6 @@ test('Smooth Mesh keeps handles with their point, survives a fold and can be swi
   expect(folded.width).toBeGreaterThan(0);
   await history(page, 'undo');
   expect((await getGradient(page)).mesh!.points[4][0]).toBeCloseTo(0.5, 5);
-  await history(page, 'undo');
-  expect((await getGradient(page)).mesh!.surface).toBeUndefined();
-  await expect.poll(async () => (await capture(page)).dataUrl).toBe(classic.dataUrl);
 });
 
 test('new fields render the same in Preview, export tiles and the CPU fallback', async ({ page, browserErrors: _browserErrors }) => {

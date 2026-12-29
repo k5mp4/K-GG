@@ -1,10 +1,13 @@
 import type { EffectPipelineConfig, NoiseDistortionConfig } from '../types/distortion';
+import { getEffectiveDiffuseColorPick } from '../types/distortion';
 import { isGlassOpticallyIdentity } from './glass';
 import { isGlassTileOpticallyIdentity } from './glassTile';
 import { getActivePostprocessStackLayers } from './postprocessStack';
 import {
   GENERATOR_WITHOUT_NOISE_VARIANT,
+  getColorPickGeneratorVariant,
   getGeneratorVariant,
+  getGlassProgramKey,
   getThreeDProgramKey,
   getNoiseTypeIndex,
   type LazyProgramKey,
@@ -74,6 +77,7 @@ export function getSceneRenderPlanInput(
     noiseLoopMode: state.noiseDistortion?.noiseLoopMode,
     diffuseMode: state.diffuse?.mode,
     diffuseApplyMode: state.diffuse?.applyMode,
+    diffuseColorPick: getEffectiveDiffuseColorPick(state.diffuse),
     analyticNoisePending: overrides.analyticNoisePending,
     distortChromaLensBlur: state.distortChroma?.lensBlur,
   };
@@ -112,7 +116,7 @@ export function getRequiredSceneProgramKeys(
     add('stackCore', (!imageGradientProtected || protectedStipple || plan.programs.texture) && plan.programs.stackCore);
     add('noiseStack', !imageGradientProtected && plan.programs.noiseStack);
     add('noiseDiffuseStack', !imageGradientProtected && plan.programs.noiseDiffuseStack);
-    add('glassV2', !imageGradientProtected && plan.programs.glassV2 && !isGlassOpticallyIdentity(state.postprocess));
+    add(getGlassProgramKey(state.postprocess.glassSurfaceType), !imageGradientProtected && plan.programs.glassV2 && !isGlassOpticallyIdentity(state.postprocess));
     add('glassTile', !imageGradientProtected && plan.programs.glassTile && !isGlassTileOpticallyIdentity(state.postprocess));
     add('normalMap', plan.programs.normalMap);
     add('blur', plan.programs.blur);
@@ -191,10 +195,11 @@ export function getNoiseProgramVariants(
   noiseType: NoiseDistortionConfig['type'] | undefined,
   generatorNeedsVariant: boolean,
   pattern: SurfacePatternType | null = null,
+  picksColors = false,
 ): NoiseProgramVariants {
   const noiseVariant = getNoiseTypeIndex(noiseType);
   return {
-    generator: getGeneratorVariant(generatorNeedsVariant ? noiseVariant : GENERATOR_WITHOUT_NOISE_VARIANT, pattern),
+    generator: picksColors ? getColorPickGeneratorVariant(noiseVariant) : getGeneratorVariant(generatorNeedsVariant ? noiseVariant : GENERATOR_WITHOUT_NOISE_VARIANT, pattern),
     noiseStack: noiseVariant,
     noiseDiffuseStack: noiseVariant,
   };
@@ -218,5 +223,5 @@ export function getSceneNoiseProgramVariants(
     renderPlan,
     noiseEnabled: state.noiseDistortion?.enabled === true && !isSurfacePatternType(state.noiseDistortion.type),
     manualDistortEnabled: state.manualDistort?.enabled === true,
-  }), getActiveSurfacePattern(state));
+  }), getActiveSurfacePattern(state), renderPlan?.generatorPicksColors);
 }

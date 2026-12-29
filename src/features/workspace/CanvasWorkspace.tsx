@@ -7,6 +7,7 @@ import { ConeApexEditor } from '../../components/ConeApexEditor';
 import { DistortOverlay } from '../../components/DistortOverlay';
 import { ColorRegionsOverlay } from '../../components/ColorRegionsOverlay';
 import { GradientAnchorEditor } from '../../components/GradientAnchorEditor';
+import { DiffuseCompareDivider } from '../diffuse/DiffuseCompareOverlay';
 import { GradientCanvas } from '../../components/GradientCanvas';
 import { Icon } from '../../components/Icon';
 import { PostprocessOverlay } from '../../components/PostprocessOverlay';
@@ -387,6 +388,7 @@ export function CanvasWorkspace({
           )}
           {!compact && !editingFluid && showGradientAnchors && <GradientTransformBox width={displayW} height={displayH} zoom={zoom} />}
           <GradientAnchorEditor width={displayW} height={displayH} visible={!compact && !editingFluid && showGradientAnchors} zoom={compact ? 1 : zoom} />
+          {!compact && <DiffuseCompareDivider />}
           {!compact && renderViewMode === 'canvas' && <SlitOverlay width={displayW} height={displayH} canvasW={canvasW} canvasH={canvasH} />}
         </div>
         {!compact && renderViewMode === 'canvas' && exportProgress === null && <GradientOverlay />}
@@ -400,8 +402,13 @@ export function CanvasWorkspace({
         )}
         <div
           data-viewport-ui
-          className="absolute right-4 bottom-4 w-[220px] max-h-[calc(100%-32px)] bg-k-bg/98 border border-panel-border/70 z-30 overflow-y-auto p-3 scrollbar-thin shadow-[0_18px_48px_rgba(0,0,0,0.35)]"
-          style={{ display: (showTimeRemap && exportProgress === null) ? 'block' : 'none' }}
+          inert={!(showTimeRemap && exportProgress === null)}
+          aria-hidden={!(showTimeRemap && exportProgress === null)}
+          className={`absolute right-4 bottom-4 w-[220px] max-h-[calc(100%-32px)] bg-k-bg/98 border border-panel-border/70 z-30 overflow-y-auto p-3 scrollbar-thin shadow-[0_18px_48px_rgba(0,0,0,0.35)] transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none ${
+            showTimeRemap && exportProgress === null
+              ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto'
+              : 'opacity-0 translate-y-2 scale-[0.98] pointer-events-none'
+          }`}
         >
           <button
             type="button"

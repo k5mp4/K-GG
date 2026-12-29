@@ -163,3 +163,21 @@ describe('isPostprocessTimeAnimationActive', () => {
     )).toBe(true);
   });
 });
+
+describe('moving Glass surfaces', () => {
+  const still = { glassMotion: 0, glassLightMotion: 0, glassNoiseInfluence: 1 };
+  const active = (overrides: Partial<PostprocessConfig>) => (
+    isPostprocessTimeAnimationActive(createPostprocess('glassV2', { ...still, ...overrides }))
+  );
+
+  it.each(['flow', 'slab', 'liquid', 'cellophane'] as const)('animates %s while its surface or its light moves', surface => {
+    expect(active({ glassSurfaceType: surface })).toBe(false);
+    expect(active({ glassSurfaceType: surface, glassMotion: 0.1 })).toBe(true);
+    expect(active({ glassSurfaceType: surface, glassLightMotion: 0.1, glassHighlight: 0.4 })).toBe(true);
+    expect(active({ glassSurfaceType: surface, glassLightMotion: 0.1, glassHighlight: 0 })).toBe(false);
+  });
+
+  it.each(['melt', 'fluted', 'sheets'] as const)('always animates %s', surface => {
+    expect(active({ glassSurfaceType: surface })).toBe(true);
+  });
+});

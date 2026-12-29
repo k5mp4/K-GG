@@ -7,6 +7,7 @@ import { applyPositionPatch } from '../lib/pointPositionInput';
 import { useGradientStore } from '../store/gradientStore';
 import { AE_EFFECTS_MAX, type AeEffect, type AeParamValue } from '../types/aeEffects';
 import { ColorSwatch } from './ColorPicker';
+import { Collapsible } from './Collapsible';
 import { CustomSelect } from './CustomSelect';
 import { PointPositionInput } from './PointPositionInput';
 import { SliderField } from './SliderField';
@@ -126,16 +127,28 @@ function AeEffectRow({ effect, index, count, status, open, onOpenChange, onChang
   const failed = status && status.state !== 'ok';
 
   return (
-    <li className="border-t border-panel-border py-2 first:border-t-0" data-ae-effect={effect.plugin}>
+    <li className="kgg-list-item-in border-t border-panel-border py-2 first:border-t-0" data-ae-effect={effect.plugin}>
       <div className="flex items-center gap-1.5">
         <button
           type="button"
           aria-expanded={open}
           onClick={() => onOpenChange(!open)}
-          className={`min-w-0 flex-1 truncate bg-transparent text-left text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge ${effect.enabled ? 'text-k-text' : 'text-tab-inactive'}`}
+          className={`group flex min-w-0 flex-1 items-center gap-1.5 bg-transparent text-left text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-k-edge ${effect.enabled ? 'text-k-text' : 'text-tab-inactive'}`}
           title={effect.name}
         >
-          {effect.name}
+          <svg
+            className={`h-3 w-3 shrink-0 transition-transform duration-200 ${open ? 'rotate-180 text-k-accent-text' : 'text-tab-inactive group-hover:text-k-text'}`}
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m4 6 4 4 4-4" />
+          </svg>
+          <span className="min-w-0 truncate">{effect.name}</span>
         </button>
         <button type="button" className={buttonClass} disabled={index === 0} onClick={() => onMove(-1)} aria-label={`${t('aeEffects.moveUp')}: ${effect.name}`}>↑</button>
         <button type="button" className={buttonClass} disabled={index === count - 1} onClick={() => onMove(1)} aria-label={`${t('aeEffects.moveDown')}: ${effect.name}`}>↓</button>
@@ -147,7 +160,7 @@ function AeEffectRow({ effect, index, count, status, open, onOpenChange, onChang
           {t(`aeEffects.state.${status.state as 'missing' | 'failed' | 'crashed'}`)}{status.message ? ` ${status.message}` : ''}
         </p>
       )}
-      {open && (
+      <Collapsible isOpen={open} duration={0.2} unmountOnClose>
         <div className="space-y-3 pt-3">
           {!params && !error && <p className="text-[10px] text-k-label">{t('aeEffects.loading')}</p>}
           {error && <p className="break-words text-[10px] text-red-400">{error}</p>}
@@ -166,7 +179,7 @@ function AeEffectRow({ effect, index, count, status, open, onOpenChange, onChang
             <button type="button" className={buttonClass} onClick={() => onChange({ params: {} })}>{t('aeEffects.reset')}</button>
           )}
         </div>
-      )}
+      </Collapsible>
     </li>
   );
 }

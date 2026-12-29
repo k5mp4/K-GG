@@ -38,7 +38,7 @@ Web 版は `index.html` で Google Fonts から Golos Text、Noto Sans JP を読
   - Freeformでは、ランプの下に各点の参照位置が並びます。印をドラッグまたは矢印キーで微調整し、余白のクリックか「点を追加」で点を増やせます（最大12点）。
 - **Image Overlay / Mask**: 折りたたみセクションから画像の重畳またはアルファマスクを設定します。
 - **Gradient type**
-  -Linear/Radial/4-color/Diamond/Angle/Bezier/Mesh Gradationのグラデーションタイプを選択可能です。
+  - リニア、放射、メッシュ、フリーフォームから選べます。放射では放射、ひし形、角度を切り替えられます。
   - **Mesh Gradation** はN×Mの格子点を持つCoons Patchグリッドです。外側とキャンバス内部の全格子点をドラッグして変形し、各セルの共有エッジをダイヤモンド型のハンドルで曲げられます。色は右サイドバーのMeshセクションで2モードを切り替えられます: **Ramp（既定）** はメッシュ全体を共有グラデーションランプで下→上に塗り、ランプ編集が全体へ追従します。**Direct** は点をクリック→色スウォッチ→カラーピッカーで各点のHexを個別編集できます。行・列の点数（2〜8）も同じ場所で変更できます。previewとexportは同じWebGLテクスチャ経路を使います。自己交差した形状の結果は保証されません。
   - Kagaribi-15-BGはKV背景に極力寄せたグラデになっています
 - **Image Gradient Source**: 折りたたみセクションから、画像の輝度またはRGBチャンネルを現在のGradient Rampで再配色します。画像はCoverで配置され、画像本体はプリセットへ保存されません。
@@ -65,14 +65,17 @@ Web 版は `index.html` で Google Fonts から Golos Text、Noto Sans JP を読
 - キャンバス左上の `Effect Stack` パネルで、Noise / Slit / Stretch / Distort / Mirror / Kaleidoscope / Voronoi / Glass / GlassTile / Diffuse の順序を変更できます。Diffuseは初期状態では最後尾です。
 - Kaleidoscopeの`Mirroring Type`は、中心から扇形に分ける Unfold / Fold / Wheel / Flower / Starlish / Flipper / Tunnel と、画面全体を鏡のセルで敷き詰める Flip / Flip Flop / Dia Cross / Triangle から選べます。格子の形式では`Slices`がセルの細かさ、`Zoom`が元画像の拡大率になります。Tunnelは`Zoom`を動かすとトンネルを進むように見えます。
 - GlassはGLASS V2による滑らかな勾配ノイズとRGB別屈折率を使う画面空間の光学近似です。PostprocessのプロパティにはGlassを一つだけ表示し、色収差は最大80px、Transmission TintとHighlight Tintはカラー入力から調整できます。
+- Glassの`Surface Type`は、有機的なOrganic、同心円のRippleのほか、形が変わり続けるFlow（起伏が生まれて消える）、Melt（溶け落ちる）、Slab（表と裏が波打つ厚い板）、Fluted（縦溝が横へ進む）、Liquid（液滴が融合し、縁が虹色に光る）、Sheets（重なった板が横へ滑る）、Cellophane（しわの寄った薄い膜）から選べます。後の7種はどの設定でも継ぎ目なくループし、`Cycles`で1ループの間に動きを繰り返す回数、`Light Motion`で光の動きを決めます。
 - GlassTileはGlassとは別のエフェクトで、KG_Glassのタイル表面モデルを使います。Pattern、タイルサイズ、表面形状、屈折・分散、粗さ、Mix、Edge Mode、Seedを調整できます。
-- 行のグリップをドラッグすると、行が目的位置へ収束してから描画順序が確定します。各行のスイッチでレイヤーをON/OFFできます。
+- 上の「適用順」には、最初はNoise / Slit / Diffuseだけが並びます。ほかのエフェクトは下のジャンル、反復・分割（Mirror / Kaleidoscope / Voronoi）、変形・崩し（Distort / Stretch / Datamosh）、ガラス・屈折（Glass / GlassTile / Ice / Distort Chroma）、立体・質感（3D / Texture）にあります。ジャンルは見出しを押すと開閉できます。
+- ジャンルの行を「適用順」へドラッグすると、離した位置に追加されて有効になります。「+」ボタンでは末尾に追加します。外すときは行をジャンルへドラッグするか、「×」ボタンまたはDeleteキーを使います。
+- 「適用順」で行のグリップをドラッグすると、行が目的位置へ収束してから描画順序が確定します。各行のスイッチでレイヤーをON/OFFできます。
 - 手描きの`Distort`はEffect Stackで`Distort`を選んで編集します。旧Presetの`manualDistort`は読み込み時にPostprocessへ移行されます。
 - Postprocessの全体ON／OFFは、Effect Stack内のStretch／Distort／Mirror／Kaleidoscope／Voronoi／Glass／GlassTile／Datamosh／Coneの有効状態を反映します。
 - DatamoshはEffect Stackのレイヤーで、前フレームの出力を不規則なブロックに分けたモーション場（前段のNoiseなどのアニメーションから推定したAnimation Flow、Curl Noise、または読み込んだ動画のVideo Motion）に沿ってずらして再利用します。Block Lockを下げると、ブロック単位ではなく画素ごとにアニメーションの流れへ沿って引き伸ばします。Luma／Saturation Stretchで明るい・鮮やかな画素ほど長く引き伸ばし、Refreshを下げるほど履歴が残ります。SourceをPixel Stretchにすると、Threshold以上の明るい画素がフレームごとにAngleの方向へ伸び（明るい画素からLengthまで）、伸びた画素はそのまま描画に残ります。Curlを上げると伸びる向きがcurlノイズの力場に沿って場所ごとに変わり、渦を巻くように伸びます。Curl Loopsで、タイムライン1ループの間に力場が変化して元へ戻る回数を決めます。Refreshを0にすると残し続けます。設定はEffect Stackで`Datamosh`を選んで編集します。履歴はアニメーションのフレームごとに進むため、タイムラインを再生して確認します。各レイヤーの個別ON／OFFはEffect Stackで操作し、Postprocessプロパティでは選択レイヤーの詳細を編集します。
 - Effect Stackヘッダーのシャッフル操作で主スタックの順序をランダム化できます。現在の見た目から新しい順序へ滑らかに遷移します。行またはオンオフToggleをAltクリックすると、そのレイヤーだけを有効にするソロ操作になり、ソロ化で一時的に非表示になったレイヤーは黄色の`STAY`で示されます。同じ対象をもう一度Altクリックすると元の有効状態へ戻ります。
 - Effect Stackは別ウィンドウへ切り離せます。別ウィンドウを閉じるとインライン表示へ戻ります。
-- 固定段は `Surface → Main Stack → Prism → Particles` です。ConeとDatamoshはMain Stack内の通常レイヤーとして前段textureを処理し、出力を後続レイヤーへ渡します。Normal、Prism、Particlesはトップバーの`SANDBOX`から編集し、DiffuseはMain Stack内の位置で一度だけ適用されます。
+- 固定段は `Surface → Main Stack → Prism → Particles` です。ConeとDatamoshはMain Stack内の通常レイヤーとして前段textureを処理し、出力を後続レイヤーへ渡します。Normalはトップバーの`SANDBOX`から編集し、DiffuseはMain Stack内の位置で一度だけ適用されます。
 - 画面やGPU描画が壊れた場合は、トップバーの設定モーダル（Hover / Click only）にある `Refresh app` でアプリを再読み込みできます。未保存の編集状態は破棄されます。
 
 
@@ -84,12 +87,13 @@ Web 版は `index.html` で Google Fonts から Golos Text、Noto Sans JP を読
 
 ### SANDBOX
 - トップバーは `編集中: レイヤー名 → SANDBOX → Export → Preset` です。Diffuse、Noise、Slit、Postprocessのタブはなく、各レイヤーはEffect Stackの行を選んで編集します。「編集中」を押すと選択中レイヤーのプロパティへ戻ります。プロパティの見出しには選択中のレイヤー名とON／OFFが表示されます。
-- グラデーションの主スタックとは別に、Cloth、Normal、Prism、Particles、Flow Gradient、Seamless、Shapesの7モジュールを一つのパネルから編集できます。ConeはSANDBOXに含めず、Effect Stackの通常レイヤーとして扱います。
+- グラデーションの主スタックとは別に、Normal、Fluid & Particles、Perlin Particles 3D（V2）、Seamless、Shapes、AE Effects、Controllerを一つのパネルから編集できます。ConeはSANDBOXに含めず、Effect Stackの通常レイヤーとして扱います。
+- SANDBOX → Perlin Particles 3D（V2）で黒背景の粒子を描きます。左に青紫、右にピンクを置くと、速い外縁がピンクに、減速したひだが青紫になります。モードで繰り返し広がる「連続ウェーブ」と、生成された粒子が消えずにうねり続ける「常時表示」を切り替えられます。位相で形を選び、タイムラインで再生します。比率スライダーを上げると経過時間（常時表示では中心からの広がり）に沿って色が移ります。ループ再生時はタイムラインの長さに合わせて周期を調整します。初期値は48万粒子、サイズ2.6です。従来のParticlesと同じ段を使うため、有効にするとエミッターが切り替わります。
 - `Shapes` はSVGの形状を連続した輝度の場に変え、右サイドバーのGradient Rampで着色する最終段です（サーモグラフィやdepthパスのような見た目）。`Source`で円・星・文字のアウトラインか、`SVGを読み込む`で読み込んだSVGを選びます。SVGは形状（アルファ）だけを使い、色やスタイルは無視します。`Edge`のSoftnessで輪郭をなめらかにし、Inner Shadowで縁へ向かって暗くなる奥行きを作ります。`Fill`でフロー（流体のようなノイズ）、リップル（奥行きに沿って進む帯）、ストライプ、K-GGの描画の輝度のいずれかを内部で動かし（Fill CyclesはAnimation 1ループの周期数）、`Gradient`でオーラ・Contrast・Grainを調整します。`Show / Hide Loop`の`Mode`（フェード＋発光、ワイプ、ネオン点滅、常に表示）で、Animationの各ループ内に表示・非表示を`Cycles`回繰り返します。読み込んだSVGはPresetへ保存されず、未読込のときは星で描画します。
 
 - `Texture` はEffect Stackのレイヤーで、それより上のレイヤーの結果へ高さ場でライティングし、異方性反射の質感を重ねます。`Source`は手続き型（ヘアライン金属、旋盤仕上げ金属、CDの溝、紙）または読み込んだ画像の輝度で、画像は`Cover`／`Tile`で配置します。`Roughness`と`Anisotropy`でハイライトの広がりと伸びを、`Metallic`で色の付き方を、`Light Angle`・`Light Height`・`Light Sweep`（Animation 1ループでライトが回る回数）でライトを、`Diffraction`でCDの虹色を調整します。読み込んだ画像はPresetへ保存されず、未読込のときは選択中のプリセットで描画します。
 - `Normal` はグラデーションの輝度勾配から法線マップを生成します。`Strength`、`Blur`、`Angle`、`Bevel Size`で表面の凹凸を調整します。
-- `Prism` は主スタック後段の光線・グロー、`Particles` は最終オーバーレイのパーティクルを調整します。
+- 保存済みプリセットのCloth、Prism、Particles、Flow Gradientは読み込むと引き続き描画されます。
 - `Edit Layer`の選択要素から各モジュールを一つずつ表示して編集します。選択を変更しても描画順は変わりません。
 - `Distort Chroma` はEffect Stackのレイヤーで、Lens（既定は直前のレイヤーの結果、または読み込んだ画像）の輝度勾配に沿って上のレイヤーの結果を屈折させ、`Warp Red`から`Warp Blue`まで曲がり量を変えた`Steps`個のスペクトル位置を合成して色を分散させます。`Amount X／Y`は画素単位の変位量、`Bump`は勾配への感度、`Rotate`は変位方向の回転、`Lens Blur`は勾配を測る前のLensのぼかし、`White Balance`は3色の合計を白にそろえます。`Steps`を増やすと滑らかになりますが、1画素あたりStepsの数だけテクスチャを読みます。読み込んだLens画像はPresetへ保存されません。
 - ConeはEffect Stackで選択・ON/OFFでき、他レイヤーと同じdrag、randomize、soloに対応します。Cone passは直前のstack textureを円錐面へ投影して色場を保ち、その描画結果を後続レイヤーへ渡します。ApexはCanvas上の単一シアン円形ハンドルをドラッグして編集でき、正規化位置は-2..2に制限されます。補助リング・十字線・内側マーカーは表示せず、リセットボタンで中央へ戻せます。グラデーションアンカー非表示ボタンはConeの頂点ハンドルにも適用されます。Mapping（Flow／Direct Projection）、Depth（最大30）、Rotation、`Twist`（開口部から頂点へ向かうtextureのねじれ。Flowと組み合わさって渦に吸い込まれる見た目になります）、Texture Repeat、Seam Mode、Seam Blend、Flow Cycles（±30）を調整できます。`Camera Mode`は既定の`Classic · Fixed camera`が従来と同じ固定カメラで、頂点ハンドルも従来どおりに動きます。`Free · Camera controls`に切り替えると、ConeでもCameraの`Projection`、`FOV`、`Lens Distortion`、`Dolly`、`Camera Yaw`／`Camera Pitch`、`Roll Loop`／`Yaw Loop`／`Pitch Loop`、`Camera Position`、`Camera Wiggle`を使えます。Freeでは、FOVを変えても開口部の大きさは変わらず画角だけが変わり、頂点ハンドルは頂点の上に留まります。画角を広げると開口部の手前へ続く円錐面が見えるため、黒い縁は出ません。ConeのRotationはtextureの回転なので`Camera Roll`は表示しませんが、`Roll Loop`とWiggleのロールは適用されます。Surface Mapping／Shade／FogはConeでは使いません。既定のSeam ModeはMirror Repeatです。Direct ProjectionではFlowを止めます。Gradient Rampは前段textureに適用され、Coneはその色を維持します。Seam Modeの表示名は英語の`Mirror Repeat`／`Edge Weld`／`Gradient Reapply`に固定され、Gradient ReapplyはRGB色場を補正して中心サンプルのalphaを保持します。Texture FlowはAnimationタイムラインと書き出しへ同期し、Cone設定、レイヤー順、ON/OFF状態はPresetへ保存されます。

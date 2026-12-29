@@ -65,6 +65,7 @@ function makeContext() {
     transitionGeometryBuffer,
     flowGradient: makeFlowResources(),
     threeDPrograms: {},
+    glassMotionPrograms: {},
     manualDistortMap: { texture: manualDistortTexture, displacement: null, smoothMask: null, mapResolution: 0 },
     distortLayerMap: { texture: distortLayerTexture, displacement: null, smoothMask: null, mapResolution: 0 },
     datamoshHistoryTextures: [{} as WebGLTexture, {} as WebGLTexture],

@@ -10,6 +10,59 @@ const useInkStyle = (page: Page) => page.addInitScript(() => localStorage.setIte
 /** Every value the Noise type takes, including ones it only passes through. */
 const recordedTypes = (page: Page) => page.evaluate(() => (window as Window & { __types?: string[] }).__types);
 
+test('gradient type controls stay in place as Ramp settings expand', async ({ page, browserErrors: _browserErrors }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await waitForE2EBridge(page);
+
+  const panel = page.locator('#gradient-ramp-content');
+  const linear = panel.getByRole('radio', { name: /^Linear:/ });
+  const editor = panel.getByRole('button', { name: 'Open Gradient Ramp editor' });
+  const shape = panel.getByLabel('Radial shape');
+  const freeformTrack = panel.getByRole('group', { name: 'Freeform ramp positions' });
+  const stopActions = panel.getByRole('group', { name: 'Ramp stop controls' });
+  const mirror = stopActions.getByRole('button', { name: 'Mirror', exact: true });
+  const restore = stopActions.getByRole('button', { name: 'Restore the state before shuffling' });
+
+  await expect(linear).toHaveAttribute('aria-checked', 'true');
+  await expect(shape).toBeHidden();
+  await expect(freeformTrack).toBeHidden();
+  expect((await linear.boundingBox())!.y - (await editor.boundingBox())!.y).toBeLessThan(36);
+  const typeRowY = (await linear.boundingBox())!.y;
+
+  await panel.getByRole('radio', { name: /^Radial:/ }).click();
+  await shape.selectOption('diamond');
+  await expect(panel.getByRole('radio', { name: /^Radial:/ })).toHaveAttribute('aria-checked', 'true');
+
+  const animated = await panel.getByRole('radio', { name: /^Freeform:/ }).evaluate(async (button: HTMLButtonElement) => {
+    button.click();
+    await Promise.resolve();
+    return button.closest('#gradient-ramp-content')!.getAnimations({ subtree: true }).some(animation => {
+      const keyframes = (animation.effect as KeyframeEffect).getKeyframes();
+      return keyframes[0]?.height === '0px' && Number.parseFloat(String(keyframes.at(-1)?.height)) > 0;
+    });
+  });
+  expect(animated).toBe(true);
+  await expect(shape).toBeHidden();
+  await expect(freeformTrack).toBeVisible();
+  expect((await linear.boundingBox())!.y).toBeCloseTo(typeRowY, 0);
+
+  await mirror.click();
+  await expect(mirror).toHaveAttribute('aria-pressed', 'true');
+  await expect(restore).toBeDisabled();
+  const mirrorBox = await mirror.boundingBox();
+  const deleteStop = stopActions.getByRole('button', { name: 'Delete selected stop' });
+  expect(mirrorBox!.y).toBeCloseTo((await deleteStop.boundingBox())!.y, 0);
+  await stopActions.getByRole('button', { name: 'Shuffle', exact: true }).click();
+  await expect(restore).toBeEnabled();
+  expect(await mirror.boundingBox()).toEqual(mirrorBox);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await linear.click();
+  await expect(freeformTrack).toBeHidden();
+  await expect(mirror).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('a text dropdown changes the setting only for a clicked option or Enter', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await waitForE2EBridge(page);
@@ -95,7 +148,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await waitForE2EBridge(page);
     await waitForWebGLReady(page);
-    const name = 'Enable Glass';
+    const name = 'Enable Slit';
     const toggle = page.getByRole('switch', { name, exact: true });
     await expect(toggle.locator('canvas')).toHaveCount(1);
     const wasOn = await toggle.getAttribute('aria-checked') === 'true';
@@ -168,7 +221,7 @@ test('icons keep their SVG when the Rive file cannot be read', async ({ page }) 
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await waitForE2EBridge(page);
   await waitForWebGLReady(page);
-  await expect(page.getByRole('switch', { name: 'Enable Glass', exact: true }).locator('canvas')).toHaveCount(1);
+  await expect(page.getByRole('switch', { name: 'Enable Slit', exact: true }).locator('canvas')).toHaveCount(1);
   await expect(page.locator('[data-rive-icon]')).toHaveCount(0);
   await expect(page.locator('.rive-icon > svg').first()).toBeVisible();
 });
@@ -240,14 +293,14 @@ test('the style is Kagaribi by default, and Ink after choosing it in the setting
   const riveRequests: string[] = [];
   page.on('request', request => { if (request.resourceType() === 'fetch' && request.url().includes('.riv')) riveRequests.push(request.url()); });
   const root = page.locator('html');
-  const glass = page.getByRole('switch', { name: 'Enable Glass', exact: true });
+  const slit = page.getByRole('switch', { name: 'Enable Slit', exact: true });
   const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await waitForE2EBridge(page);
   await waitForWebGLReady(page);
   await expect(root).not.toHaveAttribute('data-ui-style');
   expect(await background()).toBe('rgb(20, 20, 20)');
-  await expect(glass).toHaveText('Off');
+  await expect(slit).toHaveText('Off');
   await expect(page.locator('[data-rive-icon]')).toHaveCount(0);
   expect(riveRequests).toEqual([]);
 
@@ -256,7 +309,7 @@ test('the style is Kagaribi by default, and Ink after choosing it in the setting
   await page.getByRole('radio', { name: 'Ink (blue)' }).click();
   await expect(root).toHaveAttribute('data-ui-style', 'ink');
   expect(await background()).toBe('rgb(11, 12, 15)');
-  await expect(glass.locator('canvas')).toHaveCount(1);
+  await expect(slit.locator('canvas')).toHaveCount(1);
   await expect(page.locator('[data-rive-icon]').first()).toBeAttached();
 
   // The saved style is applied before the app starts, so it does not flash.
@@ -272,6 +325,6 @@ test('the style is Kagaribi by default, and Ink after choosing it in the setting
   await openSettings();
   await page.getByRole('radio', { name: 'Kagaribi (red)' }).click();
   await expect(root).not.toHaveAttribute('data-ui-style');
-  await expect(glass).toHaveText('Off');
+  await expect(slit).toHaveText('Off');
   await expect(page.locator('[data-rive-icon]')).toHaveCount(0);
 });

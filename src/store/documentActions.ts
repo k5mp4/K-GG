@@ -13,7 +13,7 @@ import { evaluateMeshPatch } from '../lib/meshGradientField';
 import { editMeshPoints, smoothMesh } from '../lib/gradientLayout';
 import { applyMirrorT, applyRampOffsetT, applyRampRepeatT, getColorAtPosition } from '../lib/gradientRampUtils';
 import { stripSlitPhaseMotionFields, type NoiseDistortionConfig } from '../types/distortion';
-import { DEFAULT_DIFFUSE_ASCII_CHARSET, DEFAULT_DIFFUSE_BACKGROUND_COLOR, normalizeDiffuseApplyMode } from '../types/distortion';
+import { DEFAULT_DIFFUSE_ASCII_CHARSET, DEFAULT_DIFFUSE_BACKGROUND_COLOR, normalizeDiffuseApplyMode, normalizeDiffuseColorPick, normalizeDiffuseGrainPattern } from '../types/distortion';
 import { normalizeClothGradientConfig } from '../types/clothGradient';
 import { normalizeConeViewConfig } from '../types/coneView';
 import { normalizeSeamlessConfig } from '../types/seamless';
@@ -103,7 +103,7 @@ export function createDocumentActions(set: DocumentStoreSet, defaults: DocumentD
       : s.gradient.gradientType;
     if (requestedType !== undefined && requestedType !== nextType) next.gradientType = nextType;
     const hasMeshValue = Object.prototype.hasOwnProperty.call(v, 'mesh');
-    const currentMesh = s.gradient.mesh ?? { rows: 3, columns: 3 };
+    const currentMesh = s.gradient.mesh ?? { rows: 3, columns: 3, colorMode: 'ramp' as const, surface: 'smooth' as const };
     const mesh = nextType === 'mesh'
       ? normalizeMeshGradientConfig(hasMeshValue ? v.mesh : currentMesh)
       : undefined;
@@ -250,7 +250,7 @@ export function createDocumentActions(set: DocumentStoreSet, defaults: DocumentD
     const bezierControls = current.map((cp, cpIndex) => cpIndex === index ? position : cp) as [[number, number], [number, number]];
     return withSyncedRegion(s, { ...s.gradient, bezierControls });
   }),
-  resetMeshGradient: () => set((s) => withSyncedRegion(s, { ...s.gradient, gradientType: 'mesh', mesh: normalizeMeshGradientConfig({ rows: 3, columns: 3, surface: s.gradient.mesh?.surface }), anchors: GRADIENT_ANCHOR_DEFAULTS.mesh })),
+  resetMeshGradient: () => set((s) => withSyncedRegion(s, { ...s.gradient, gradientType: 'mesh', mesh: normalizeMeshGradientConfig({ rows: 3, columns: 3, colorMode: 'ramp', surface: 'smooth' }), anchors: GRADIENT_ANCHOR_DEFAULTS.mesh })),
   straightenMeshHandles: () => set((s) => {
     const mesh = normalizeMeshGradientConfig(s.gradient.mesh);
     const edgeHandles = defaultEdgeHandles(mesh.points, mesh.rows, mesh.columns);
@@ -307,6 +307,10 @@ export function createDocumentActions(set: DocumentStoreSet, defaults: DocumentD
       : 'luminance';
     diffuse.halftoneShape = diffuse.halftoneShape === 'square' ? 'square' : 'circle';
     diffuse.applyMode = normalizeDiffuseApplyMode(diffuse.applyMode);
+    diffuse.grainPattern = normalizeDiffuseGrainPattern(diffuse.grainPattern);
+    diffuse.colorPick = normalizeDiffuseColorPick(diffuse.colorPick);
+    const linkContrastFallback = s.diffuse.linkContrast ?? getParameterDefault('diffuse.linkContrast');
+    diffuse.linkContrast = clampParameter(diffuse.linkContrast ?? linkContrastFallback, linkContrastFallback, getParameterLimit('diffuse.linkContrast'));
     diffuse.asciiCharset = typeof diffuse.asciiCharset === 'string' && diffuse.asciiCharset.length > 0
       ? diffuse.asciiCharset.slice(0, 64)
       : DEFAULT_DIFFUSE_ASCII_CHARSET;

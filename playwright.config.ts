@@ -48,7 +48,7 @@ export default defineConfig({
     },
     {
       name: 'shaders',
-      testMatch: '**/shaders.spec.ts',
+      testMatch: '**/{shaders,glass-motion}.spec.ts',
     },
     {
       name: 'gradient-editing',

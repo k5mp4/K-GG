@@ -1359,8 +1359,35 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
     action();
   };
 
+  const resetGradientShape = () => {
+    const type = gradient.gradientType ?? 'linear';
+    if (type === 'freeform') {
+      setGradient({ freeform: undefined });
+      return;
+    }
+    if (type === 'mesh') {
+      resetMeshGradient();
+      return;
+    }
+    const anchors = GRADIENT_ANCHOR_DEFAULTS[type];
+    setGradient({
+      anchors,
+      ...(type === 'bezier' ? { bezierControls: defaultBezierControlsForAnchors(anchors) } : {}),
+    });
+  };
+
+  const showFreeformTrack = gradient.gradientType === 'freeform';
+  const showCornerPlacement = showFreeformTrack || gradient.gradientType === 'fourcolor';
+  const meshDirectNote = (
+    <Collapsible isOpen={mesh?.colorMode === 'direct'} duration={0.22}>
+      <p role="note" className="px-1.5 py-1 text-[9px] leading-tight text-k-label">
+        Mesh uses Direct colors — this ramp does not color the mesh. Edit point colors on the canvas.
+      </p>
+    </Collapsible>
+  );
+
   const stopOpButtons = (
-    <div className="flex gap-1 flex-wrap items-center">
+    <div className="flex flex-wrap items-center gap-0.5 [&>button]:p-0" role="group" aria-label={t('gradient.stopActions')}>
       <IconButton
         icon="delete"
         label={t('gradient.deleteStop')}
@@ -1417,27 +1444,36 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
           clearRampSelection();
         }}
         onClick={(event) => { rampShuffleRandomRef.current = event.shiftKey; }}
+        className="size-7 p-0"
         aria-label={t('common.shuffle')}
         title={t('common.shuffleHint')}
       />
-      {diceSnapshot && (
-        <IconButton
-          icon="restart"
-          label={t('common.restoreShuffle')}
-          onClick={resetDiceRampPositions}
-          onTouchEnd={(e) => runTouchAction(e, resetDiceRampPositions)}
-          className="h-7 w-7 text-k-accent-text bg-k-accent-line/10 hover:bg-k-accent-line/20 border-k-accent-edge"
-        />
-      )}
-      <button
+      <IconButton
+        icon="restart"
+        label={t('common.restoreShuffle')}
+        disabled={!diceSnapshot}
+        onClick={resetDiceRampPositions}
+        onTouchEnd={(e) => runTouchAction(e, resetDiceRampPositions)}
+        className="h-7 w-7 text-k-accent-text bg-k-accent-line/10 hover:bg-k-accent-line/20 border-k-accent-edge"
+      />
+      <IconButton
+        icon="timer"
+        iconClassName="text-k-accent-text"
+        label={t('gradient.recordColorKeyframe')}
         onClick={recordStopKeyframes}
         onTouchEnd={(e) => runTouchAction(e, recordStopKeyframes)}
         disabled={!hasSelectedWithId}
-        className="flex items-center gap-1 text-xs text-k-text bg-k-muted hover:bg-k-muted/70 px-2 py-1 rounded-none disabled:opacity-40"
-        title={t('gradient.recordColorKeyframe')}
-      >
-        <Icon name="timer" className="text-[10.5px] text-k-accent-text" />
-      </button>
+        className="h-7 w-7 bg-k-muted text-k-text hover:bg-k-muted/70"
+      />
+      <IconButton
+        icon="mirror"
+        label={t('gradient.mirror')}
+        aria-description={t('gradient.mirrorDescription')}
+        aria-pressed={gradient.rampMirror ?? false}
+        onClick={toggleRampMirror}
+        onTouchEnd={(e) => runTouchAction(e, toggleRampMirror)}
+        className="h-7 w-7 bg-k-muted text-k-text hover:bg-k-muted/70 aria-pressed:k-accent-select aria-pressed:border-k-select-edge aria-pressed:text-k-on-select"
+      />
     </div>
   );
 
@@ -1598,7 +1634,7 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
         {t('gradient.editInstructionsCompact')}
       </p>
 
-      <div className="relative space-y-1">
+      <div className="relative">
         <AnimatedOpacityControls visible={showOpacityControls}>
           {opacityActionButtons}
           {opacitySliderControls}
@@ -1615,34 +1651,13 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
           className="w-full rounded-none cursor-crosshair touch-none"
           style={{ height: MODAL_BAR_H + HANDLE_AREA + OPACITY_HANDLE_AREA, touchAction: 'none' }}
         />
-        {mesh?.colorMode === 'direct' && (
-          <div
-            role="note"
-            aria-label="Direct mesh colors are independent from the gradient ramp."
-            style={{ padding: '4px 6px', color: 'color-mix(in srgb, var(--color-k-text) 62%, transparent)', fontSize: 9, lineHeight: 1.3 }}
-          >
-            Mesh uses Direct colors — this ramp does not color the mesh. Edit point colors on the canvas.
-          </div>
-        )}
+        {meshDirectNote}
         {renderRampHover('modal')}
-      </div>
-      {gradient.gradientType === 'freeform' && <FreeformRampTrack inset={RAMP_EDGE_PAD} />}
-
-      {/* Mirror モード */}
-      <div className="flex items-center justify-between">
-        <span className="text-xs text-tab-inactive">{t('gradient.mirror')}</span>
-        <button
-          onClick={toggleRampMirror}
-          onTouchEnd={(e) => runTouchAction(e, toggleRampMirror)}
-          className={`text-xs px-2 py-1 rounded-none transition-colors ${
-            gradient.rampMirror
-              ? 'k-accent-select text-k-on-select border border-k-select-edge'
-              : 'bg-k-muted text-k-text border border-transparent hover:bg-k-muted/70'
-          }`}
-          title={t('gradient.mirrorDescription')}
-        >
-          {t('gradient.mirror')}
-        </button>
+        <Collapsible isOpen={showFreeformTrack} duration={0.22}>
+          <div className="pt-2">
+            <FreeformRampTrack inset={RAMP_EDGE_PAD} />
+          </div>
+        </Collapsible>
       </div>
 
       <div className="max-w-md">
@@ -1773,89 +1788,42 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
         onPointerUp={stopTouchPropagation}
         onPointerCancel={stopTouchPropagation}
       >
-        <div className={`flex items-center mb-1 ${showHeader ? 'justify-between' : 'justify-end'}`}>
-          {showHeader && <h2 className="font-semibold text-sm text-k-text tracking-wide">Gradient Ramp</h2>}
-          <div className="flex items-center gap-1">
-              <IconButton
-                icon="expand"
-                label={t('gradient.openEditor')}
-                onClick={openEditor}
-                onTouchEnd={(e) => runTouchAction(e, openEditor)}
-                className="flex items-center justify-center w-7 h-7 p-0 bg-k-muted border border-white/10 text-k-text hover:bg-k-border hover:border-white/20 transition-all duration-200"
-              />
-          </div>
-        </div>
+        {showHeader && <h2 className="font-semibold text-sm text-k-text tracking-wide">Gradient Ramp</h2>}
 
         <div className="space-y-4">
-          {/* グラデーションタイプ選択 */}
-          <div className="flex items-end gap-2">
-            <div className="flex-1">
-              <GradientTypeSelector
-                value={gradient.gradientType === 'fourcolor' ? 'freeform' : gradient.gradientType ?? 'linear'}
-                onChange={(gradientType) => {
-                  if (gradientType !== gradient.gradientType) applicationCommands.setSelectedGradientAnchors([]);
-                  if (gradientType === 'freeform' && gradient.gradientType === 'fourcolor') {
-                    setGradient({ gradientType, freeform: fourCornerPoints(gradient.anchors ?? GRADIENT_ANCHOR_DEFAULTS.fourcolor) });
-                  } else {
-                    setGradient({ gradientType });
-                  }
-                }}
-              />
-              {(gradient.gradientType === 'freeform' || gradient.gradientType === 'fourcolor') && (
-                <button type="button" className="mt-1.5 w-full rounded border border-current/20 py-1 text-xs text-k-label hover:bg-current/5"
-                  onClick={() => {
-                    const anchors = gradient.gradientType === 'fourcolor' ? gradient.anchors : undefined;
-                    applicationCommands.setSelectedGradientAnchors([]);
-                    setGradient({ gradientType: 'freeform', freeform: fourCornerPoints(anchors ?? GRADIENT_ANCHOR_DEFAULTS.fourcolor) });
-                  }}>
-                  {t(gradient.gradientType === 'fourcolor' ? 'gradient.convertCorners' : 'gradient.placeCorners')}
-                </button>
-              )}
-            </div>
-            <IconButton
-              icon="restart"
-              label={t('common.reset')}
-              onClick={() => {
-                if (gradient.gradientType === 'freeform') {
-                  setGradient({ freeform: undefined });
-                  return;
-                }
-                if (gradient.gradientType === 'mesh') {
-                  resetMeshGradient();
-                  return;
-                }
-                const anchors = GRADIENT_ANCHOR_DEFAULTS[gradient.gradientType ?? 'linear'];
-                setGradient({
-                  anchors,
-                  ...((gradient.gradientType ?? 'linear') === 'bezier'
-                  ? { bezierControls: defaultBezierControlsForAnchors(anchors) }
-                  : {}),
-                });
-              }}
-              onTouchEnd={(e) => runTouchAction(e, () => {
-                if (gradient.gradientType === 'freeform') {
-                  setGradient({ freeform: undefined });
-                  return;
-                }
-                if (gradient.gradientType === 'mesh') {
-                  resetMeshGradient();
-                  return;
-                }
-                const anchors = GRADIENT_ANCHOR_DEFAULTS[gradient.gradientType ?? 'linear'];
-                setGradient({
-                  anchors,
-                  ...((gradient.gradientType ?? 'linear') === 'bezier'
-                    ? { bezierControls: defaultBezierControlsForAnchors(anchors) }
-                    : {}),
-                });
-              })}
-              className="mb-0.5 h-8 w-8 shrink-0 bg-k-surface border-k-border hover:border-k-control hover:text-k-text"
-            />
-          </div>
+          <GradientTypeSelector
+            value={gradient.gradientType === 'fourcolor' ? 'freeform' : gradient.gradientType ?? 'linear'}
+            onChange={(gradientType) => {
+              if (gradientType !== gradient.gradientType) applicationCommands.setSelectedGradientAnchors([]);
+              if (gradientType === 'freeform' && gradient.gradientType === 'fourcolor') {
+                setGradient({ gradientType, freeform: fourCornerPoints(gradient.anchors ?? GRADIENT_ANCHOR_DEFAULTS.fourcolor) });
+              } else {
+                setGradient({ gradientType });
+              }
+            }}
+            actions={
+              <div className="flex shrink-0 items-center gap-1">
+                <IconButton
+                  icon="restart"
+                  label={t('common.reset')}
+                  onClick={resetGradientShape}
+                  onTouchEnd={(e) => runTouchAction(e, resetGradientShape)}
+                  className="h-7 w-7 p-0"
+                />
+                <IconButton
+                  icon="expand"
+                  label={t('gradient.openEditor')}
+                  onClick={openEditor}
+                  onTouchEnd={(e) => runTouchAction(e, openEditor)}
+                  className="h-7 w-7 p-0"
+                />
+              </div>
+            }
+          />
 
           {/* ストップ編集: 頻繁に操作するためグラデーションタイプの直下に固定。操作説明はランプのツールチップで示す */}
 
-          <div className="relative space-y-1">
+          <div className="relative">
             <AnimatedOpacityControls visible={showOpacityControls}>
               {opacityActionButtons}
               {opacitySliderControls}
@@ -1873,18 +1841,29 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
               className="w-full rounded-none cursor-crosshair touch-none"
               style={{ height: BAR_H + HANDLE_AREA + OPACITY_HANDLE_AREA, pointerEvents: isSlitAdjusting ? 'none' : 'auto', touchAction: 'none' }}
             />
-            {mesh?.colorMode === 'direct' && (
-              <div
-                role="note"
-                aria-label="Direct mesh colors are independent from the gradient ramp."
-                style={{ padding: '4px 6px', color: 'color-mix(in srgb, var(--color-k-text) 62%, transparent)', fontSize: 9, lineHeight: 1.3 }}
-              >
-                Mesh uses Direct colors — this ramp does not color the mesh. Edit point colors on the canvas.
-              </div>
-            )}
+            {meshDirectNote}
             {renderRampHover('sidebar')}
+            <Collapsible isOpen={showFreeformTrack} duration={0.22}>
+              <div className="pt-2">
+                <FreeformRampTrack inset={RAMP_EDGE_PAD} />
+              </div>
+            </Collapsible>
+            <Collapsible isOpen={showCornerPlacement} duration={0.22}>
+              <div className="pt-2">
+                <button
+                  type="button"
+                  className="w-full border border-current/20 py-1 text-xs text-k-label hover:bg-current/5"
+                  onClick={() => {
+                    const anchors = gradient.gradientType === 'fourcolor' ? gradient.anchors : undefined;
+                    applicationCommands.setSelectedGradientAnchors([]);
+                    setGradient({ gradientType: 'freeform', freeform: fourCornerPoints(anchors ?? GRADIENT_ANCHOR_DEFAULTS.fourcolor) });
+                  }}
+                >
+                  {t(gradient.gradientType === 'fourcolor' ? 'gradient.convertCorners' : 'gradient.placeCorners')}
+                </button>
+              </div>
+            </Collapsible>
           </div>
-          {gradient.gradientType === 'freeform' && <FreeformRampTrack inset={RAMP_EDGE_PAD} />}
 
           {/* ストップ操作 */}
           <div className="space-y-3">
@@ -1899,6 +1878,19 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
               />
             </div>
             {stopOpButtons}
+          </div>
+
+          <div className="flex items-center justify-end">
+            <button
+              type="button"
+              aria-pressed={showRampOptionPreviews}
+              onClick={() => setShowRampOptionPreviews((visible) => !visible)}
+              className={`inline-flex items-center gap-1.5 border px-2 py-1 text-[10px] uppercase tracking-wider transition-colors focus:outline-none focus:ring-1 focus:ring-k-edge ${showRampOptionPreviews ? 'k-accent-select text-k-strong border-k-select-edge' : 'border-transparent text-tab-inactive hover:bg-k-muted/60 hover:text-k-text'}`}
+              title="常時プレビューを切り替え"
+            >
+              <span className="h-2.5 w-5 bg-(image:--k-swatch)" aria-hidden="true" />
+              {showRampOptionPreviews ? 'Hide previews' : 'Show previews'}
+            </button>
           </div>
 
           {/* カラーモード / 補間モード選択 */}
@@ -1931,89 +1923,49 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
             />
           </div>
 
-          <div className="flex items-center justify-end">
-            <button
-              type="button"
-              aria-pressed={showRampOptionPreviews}
-              onClick={() => setShowRampOptionPreviews((visible) => !visible)}
-              className={`inline-flex items-center gap-1.5 border px-2 py-1 text-[10px] uppercase tracking-wider transition-colors focus:outline-none focus:ring-1 focus:ring-k-edge ${showRampOptionPreviews ? 'k-accent-select text-k-strong border-k-select-edge' : 'border-transparent text-tab-inactive hover:bg-k-muted/60 hover:text-k-text'}`}
-              title="常時プレビューを切り替え"
-            >
-              <span className="h-2.5 w-5 bg-(image:--k-swatch)" aria-hidden="true" />
-              {showRampOptionPreviews ? 'Hide previews' : 'Show previews'}
-            </button>
-          </div>
-
-          {interpolation === 'variable' && (
-            <div className="group/row">
-              <div className="mb-1.5 flex items-center justify-between">
-                <label className="select-none cursor-default font-body text-xs text-k-label">{localizeUiLabel('Variable', language)}</label>
+          <div>
+            <Collapsible isOpen={interpolation === 'variable'} duration={0.22}>
+              <div className="group/row pb-4">
+                <div className="mb-1.5 flex items-center justify-between">
+                  <label className="select-none cursor-default font-body text-xs text-k-label">{localizeUiLabel('Variable', language)}</label>
+                </div>
+                <div className="tq-input-number-shell w-full">
+                  <InputNumber
+                    className="tq-input-number w-full"
+                    value={rampVariable}
+                    min={getParameterLimit('gradient.rampVariable').min}
+                    max={getParameterLimit('gradient.rampVariable').max}
+                    step={getParameterLimit('gradient.rampVariable').step}
+                    precision={3}
+                    bar={0}
+                    clampMin
+                    clampMax
+                    aria-label={`${localizeUiLabel('Variable', language)}: ${rampVariable.toFixed(3)}`}
+                    onChange={(value) => {
+                      if (Number.isFinite(value)) {
+                        setGradient({
+                          rampVariable: clampParameter(
+                            value,
+                            0,
+                            getParameterLimit('gradient.rampVariable'),
+                          ),
+                        });
+                      }
+                    }}
+                  />
+                </div>
               </div>
-              <div className="tq-input-number-shell w-full">
-                <InputNumber
-                className="tq-input-number w-full"
-                value={rampVariable}
-                min={getParameterLimit('gradient.rampVariable').min}
-                max={getParameterLimit('gradient.rampVariable').max}
-                step={getParameterLimit('gradient.rampVariable').step}
-                precision={3}
-                bar={0}
-                clampMin
-                clampMax
-                aria-label={`${localizeUiLabel('Variable', language)}: ${rampVariable.toFixed(3)}`}
-                onChange={(value) => {
-                  if (Number.isFinite(value)) {
-                    setGradient({
-                      rampVariable: clampParameter(
-                        value,
-                        0,
-                        getParameterLimit('gradient.rampVariable'),
-                      ),
-                    });
-                  }
-                }}
-                />
-              </div>
-            </div>
-          )}
+            </Collapsible>
 
-          <SliderField
-            label={t('gradient.repeat')}
-            value={rampRepeat}
-            onChange={(value) => setGradient({ rampRepeat: Math.round(value) })}
-            format={(value) => `${Math.round(value)}x`}
-            limitKey="gradient.rampRepeat"
-          />
-
-          {/* Mirror モード */}
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-tab-inactive">{t('gradient.mirror')}</span>
-            <button
-              onClick={toggleRampMirror}
-              onTouchEnd={(e) => runTouchAction(e, toggleRampMirror)}
-              className={`text-xs px-2 py-1 rounded-none transition-colors ${
-                gradient.rampMirror
-                  ? 'k-accent-select text-k-on-select border border-k-select-edge'
-                  : 'bg-k-muted text-k-text border border-transparent hover:bg-k-muted/70'
-              }`}
-              title={t('gradient.mirrorDescription')}
-            >
-              {t('gradient.mirror')}
-            </button>
+            <SliderField
+              label={t('gradient.repeat')}
+              value={rampRepeat}
+              onChange={(value) => setGradient({ rampRepeat: Math.round(value) })}
+              format={(value) => `${Math.round(value)}x`}
+              limitKey="gradient.rampRepeat"
+            />
+            <GradientPointInspector />
           </div>
-
-          <GradientPointInspector />
-
-          <SidebarSection
-            id="gradient-palette-generator"
-            title={t('gradient.paletteGenerator')}
-            description={t('gradient.paletteGeneratorDescription')}
-            open={showPaletteGenerator}
-            onToggle={() => setShowPaletteGenerator(value => !value)}
-            nested
-          >
-            <ColorPaletteGenerator />
-          </SidebarSection>
 
           {/* プリセット */}
           <div className="space-y-2">
@@ -2087,6 +2039,17 @@ export function GradientRamp({ showHeader = true, variant = 'panel', onUndo = un
               </div>
             )}
           </div>
+
+          <SidebarSection
+            id="gradient-palette-generator"
+            title={t('gradient.paletteGenerator')}
+            description={t('gradient.paletteGeneratorDescription')}
+            open={showPaletteGenerator}
+            onToggle={() => setShowPaletteGenerator(value => !value)}
+            nested
+          >
+            <ColorPaletteGenerator />
+          </SidebarSection>
         </div>
       </div>
 

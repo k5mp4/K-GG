@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { RiveIcon } from './RiveIcon';
 
 export type IconName =
+  | 'add'
   | 'arrowForward'
   | 'chevronDown'
   | 'chevronLeft'
@@ -22,6 +23,7 @@ export type IconName =
   | 'lastPage'
   | 'list'
   | 'memory'
+  | 'mirror'
   | 'pause'
   | 'play'
   | 'progress'
@@ -52,6 +54,7 @@ type IconProps = {
 };
 
 const PATHS: Record<IconName, string[]> = {
+  add: ['M12 5v14', 'M5 12h14'],
   arrowForward: ['M5 12h14', 'm13 6 6 6-6 6'],
   chevronDown: ['m6 9 6 6 6-6'],
   chevronLeft: ['m15 18-6-6 6-6'],
@@ -82,6 +85,7 @@ const PATHS: Record<IconName, string[]> = {
     'M1 9h3',
     'M1 14h3',
   ],
+  mirror: ['M12 3v18', 'M9 6 3 17h6z', 'm6 0 6 11h-6z'],
   pause: ['M9 5v14', 'M15 5v14'],
   play: ['m8 5 11 7-11 7Z'],
   progress: ['M21 12a9 9 0 1 1-5.3-8.2'],

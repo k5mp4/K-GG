@@ -3,6 +3,7 @@ precision highp float;
 
 uniform sampler2D u_sourceTex;
 uniform sampler2D u_gradientRamp;
+uniform highp int u_emitterType;
 uniform float u_feather;
 uniform float u_core;
 uniform float u_brightness;
@@ -37,6 +38,15 @@ vec3 hueRotate(vec3 color, float angle) {
 }
 
 void main() {
+  if (u_emitterType == 4) {
+    float r2 = dot(v_corner, v_corner);
+    if (r2 >= 1.0) discard;
+    float rampT = mix(v_spark, v_life, u_colorOverLife);
+    vec4 ramp = texture(u_gradientRamp, vec2(rampT, 0.5));
+    float weight = smoothstep(1.0, 0.25, r2);
+    fragColor = vec4(ramp.rgb, ramp.a * v_alpha * weight);
+    return;
+  }
   float d = length(v_corner);
   float feather = clamp(u_feather, 0.001, 1.0);
   float coreRadius = clamp(u_core, 0.0, 0.98);

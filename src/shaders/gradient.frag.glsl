@@ -868,7 +868,7 @@
       float dist = dot(d,d);
       vec4 proj = max(vec4(dot(d,h.xy),dot(d,h.zw),dot(d,v.xy),dot(d,v.zw)),0.0);
       float radius = p.z * min(u_resolution.x,u_resolution.y);
-      float q = dist / (radius*radius*(0.08+0.92*dot(proj,proj)/max(dist,1e-8)));
+      float q = dist / (radius*radius*max(dot(proj,proj)/max(dist,1e-8),1e-6));
       float spreadBase = 0.04 + u_freePoints[i*5+4].x * 0.6;
       float falloff = spreadBase + q;
       float weight = p.w / (falloff*falloff);
@@ -878,7 +878,7 @@
       sum += vec4(color.rgb,1.0) * color.a * weight;
       total += weight;
     }
-    return vec4(sum.rgb/max(sum.a,1e-20),sum.a/max(total,1e-20));
+    return vec4(sum.rgb/max(sum.a,1e-35),sum.a/max(total,1e-35));
   }
 
   vec4 sampleMeshGradient(vec2 sampleUV) {
@@ -1433,6 +1433,23 @@
     return vec3(idx, left, left + sw);
   }
 
+  vec2 generatorGrainDisplacement(vec2 globalCoord, float cellSize, vec2 seedOff) {
+    if (u_diffuseMode != 5 && u_diffuseGrainPattern > 0) {
+      return diffuseTextureDisplacement(globalCoord, cellSize, seedOff, u_diffuseMode == 1);
+    }
+    if (u_diffuseMode == 1) {
+      vec2 ci = floor(globalCoord / max(cellSize, 0.01));
+      vec2 cf = fract(globalCoord / max(cellSize, 0.01));
+      vec2 cf_s = cf * cf * (3.0 - 2.0 * cf);
+      vec2 h00 = diffuseHash(ci + seedOff);
+      vec2 h10 = diffuseHash(ci + vec2(1.0, 0.0) + seedOff);
+      vec2 h01 = diffuseHash(ci + vec2(0.0, 1.0) + seedOff);
+      vec2 h11 = diffuseHash(ci + vec2(1.0, 1.0) + seedOff);
+      return mix(mix(h00, h10, cf_s.x), mix(h01, h11, cf_s.x), cf_s.y);
+    }
+    return diffuseHash(floor(globalCoord / max(cellSize, 0.01)) + seedOff);
+  }
+
   void main() {
     // タイル描画時はオフセットを足して、u_resolution（最終出力）空間の座標として扱う
     vec2 globalCoord = gl_FragCoord.xy + u_tileOffset;
@@ -1509,32 +1526,39 @@
         uv += snapSlitOffsetToCanvasPixel(sf * u_slitOffset * sourceStretchDir);
       }
     }
+    highp float diffuseGain = 1.0;
+#if defined(KGG_BOOTSTRAP)
+    if (!rawSourceActive) uv = applyNoiseUV(uv);
+#else
     if (!rawSourceActive) {
-      uv = applyNoiseUV(uv);
+      bool measureStretch = u_noiseEnabled && u_diffuseEnabled && u_diffuseMode <= 1 && u_diffuseLinkContrast != 0.0;
+      highp vec2 stretchStep = diffuseLinkStep(u_resolution) / u_resolution;
+      highp vec2 noiseInput = uv;
+      highp vec2 stretchX = vec2(0.0);
+      // One call site: every copy of the Noise dispatcher adds to the compile time.
+      for (int i = 0; i < 3; i++) {
+        if (i > 0 && !measureStretch) break;
+        highp vec2 noiseUv = applyNoiseUV(noiseInput + stretchStep * vec2(i == 1 ? 1.0 : 0.0, i == 2 ? 1.0 : 0.0));
+        if (i == 0) uv = noiseUv;
+        else if (i == 1) stretchX = noiseUv - uv;
+        else diffuseGain = diffuseLinkGain(stretchX, noiseUv - uv, u_resolution, u_noiseAmount * u_noiseScale);
+      }
     }
+#endif
 #if KGG_PATTERN > 0
     if (patternMovesPicture()) uv.y = patternT(uv);
 #endif
+    highp float pickScatter = 0.0;
+    highp float pickCellSize = 1.0;
+    highp vec2 pickSeed = vec2(0.0);
+    highp float rampShake = 0.0;
     if (u_diffuseEnabled && (u_diffuseMode <= 1 || u_diffuseMode == 5)) {
       vec2 seedOff = vec2(u_diffuseSeed * 31.41, u_diffuseSeed * 59.26);
       bool isLegacyStipple = u_diffuseMode == 5;
       float cellSize = isLegacyStipple
         ? max(u_diffuseGrain, 0.01)
         : diffuseCellSizeAtCoord(globalCoord, vec3(0.0));
-      vec2 disp;
-      if (u_diffuseMode == 1) {
-        vec2 ci = floor(globalCoord / max(cellSize, 0.01));
-        vec2 cf = fract(globalCoord / max(cellSize, 0.01));
-        vec2 cf_s = cf * cf * (3.0 - 2.0 * cf);
-        vec2 h00 = diffuseHash(ci + seedOff);
-        vec2 h10 = diffuseHash(ci + vec2(1.0, 0.0) + seedOff);
-        vec2 h01 = diffuseHash(ci + vec2(0.0, 1.0) + seedOff);
-        vec2 h11 = diffuseHash(ci + vec2(1.0, 1.0) + seedOff);
-        disp = mix(mix(h00, h10, cf_s.x), mix(h01, h11, cf_s.x), cf_s.y);
-      } else {
-        vec2 cell = floor(globalCoord / max(cellSize, 0.01));
-        disp = diffuseHash(cell + seedOff);
-      }
+      vec2 disp = generatorGrainDisplacement(globalCoord, cellSize, seedOff);
       // Mesh color is sampled once in the final color path below. Keep the
       // adaptive displacement finite without evaluating the four-corner field twice.
       vec3 adaptiveColor = u_imageGradientEnabled
@@ -1543,7 +1567,17 @@
       float adaptiveFactor = !isLegacyStipple && u_diffuseAdaptiveEnabled
         ? diffuseCurveValue(diffuseAdaptiveInput(adaptiveColor), false)
         : 1.0;
-      uv += disp * clamp(u_diffuseScatter, 0.0, 300.0) * adaptiveFactor / u_resolution;
+      if (!isLegacyStipple && u_diffuseColorPick > 0) {
+        // Color Pick finishes below, where the gradient is evaluated.
+        pickScatter = clamp(u_diffuseScatter, 0.0, 300.0) * adaptiveFactor * diffuseGain;
+        pickCellSize = cellSize;
+        pickSeed = seedOff;
+        if (u_diffuseColorPick == 3) {
+          rampShake = diffuseShake(disp, globalCoord, cellSize, seedOff).x * pickScatter / min(u_resolution.x, u_resolution.y);
+        }
+      } else {
+        uv += disp * clamp(u_diffuseScatter, 0.0, 300.0) * adaptiveFactor * diffuseGain / u_resolution;
+      }
     }
     // ── Slit scan (旧動作: Noise 後) ──────────────────────────────────────────
     // u_slitNoiseAfter=true のとき: 従来どおりノイズ・Diffuse 適用後にスリットを行う。
@@ -1653,6 +1687,7 @@
       }
     }
 #endif
+    if (rampShake != 0.0) t = clamp(t + rampShake, 0.0, 1.0);
     float rampT = applyRampRepeatT(t);
     vec4 rampColor;
     if (meshGradient) {
@@ -1686,6 +1721,19 @@
       }
     } else {
       rampColor = texture2D(u_gradientRamp, vec2(rampT, 0.5));
+#if defined(KGG_COLOR_PICK)
+      // Similar, Average, and Misregister. Only this variant holds the loop: it adds seconds to the compile.
+      if (pickScatter > 0.0 && u_diffuseColorPick != 3) {
+        highp vec4 picked = vec4(0.0);
+        highp float nearest = 1.0e9;
+        for (int i = 0; i < DIFFUSE_PICKS; i++) {
+          highp vec2 grain = generatorGrainDisplacement(globalCoord, pickCellSize, pickSeed + diffusePickSeed(i));
+          float pickT = applyRampRepeatT(computeGradientT(uv + (grain * diffusePickReach(i) + diffusePickShift(i)) * pickScatter / u_resolution));
+          diffusePickAdd(i, texture2D(u_gradientRamp, vec2(pickT, 0.5)), rampColor, picked, nearest);
+        }
+        rampColor = diffusePickResult(picked);
+      }
+#endif
     }
     vec3 color = rampColor.rgb;
     float rampAlpha = rampColor.a;

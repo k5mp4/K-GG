@@ -19,6 +19,14 @@ describe('SandboxPanel Cone ownership', () => {
     useGradientStore.setState(useGradientStore.getInitialState(), true);
   });
 
+  it('omits retired modules and keeps Fluid & Particles', () => {
+    const markup = renderSandbox();
+    for (const module of ['cloth', 'prism', 'particles', 'flowGradient']) {
+      expect(markup).not.toContain(`data-sandbox-module="${module}"`);
+    }
+    expect(markup).toContain('data-sandbox-module="fluidParticles"');
+  });
+
   it('keeps Cone out of the SANDBOX module list', () => {
     const markup = renderSandbox();
 
@@ -109,19 +117,19 @@ describe('SANDBOX module list', () => {
     useGradientStore.setState(useGradientStore.getInitialState(), true);
   });
 
-  it('lists every module without an Edit Layer selector and opens only Cloth by default', () => {
+  it('lists every module without an Edit Layer selector and starts with every module collapsed', () => {
     const markup = renderSandbox();
 
     expect(markup).not.toContain('Edit Layer');
     expect(markup).toContain('data-sandbox-module="fluidParticles"');
     expect(markup).toContain('aria-label="Fluid &amp; Particles off"');
+    expect(markup).toContain('data-sandbox-module="perlin3d"');
+    expect(markup).toContain('aria-label="Perlin Particles 3D off"');
     expect(markup).not.toContain('data-simulation-preview');
-    for (const id of ['cloth', 'normal', 'prism', 'particles', 'flowGradient', 'seamless', 'shapes', 'controller']) {
+    for (const id of ['normal', 'seamless', 'shapes', 'aeEffects', 'controller']) {
       expect(markup).toContain(`data-sandbox-module="${id}"`);
     }
-    expect(markup.match(/data-open="true"/g)).toHaveLength(1);
-    expect(markup).toContain('data-sandbox-module="cloth" data-open="true"');
-    expect(markup).toContain('data-cloth-panel');
+    expect(markup).not.toContain('data-open="true"');
   });
 
   it('shows Off and Applied only through the switch, not as status text', () => {

@@ -134,7 +134,7 @@ export function freeformField(value: unknown, w: number, h: number, edges?: unkn
         let spread = 0;
         for (let j = i + 8; j < i + 16; j += 2) spread += Math.max(0, dx * data[j] + dy * data[j + 1]) ** 2;
         const radius = data[i + 2] * Math.min(w, h);
-        const q = dist / (radius * radius * (0.08 + (0.92 * spread) / Math.max(dist, 1e-8)));
+        const q = dist / (radius * radius * Math.max(spread / Math.max(dist, 1e-8), 1e-6));
         const spreadBase = 0.04 + data[i + 16] * 0.6;
         const falloff = spreadBase + q;
         let weight = data[i + 3] / (falloff * falloff);
@@ -155,8 +155,8 @@ export function freeformField(value: unknown, w: number, h: number, edges?: unkn
         b += alpha * data[i + 6];
         a += alpha;
       }
-      const scale = 255 / Math.max(a, 1e-20);
-      pixels.set([r * scale, g * scale, b * scale, (255 * a) / total], (y * w + x) * 4);
+      const scale = 255 / Math.max(a, 1e-35);
+      pixels.set([r * scale, g * scale, b * scale, (255 * a) / Math.max(total, 1e-35)], (y * w + x) * 4);
     }
   return pixels;
 }

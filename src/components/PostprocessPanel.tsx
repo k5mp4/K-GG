@@ -22,6 +22,7 @@ import { TexturePanel } from './TexturePanel';
 import { IcePanel } from './IcePanel';
 import { DistortChromaPanel } from './DistortChromaPanel';
 import { getDiffuseGrainParameterLimitKey } from '../lib/parameterLimits';
+import { isGlassParameterUsed } from '../lib/glass';
 import { VORONOI_FEATURES, VORONOI_METRICS } from '../lib/voronoi';
 import { StretchPanel } from './StretchPanel';
 import { readColorToken, useUiStyle } from '../lib/uiStyle';
@@ -74,6 +75,13 @@ const GLASS_TILE_EDGE_OPTIONS = [
 const GLASS_SURFACE_TYPE_OPTIONS = [
   { value: 'organic', label: 'Organic' },
   { value: 'ripple', label: 'Ripple' },
+  { value: 'flow', label: 'Flow' },
+  { value: 'melt', label: 'Melt' },
+  { value: 'slab', label: 'Slab' },
+  { value: 'fluted', label: 'Fluted' },
+  { value: 'liquid', label: 'Liquid' },
+  { value: 'sheets', label: 'Sheets' },
+  { value: 'cellophane', label: 'Cellophane' },
 ];
 const PARTICLE_EMITTER_TYPE_OPTIONS = [
   { value: 'field', label: 'Full Field' },
@@ -435,6 +443,7 @@ export function PostprocessPanel({
       : postprocess.effectMode
   );
   const isDistort = activeEffectMode === 'distort';
+  const usesGlass = (field: string) => isGlassParameterUsed(field, postprocess.glassSurfaceType);
   const particleEmitterType = ((postprocess.particleEmitterType as string) === 'nexus'
     ? 'point'
     : postprocess.particleEmitterType) as PostprocessParticleEmitterType;
@@ -832,7 +841,7 @@ export function PostprocessPanel({
             <div className="space-y-4">
               <PostprocessControlGroup
                 title="Surface"
-                hint="Organic noise or animated concentric Ripple ridges drive wavelength-dependent refraction, rough transmission, and Fresnel highlights in a single-layer screen-space approximation."
+                hint={t('postprocess.glass.surfaceHelp')}
               >
                 <CustomSelect
                   label="Surface Type"
@@ -896,13 +905,15 @@ export function PostprocessPanel({
                       control="angle"
                       limitKey="postprocess.glassRotation"
                     />
-                    <SliderField
-                      label="Complexity"
-                      value={postprocess.glassComplexity}
-                      onChange={(v) => setPostprocess({ glassComplexity: Math.round(v) })}
-                      format={(v) => `${Math.round(v)}`}
-                      limitKey="postprocess.glassComplexity"
-                    />
+                    {usesGlass('glassComplexity') && (
+                      <SliderField
+                        label="Complexity"
+                        value={postprocess.glassComplexity}
+                        onChange={(v) => setPostprocess({ glassComplexity: Math.round(v) })}
+                        format={(v) => `${Math.round(v)}`}
+                        limitKey="postprocess.glassComplexity"
+                      />
+                    )}
                     <SliderField
                       label="Warp"
                       value={postprocess.glassWarp}
@@ -911,25 +922,38 @@ export function PostprocessPanel({
                       trackId="postprocess.glassWarp"
                       limitKey="postprocess.glassWarp"
                     />
-                    <SliderField
-                      label="Seed"
-                      value={postprocess.glassSeed}
-                      onChange={(v) => setPostprocess({ glassSeed: Math.round(v) })}
-                      limitKey="postprocess.glassSeed"
-                    />
+                    {usesGlass('glassThickness') && (
+                      <SliderField
+                        label="Thickness"
+                        value={postprocess.glassThickness}
+                        onChange={(v) => setPostprocess({ glassThickness: v })}
+                        format={(v) => `${Math.round(v * 100)}%`}
+                        limitKey="postprocess.glassThickness"
+                      />
+                    )}
+                    {usesGlass('glassSeed') && (
+                      <SliderField
+                        label="Seed"
+                        value={postprocess.glassSeed}
+                        onChange={(v) => setPostprocess({ glassSeed: Math.round(v) })}
+                        limitKey="postprocess.glassSeed"
+                      />
+                    )}
                   </>
                 )}
-                <div title="Noise Distortion パネルの模様とパラメータをガラス表面へブレンドします。">
-                  <SliderField
-                    label="Noise Distortion"
-                    labelClassName="hint-label text-xs text-k-label"
-                    value={postprocess.glassNoiseInfluence}
-                    onChange={(v) => setPostprocess({ glassNoiseInfluence: v })}
-                    format={(v) => `${Math.round(v * 100)}%`}
-                    trackId="postprocess.glassNoiseInfluence"
-                    limitKey="postprocess.glassNoiseInfluence"
-                  />
-                </div>
+                {usesGlass('glassNoiseInfluence') && (
+                  <div title="Noise Distortion パネルの模様とパラメータをガラス表面へブレンドします。">
+                    <SliderField
+                      label="Noise Distortion"
+                      labelClassName="hint-label text-xs text-k-label"
+                      value={postprocess.glassNoiseInfluence}
+                      onChange={(v) => setPostprocess({ glassNoiseInfluence: v })}
+                      format={(v) => `${Math.round(v * 100)}%`}
+                      trackId="postprocess.glassNoiseInfluence"
+                      limitKey="postprocess.glassNoiseInfluence"
+                    />
+                  </div>
+                )}
               </PostprocessControlGroup>
 
               <PostprocessControlGroup title="Optics">
@@ -985,6 +1009,27 @@ export function PostprocessPanel({
                   trackId="postprocess.glassHighlight"
                   limitKey="postprocess.glassHighlight"
                 />
+                {usesGlass('glassCaustics') && (
+                  <div title={t('postprocess.glass.causticsHelp')}>
+                    <SliderField
+                      label="Caustics"
+                      labelClassName="hint-label text-xs text-k-label"
+                      value={postprocess.glassCaustics}
+                      onChange={(v) => setPostprocess({ glassCaustics: v })}
+                      format={(v) => `${Math.round(v * 100)}%`}
+                      limitKey="postprocess.glassCaustics"
+                    />
+                  </div>
+                )}
+                {usesGlass('glassIridescence') && (
+                  <SliderField
+                    label="Iridescence"
+                    value={postprocess.glassIridescence}
+                    onChange={(v) => setPostprocess({ glassIridescence: v })}
+                    format={(v) => `${Math.round(v * 100)}%`}
+                    limitKey="postprocess.glassIridescence"
+                  />
+                )}
                 <SliderField
                   label="Mix"
                   value={postprocess.glassMix}
@@ -1051,7 +1096,7 @@ export function PostprocessPanel({
                   trackId="postprocess.glassEvolution"
                   limitKey="postprocess.glassEvolution"
                 />
-                {postprocess.glassSurfaceType === 'organic' && (
+                {usesGlass('glassMotion') && (
                   <SliderField
                     label="Motion"
                     value={postprocess.glassMotion}
@@ -1059,6 +1104,27 @@ export function PostprocessPanel({
                     format={(v) => `${Math.round(v * 100)}%`}
                     trackId="postprocess.glassMotion"
                     limitKey="postprocess.glassMotion"
+                  />
+                )}
+                {usesGlass('glassCycles') && (
+                  <div title={t('postprocess.glass.cyclesHelp')}>
+                    <SliderField
+                      label="Cycles"
+                      labelClassName="hint-label text-xs text-k-label"
+                      value={postprocess.glassCycles}
+                      onChange={(v) => setPostprocess({ glassCycles: Math.round(v) })}
+                      format={(v) => `${Math.round(v)}×`}
+                      limitKey="postprocess.glassCycles"
+                    />
+                  </div>
+                )}
+                {usesGlass('glassLightMotion') && (
+                  <SliderField
+                    label="Light Motion"
+                    value={postprocess.glassLightMotion}
+                    onChange={(v) => setPostprocess({ glassLightMotion: v })}
+                    format={(v) => `${Math.round(v * 100)}%`}
+                    limitKey="postprocess.glassLightMotion"
                   />
                 )}
               </PostprocessControlGroup>

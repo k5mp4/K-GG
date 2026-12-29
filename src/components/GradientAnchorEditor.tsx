@@ -147,14 +147,17 @@ export function GradientAnchorEditor({ width, height, visible = true, zoom = 1 }
       setSelectedGradientAnchors(e.shiftKey ? [...selectedGradientAnchorsRef.current, index] : [index]);
     }
 
-    // ビジュアル位置（effectiveAnchors）からオフセットを計算
-    const rect = containerRef.current?.getBoundingClientRect();
-    const grabOffsetX = rect ? (e.clientX - rect.left) - effectiveAnchors[index][0] * rect.width : 0;
-    const grabOffsetY = rect ? (e.clientY - rect.top) - (1 - effectiveAnchors[index][1]) * rect.height : 0;
+    // ビジュアル位置（effectiveAnchors）からオフセットを計算（ドラッグ開始時にrectをキャッシュしてリフローを防ぐ）
+    const dragRect = containerRef.current?.getBoundingClientRect() ?? null;
+    const grabOffsetX = dragRect ? (e.clientX - dragRect.left) - effectiveAnchors[index][0] * dragRect.width : 0;
+    const grabOffsetY = dragRect ? (e.clientY - dragRect.top) - (1 - effectiveAnchors[index][1]) * dragRect.height : 0;
 
-    const onMove = (ev: PointerEvent) => {
+    let pendingEv: PointerEvent | null = null;
+    let rafId = 0;
+
+    const applyMove = (ev: PointerEvent) => {
       if (draggingRef.current !== index) return;
-      const r = containerRef.current?.getBoundingClientRect();
+      const r = dragRect ?? containerRef.current?.getBoundingClientRect();
       if (!r) return;
       let uvPos: [number, number] = [
         (ev.clientX - r.left - grabOffsetX) / r.width,
@@ -218,7 +221,28 @@ export function GradientAnchorEditor({ width, height, visible = true, zoom = 1 }
       }
     };
 
+    const onMove = (ev: PointerEvent) => {
+      pendingEv = ev;
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(() => {
+          rafId = 0;
+          const next = pendingEv;
+          pendingEv = null;
+          if (next) applyMove(next);
+        });
+      }
+    };
+
     const onUp = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      if (pendingEv) {
+        const last = pendingEv;
+        pendingEv = null;
+        applyMove(last);
+      }
       draggingRef.current = null;
       setIsGradientAnchorDragging(false);
       window.removeEventListener('pointermove', onMove);

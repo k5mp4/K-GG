@@ -10,7 +10,7 @@ import {
   type IdleScheduler,
   type ShaderWarmupTarget,
 } from './shaderWarmup';
-import { isNoiseVariantProgramKey, type LazyProgramKey } from './webglShaderSources';
+import { getGlassProgramKey, isNoiseVariantProgramKey, type LazyProgramKey } from './webglShaderSources';
 import type { LatestState } from '../types/latestState';
 
 /** Programs not in the base plan sort after it, and the Generator goes last. */
@@ -41,7 +41,7 @@ export function collectSceneWarmupTargets(state: LatestState, includeAnalyticNoi
     // Reserve these programs before performance rather than compiling on that later frame.
     for (const [key, needed] of [
       ['blur', state.normalMap.enabled || state.effectPipeline.prismEnabled || enabled('distortChroma')],
-      ['glassV2', enabled('glass')], ['glassTile', enabled('glassTile')], ['ice', enabled('ice')],
+      [getGlassProgramKey(state.postprocess.glassSurfaceType), enabled('glass')], ['glassTile', enabled('glassTile')], ['ice', enabled('ice')],
     ] as const) {
       if (needed) targets.set(`${key}:`, { key });
     }

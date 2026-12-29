@@ -124,6 +124,7 @@ const RAW_CONTROL_PARAMETER_DEFINITIONS: readonly ParameterDefinition[] = [
   numberParameter('diffuse.ditherThreshold', 'diffuse', 'ditherThreshold', 'Dither threshold'),
   numberParameter('diffuse.halftoneSize', 'diffuse', 'halftoneSize', 'Halftone cell fill size'),
   numberParameter('diffuse.grainAdaptiveAmount', 'diffuse', 'grainAdaptiveAmount', 'Adaptive grain amount'),
+  numberParameter('diffuse.linkContrast', 'diffuse', 'linkContrast', 'Noise Linked spread contrast between calm and compressed areas'),
   numberParameter('diffuse.asciiFontSize', 'diffuse', 'asciiFontSize', 'ASCII font size'),
   numberParameter('diffuse.asciiRotation', 'diffuse', 'asciiRotation', 'ASCII glyph rotation'),
 

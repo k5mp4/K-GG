@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { useGradientStore } from '../../store/gradientStore';
 import { PresetPreview } from '../../components/PresetPreview';
+import { Collapsible } from '../../components/Collapsible';
 import { Toggle } from '../../components/Toggle';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { localizeUiLabel } from '../../i18n/uiLabels';
@@ -58,35 +59,37 @@ function ParameterRow({ parameter, session, detailed }: { parameter: VjParameter
       <button type="button" className="vj-lock" aria-label={t('vj.lock', { name: label })} aria-pressed={rule.locked === true}
         title={t('vj.lock', { name: label })} onClick={() => updateRule({ locked: !rule.locked })}>{rule.locked ? '●' : '○'}</button>
     </div>
-    {detailed && <div className="vj-rule">
-      {parameter.type === 'number' ? <div className="vj-range-row">
-        <input type="number" aria-label={t('vj.minimum', { name: label })} min={parameter.min} max={parameter.max} step={step} value={min}
-          onChange={event => updateRule({ min: event.target.value === '' ? undefined : Number(event.target.value) })} />
-        <span aria-hidden="true">—</span>
-        <input type="number" aria-label={t('vj.maximum', { name: label })} min={parameter.min} max={parameter.max} step={step} value={max}
-          onChange={event => updateRule({ max: event.target.value === '' ? undefined : Number(event.target.value) })} />
-      </div> : parameter.type === 'color' ? <input
-        key={`${parameter.id}-${rule.colors?.join(',')}`} type="text" defaultValue={rule.colors?.join(', ') ?? ''}
-        aria-label={t('vj.colors', { name: label })} placeholder="#ff3300, #ffcc99"
-        onChange={event => event.currentTarget.setCustomValidity('')}
-        onBlur={event => {
-          const colors = event.currentTarget.value.split(',').map(color => color.trim()).filter(Boolean);
-          if (colors.some(color => !/^#[0-9a-f]{6}$/i.test(color))) {
-            event.currentTarget.setCustomValidity(t('vj.colorsInvalid'));
-            event.currentTarget.reportValidity();
-          } else updateRule({ colors });
-        }}
-      /> : <fieldset className="vj-choice-rule" aria-label={t('vj.allowed', { name: label })}>
-        {parameter.values?.map(option => <label key={String(option)}>
-          <input type="checkbox" checked={rule.values?.includes(option) ?? true} onChange={event => {
-            const choices = rule.values ?? parameter.values ?? [];
-            updateRule({ values: event.target.checked ? [...choices, option] : choices.filter(value => value !== option) });
-          }} />
-          <span>{typeof option === 'boolean' ? t(option ? 'common.on' : 'common.off') : option === 'legacy' ? 'Stipple' : String(option)}</span>
-        </label>)}
-      </fieldset>}
-      {invalidRange && <p className="vj-warning">{t('vj.rangeInvalid')}</p>}
-    </div>}
+      <Collapsible isOpen={detailed} duration={0.2} unmountOnClose>
+        <div className="vj-rule">
+          {parameter.type === 'number' ? <div className="vj-range-row">
+            <input type="number" aria-label={t('vj.minimum', { name: label })} min={parameter.min} max={parameter.max} step={step} value={min}
+              onChange={event => updateRule({ min: event.target.value === '' ? undefined : Number(event.target.value) })} />
+            <span aria-hidden="true">—</span>
+            <input type="number" aria-label={t('vj.maximum', { name: label })} min={parameter.min} max={parameter.max} step={step} value={max}
+              onChange={event => updateRule({ max: event.target.value === '' ? undefined : Number(event.target.value) })} />
+          </div> : parameter.type === 'color' ? <input
+            key={`${parameter.id}-${rule.colors?.join(',')}`} type="text" defaultValue={rule.colors?.join(', ') ?? ''}
+            aria-label={t('vj.colors', { name: label })} placeholder="#ff3300, #ffcc99"
+            onChange={event => event.currentTarget.setCustomValidity('')}
+            onBlur={event => {
+              const colors = event.currentTarget.value.split(',').map(color => color.trim()).filter(Boolean);
+              if (colors.some(color => !/^#[0-9a-f]{6}$/i.test(color))) {
+                event.currentTarget.setCustomValidity(t('vj.colorsInvalid'));
+                event.currentTarget.reportValidity();
+              } else updateRule({ colors });
+            }}
+          /> : <fieldset className="vj-choice-rule" aria-label={t('vj.allowed', { name: label })}>
+            {parameter.values?.map(option => <label key={String(option)}>
+              <input type="checkbox" checked={rule.values?.includes(option) ?? true} onChange={event => {
+                const choices = rule.values ?? parameter.values ?? [];
+                updateRule({ values: event.target.checked ? [...choices, option] : choices.filter(value => value !== option) });
+              }} />
+              <span>{typeof option === 'boolean' ? t(option ? 'common.on' : 'common.off') : option === 'legacy' ? 'Stipple' : String(option)}</span>
+            </label>)}
+          </fieldset>}
+          {invalidRange && <p className="vj-warning">{t('vj.rangeInvalid')}</p>}
+        </div>
+      </Collapsible>
   </div>;
 }
 
@@ -104,15 +107,20 @@ function EffectCard({ layer, session }: { layer: EffectStackLayer; session: VjSe
         onChange={enabled => actions.toggle(layer.kind, enabled)} />
     </div>
     <div className="vj-effect-controls" ref={controls}>
-      {(detailed ? parameters : parameters.slice(0, 4)).map(parameter => <ParameterRow key={parameter.id} parameter={parameter} session={session} detailed={detailed} />)}
-      {detailed && <div className="vj-card-actions">
-        <button type="button" onClick={() => session.centerRanges(layer.kind)} title={t('vj.rangeHint')}>{t('vj.centerRanges')}</button>
-        <button type="button" onClick={() => {
-          const rules = { ...session.settings.rules };
-          for (const parameter of parameters) rules[parameter.id] = { locked: rules[parameter.id]?.locked };
-          session.updateSettings({ rules });
-        }}>{t('vj.clearRange')}</button>
-      </div>}
+      {parameters.slice(0, 4).map(parameter => <ParameterRow key={parameter.id} parameter={parameter} session={session} detailed={detailed} />)}
+      <Collapsible isOpen={detailed} duration={0.22} unmountOnClose>
+        <div>
+          {parameters.slice(4).map(parameter => <ParameterRow key={parameter.id} parameter={parameter} session={session} detailed={detailed} />)}
+          <div className="vj-card-actions">
+            <button type="button" onClick={() => session.centerRanges(layer.kind)} title={t('vj.rangeHint')}>{t('vj.centerRanges')}</button>
+            <button type="button" onClick={() => {
+              const rules = { ...session.settings.rules };
+              for (const parameter of parameters) rules[parameter.id] = { locked: rules[parameter.id]?.locked };
+              session.updateSettings({ rules });
+            }}>{t('vj.clearRange')}</button>
+          </div>
+        </div>
+      </Collapsible>
     </div>
     <button type="button" className="vj-details" aria-expanded={detailed} onClick={() => {
       controls.current?.scrollTo({ top: 0 }); setDetailed(value => !value);
@@ -212,7 +220,7 @@ export function VjDeck({ session, canvasW, canvasH, windowFailed, canvasRef }: {
         </div>}
         <div className="vj-preset-list">
           {performancePresets.length === 0 && <p className="vj-empty-message">{t(folderMode ? 'vj.emptyFolder' : 'vj.empty')}</p>}
-          {performancePresets.map((preset, index) => <div className={`vj-preset-row${session.currentId === preset.id ? ' is-current' : ''}`} key={preset.id}>
+          {performancePresets.map((preset, index) => <div className={`kgg-list-item-in vj-preset-row${session.currentId === preset.id ? ' is-current' : ''}`} key={preset.id}>
             <button type="button" className="vj-load-preset" disabled={!session.isPresetReady(preset.id)} aria-pressed={session.currentId === preset.id}
               onClick={() => session.loadPreset(preset.id)} title={preset.name}><span>{String(index + 1).padStart(2, '0')}</span>{' '}{preset.name}</button>
             {!folderMode && <>

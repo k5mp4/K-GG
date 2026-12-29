@@ -6,6 +6,7 @@ export type EffectStackIntent =
   | { type: 'select'; kind: EffectStackKind; solo: boolean }
   | { type: 'toggle'; kind: EffectStackKind; enabled: boolean }
   | { type: 'move'; kind: EffectStackKind; targetIndex: number }
+  | { type: 'remove'; kind: EffectStackKind }
   | { type: 'randomize' }
   | { type: 'prefetch'; kind: EffectStackKind };
 
@@ -33,6 +34,8 @@ export function parseEffectStackIntent(payload: unknown): EffectStackIntent | nu
         && (intent.targetIndex as number) <= MAX_TARGET_INDEX
         ? { type: 'move', kind: intent.kind, targetIndex: intent.targetIndex as number }
         : null;
+    case 'remove':
+      return isEffectStackKind(intent.kind) ? { type: 'remove', kind: intent.kind } : null;
     case 'prefetch':
       return isEffectStackKind(intent.kind) ? { type: 'prefetch', kind: intent.kind } : null;
     default:
@@ -45,6 +48,7 @@ export function runEffectStackIntent(intent: EffectStackIntent, actions: EffectS
     case 'select': actions.select(intent.kind, intent.solo); break;
     case 'toggle': actions.toggle(intent.kind, intent.enabled); break;
     case 'move': actions.move(intent.kind, intent.targetIndex); break;
+    case 'remove': actions.remove(intent.kind); break;
     case 'randomize': actions.randomize(); break;
     case 'prefetch': actions.prefetch(intent.kind); break;
   }
@@ -56,6 +60,7 @@ export function createRemoteEffectStackActions(send: (intent: EffectStackIntent)
     select: (kind, solo) => send({ type: 'select', kind, solo }),
     toggle: (kind, enabled) => send({ type: 'toggle', kind, enabled }),
     move: (kind, targetIndex) => send({ type: 'move', kind, targetIndex }),
+    remove: kind => send({ type: 'remove', kind }),
     randomize: () => send({ type: 'randomize' }),
     prefetch: kind => send({ type: 'prefetch', kind }),
   };

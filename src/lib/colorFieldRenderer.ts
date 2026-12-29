@@ -7,7 +7,7 @@ import {
   type BoundaryCurve,
 } from './boundaryCurve';
 import { MAX_POINTS, packPoints, type FreePoint } from './freeform';
-import { buildSmoothMeshGeometry, FOLD_LEVEL_SIZE, FOLD_MASK_FULL, FOLD_MASK_SIZE, SHEET_WEIGHT_GLSL, SMOOTH_FIELD_SIZE, SMOOTH_STRIDE } from './meshSurface';
+import { buildSmoothMeshGeometry, FOLD_LEVEL_SIZE, FOLD_MASK_FULL, FOLD_MASK_SIZE, SHEET_WEIGHT_GLSL, SMOOTH_FIELD_SIZE, SMOOTH_STRIDE, type SmoothMeshReuseBuffers } from './meshSurface';
 
 /**
  * Renders color fields that are too expensive or impossible to evaluate per
@@ -136,7 +136,7 @@ void main() {
     vec2 d = (v_uv - p.xy) * u_scale * vec2(1.0, -1.0);
     float dist = dot(d, d);
     vec4 proj = max(vec4(dot(d, h.xy), dot(d, h.zw), dot(d, v.xy), dot(d, v.zw)), 0.0);
-    float q = dist / (p.z * p.z * (0.08 + 0.92 * dot(proj, proj) / max(dist, 1e-12)));
+    float q = dist / (p.z * p.z * max(dot(proj, proj) / max(dist, 1e-12), 1e-6));
     float spread = 0.04 + kernel.x * 0.6;
     float falloff = spread + q;
     float weight = p.w / (falloff * falloff);
@@ -148,7 +148,7 @@ void main() {
     sum += vec4(color.rgb, 1.0) * color.a * weight;
     total += weight;
   }
-  o_color = vec4(sum.rgb / max(sum.a, 1e-20), sum.a / max(total, 1e-20));
+  o_color = vec4(sum.rgb / max(sum.a, 1e-35), sum.a / max(total, 1e-35));
 }`;
 
 export const COLOR_FIELD_PROGRAMS = {
@@ -178,8 +178,10 @@ export function createColorFieldRenderer(gl: WebGL2RenderingContext, size = SMOO
   const buffers: WebGLBuffer[] = [];
   const vertexArrays: WebGLVertexArrayObject[] = [];
   let signature = '';
+  let lastMeshConfig: MeshGradientConfig | null = null;
+  let lastMeshRampKey = '';
   let disposed = false;
-  let mesh: { vao: WebGLVertexArrayObject; vertices: WebGLBuffer; indices: WebGLBuffer; layout: string } | null = null;
+  let mesh: { vao: WebGLVertexArrayObject; vertices: WebGLBuffer; indices: WebGLBuffer; layout: string; reuse: SmoothMeshReuseBuffers } | null = null;
 
   function dispose() {
     if (disposed) return;
@@ -315,13 +317,14 @@ export function createColorFieldRenderer(gl: WebGL2RenderingContext, size = SMOO
   }
 
   function uploadMesh(config: MeshGradientConfig): { vao: WebGLVertexArrayObject; count: number } {
-    const { vertices, indices } = buildSmoothMeshGeometry(config);
     mesh ??= {
       vao: own(vertexArrays, gl.createVertexArray()),
       vertices: own(buffers, gl.createBuffer()),
       indices: own(buffers, gl.createBuffer()),
       layout: '',
+      reuse: {},
     };
+    const { vertices, indices } = buildSmoothMeshGeometry(config, undefined, mesh.reuse);
     gl.bindVertexArray(mesh.vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, mesh.vertices);
     const layout = `${config.rows}x${config.columns}`;
@@ -344,8 +347,13 @@ export function createColorFieldRenderer(gl: WebGL2RenderingContext, size = SMOO
   return {
     texture,
     renderMesh(config, ramp, rampKey) {
+      if (lastMeshConfig === config && lastMeshRampKey === rampKey) return true;
       const next = `mesh:${JSON.stringify(config)}:${rampKey}`;
-      if (signature === next) return true;
+      if (signature === next) {
+        lastMeshConfig = config;
+        lastMeshRampKey = rampKey;
+        return true;
+      }
       const done = pass(() => {
         const chain = getLevels();
         const sheet = getProgram('sheet');
@@ -395,7 +403,11 @@ export function createColorFieldRenderer(gl: WebGL2RenderingContext, size = SMOO
           gl.drawArrays(gl.TRIANGLES, 0, 3);
         }
       });
-      if (done) signature = next;
+      if (done) {
+        signature = next;
+        lastMeshConfig = config;
+        lastMeshRampKey = rampKey;
+      }
       return done;
     },
     renderFreeform(points, curves, width, height) {
@@ -428,7 +440,11 @@ export function createColorFieldRenderer(gl: WebGL2RenderingContext, size = SMOO
         gl.viewport(0, 0, size, size);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       });
-      if (done) signature = next;
+      if (done) {
+        signature = next;
+        lastMeshConfig = null;
+        lastMeshRampKey = '';
+      }
       return done;
     },
     dispose,
